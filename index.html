@@ -91,7 +91,7 @@
   --dock-clear: calc(var(--dock-h) + 36px + env(safe-area-inset-bottom, 0px));
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --surface: #12110e;
     --paper: #1a1916;
     --c-text: #f4f1ea;
@@ -142,6 +142,61 @@
     --measure-halo: rgba(244, 241, 234, .5);
   }
 }
+/* Erscheinungsbild „Dunkel“ gilt auch dann, wenn das System hell steht. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #12110e;
+  --paper: #1a1916;
+  --c-text: #f4f1ea;
+  --c-text-2: #aba598;
+  --c-text-3: #7d776c;
+  --panel-bg: rgba(30, 29, 25, .88);
+  --panel-bg-strong: rgba(36, 35, 30, .95);
+  --panel-border: rgba(255, 255, 255, .09);
+  --panel-shadow: 0 40px 110px rgba(0, 0, 0, .6), 0 8px 24px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .07);
+  --menu-bg: rgba(40, 39, 34, .97);
+  --scrim: rgba(8, 8, 6, .58);
+  --scrim-strong: rgba(8, 8, 6, .7);
+  --chrome-bg: rgba(34, 33, 28, .76);
+  --chrome-bg-strong: rgba(42, 41, 35, .93);
+  --chrome-bg-hover: rgba(255, 255, 255, .09);
+  --chrome-border: rgba(255, 255, 255, .12);
+  --chrome-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 16px 44px rgba(0, 0, 0, .42), 0 2px 8px rgba(0, 0, 0, .28);
+  --dock-text: #f4f1ea;
+  --dock-text-2: #a8a295;
+  --dock-on-bg: #f4f1ea;
+  --dock-on-text: #16140f;
+  --kbd-bg: rgba(255, 255, 255, .07);
+  --soft-btn: rgba(255, 255, 255, .08);
+  --soft-btn-hover: rgba(255, 255, 255, .13);
+  --hair: rgba(255, 255, 255, .11);
+  --hair-strong: rgba(255, 255, 255, .2);
+  --row-bg: rgba(255, 255, 255, .05);
+  --row-bg-hover: rgba(255, 255, 255, .09);
+  --row-border: rgba(255, 255, 255, .08);
+  --chip-bg: rgba(255, 255, 255, .07);
+  --pill-bg: rgba(255, 255, 255, .07);
+  --seg-bg: rgba(255, 255, 255, .08);
+  --seg-border: rgba(255, 255, 255, .06);
+  --seg-active-bg: #f4f1ea;
+  --seg-active-text: #16140f;
+  --btn-bg: #f4f1ea;
+  --btn-text: #16140f;
+  --code-bg: rgba(255, 255, 255, .08);
+  --danger-text: #ff7a6e;
+  --danger-soft: rgba(255, 122, 110, .14);
+  --ok: #4cc27a;
+  --diagram-bg: #1b1a16;
+  --diagram-line: #f4f1ea;
+  --diagram-grid: rgba(255, 255, 255, .06);
+  --track: rgba(255, 255, 255, .14);
+  --thumb-ring: #1a1916;
+  --chip-paper: #1d1c18;
+  --measure-halo: rgba(244, 241, 234, .5);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-result-size="compact"] { --result-scale: .86; }
+:root[data-result-size="large"] { --result-scale: 1.14; }
 *, *::before, *::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; background: #fff; }
 body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; overscroll-behavior: none; }
@@ -241,9 +296,9 @@ svg { display: block; }
 .result-source { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px 8px 11px; border-radius: 999px; background: var(--on-10); border: 1px solid var(--on-16); font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--on-color); }
 .result-source svg { width: 15px; height: 15px; }
 .result-name { margin: 0 0 clamp(2px, .8vh, 8px); font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.1rem, 2.2vw, 1.6rem); letter-spacing: -.01em; color: var(--on-color); opacity: .8; }
-.result-code { display: block; max-width: 100%; padding: 0 .04em .05em; margin: 0; border-radius: 22px; color: var(--on-color); font-family: var(--serif); font-weight: 500; font-size: clamp(3.4rem, 13vw, 11.5rem); line-height: .92; letter-spacing: -.045em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.result-view[data-format="rgb"] .result-code { font-family: var(--mono); font-weight: 500; font-size: clamp(1.45rem, 5.8vw, 5.6rem); letter-spacing: -.055em; line-height: 1.06; }
-.result-view[data-format="oklch"] .result-code { font-family: var(--mono); font-weight: 500; font-size: clamp(1.15rem, 4.9vw, 4.8rem); letter-spacing: -.06em; line-height: 1.1; }
+.result-code { display: block; max-width: 100%; padding: 0 .04em .05em; margin: 0; border-radius: 22px; color: var(--on-color); font-family: var(--serif); font-weight: 500; font-size: calc(clamp(3.4rem, 13vw, 11.5rem) * var(--result-scale, 1)); line-height: .92; letter-spacing: -.045em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.result-view[data-format="rgb"] .result-code { font-family: var(--mono); font-weight: 500; font-size: calc(clamp(1.45rem, 5.8vw, 5.6rem) * var(--result-scale, 1)); letter-spacing: -.055em; line-height: 1.06; }
+.result-view[data-format="oklch"] .result-code { font-family: var(--mono); font-weight: 500; font-size: calc(clamp(1.15rem, 4.9vw, 4.8rem) * var(--result-scale, 1)); letter-spacing: -.06em; line-height: 1.1; }
 .result-code:hover { opacity: .9; }
 .result-code:active { transform: scale(.985); }
 .result-tabs { margin-top: clamp(16px, 3vh, 30px); display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--on-06); border: 1px solid var(--on-16); }
@@ -293,6 +348,12 @@ svg { display: block; }
 .app[data-state="result"] .white-chip { background: var(--on-06); border-color: var(--on-16); box-shadow: none; color: var(--on-color); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .app[data-state="result"] .white-chip::before { background: currentColor; opacity: .55; box-shadow: none; }
 .app[data-state="result"] .white-chip.is-custom::before { opacity: 1; }
+.settings-chip { pointer-events: auto; width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 50%; background: var(--chrome-bg); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); color: var(--dock-text); transition: transform .35s var(--spring), opacity .2s ease; }
+.settings-chip svg { width: 18px; height: 18px; }
+.settings-chip:hover:not(:disabled) { transform: translateY(-1px); }
+.settings-chip:active:not(:disabled) { transform: scale(.94); }
+.settings-chip:disabled { opacity: .4; pointer-events: none; }
+.app[data-state="result"] .settings-chip { background: var(--on-06); border-color: var(--on-16); box-shadow: none; color: var(--on-color); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* ---------- Milchglas-Bausteine ---------- */
 .glass-panel { background: var(--panel-bg); border: 1px solid var(--panel-border); box-shadow: var(--panel-shadow); -webkit-backdrop-filter: blur(34px) saturate(185%); backdrop-filter: blur(34px) saturate(185%); color: var(--c-text); }
 .eyebrow { margin: 0 0 7px; font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; color: var(--c-text-3); }
@@ -356,7 +417,8 @@ svg { display: block; }
 .cc-source { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px; background: var(--on-10); border: 1px solid var(--on-16); font-size: 11px; font-weight: 600; letter-spacing: .01em; opacity: .92; }
 .cc-source svg { width: 14px; height: 14px; flex: 0 0 14px; }
 .cc-paper { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 13px 17px; background: var(--chip-paper); color: var(--c-text); border-top: 1px solid rgba(0, 0, 0, .07); }
-@media (prefers-color-scheme: dark) { .cc-paper { border-top-color: rgba(255, 255, 255, .06); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cc-paper { border-top-color: rgba(255, 255, 255, .06); } }
+:root[data-theme="dark"] .cc-paper { border-top-color: rgba(255, 255, 255, .06); }
 .cc-paper-text { min-width: 0; }
 .cc-hex { font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: -.025em; line-height: 1; font-variant-numeric: tabular-nums; }
 .cc-date { margin-top: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .02em; color: var(--c-text-3); }
@@ -441,6 +503,92 @@ svg { display: block; }
 .shortcut-grid dt { margin: 0; }
 .shortcut-grid dd { margin: 0; font-size: 12px; color: var(--c-text-2); }
 kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1px solid var(--hair-strong); background: var(--chip-bg); font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--c-text); white-space: nowrap; }
+/* ---------- Einstellungen ---------- */
+.settings-panel { max-width: 1060px; height: min(760px, 100%); border-radius: 34px; display: flex; flex-direction: column; overflow: hidden; }
+.settings-panel:focus, .settings-panel:focus-visible { outline: none; }
+.settings-head { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 22px 14px 28px; }
+.settings-heading { min-width: 0; }
+.settings-title { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.4vw, 40px); font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+.settings-head-tools { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.settings-saved { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text-3); white-space: nowrap; transition: color .2s ease; }
+.settings-saved::before { content: ""; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(47, 158, 91, .15); }
+.settings-saved.is-flashing { color: var(--c-text); }
+.settings-search { position: relative; flex: 0 0 auto; margin: 2px 26px 12px 28px; }
+.settings-search > svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--c-text-3); pointer-events: none; }
+.settings-search input { display: block; width: 100%; height: 42px; padding: 0 42px 0 38px; border-radius: 999px; border: 1px solid var(--hair); background: var(--row-bg); color: var(--c-text); font: inherit; font-size: 13px; outline: none; -webkit-appearance: none; appearance: none; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+.settings-search input::placeholder { color: var(--c-text-3); }
+.settings-search input:focus { border-color: var(--hair-strong); background: var(--row-bg-hover); box-shadow: 0 0 0 3px var(--soft-btn); }
+.settings-search input::-webkit-search-cancel-button, .settings-search input::-webkit-search-decoration { display: none; -webkit-appearance: none; }
+.settings-search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft-btn); color: var(--c-text-2); transition: background .2s ease, color .2s ease, transform .3s var(--spring); }
+.settings-search-clear:hover { background: var(--soft-btn-hover); color: var(--c-text); }
+.settings-search-clear:active { transform: translateY(-50%) scale(.92); }
+.settings-search-clear svg { width: 13px; height: 13px; }
+.settings-layout { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 212px minmax(0, 1fr); }
+.settings-nav { display: flex; flex-direction: column; gap: 3px; padding: 4px 12px 20px 20px; overflow-y: auto; border-right: 1px solid var(--hair); scrollbar-width: none; }
+.settings-nav::-webkit-scrollbar { display: none; }
+.settings-nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 9px 11px; border-radius: 14px; font-size: 13px; font-weight: 600; letter-spacing: -.005em; color: var(--c-text-2); text-align: left; transition: background .2s ease, color .2s ease, transform .35s var(--spring); }
+.settings-nav-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.settings-nav-btn .sn-label { flex: 1 1 auto; min-width: 0; }
+.settings-nav-btn .sn-count { font-family: var(--mono); font-size: 9.5px; font-weight: 650; padding: 2px 6px; border-radius: 999px; background: var(--soft-btn); color: var(--c-text-3); }
+.settings-nav-btn:hover { background: var(--soft-btn); color: var(--c-text); }
+.settings-nav-btn:active { transform: scale(.98); }
+.settings-nav-btn[aria-current="true"] { background: var(--seg-active-bg); color: var(--seg-active-text); box-shadow: 0 2px 6px rgba(0, 0, 0, .16); }
+.settings-nav-btn[aria-current="true"] .sn-count { background: rgba(127, 127, 127, .22); color: inherit; opacity: .78; }
+.settings-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 24px 28px 22px; scrollbar-width: thin; scrollbar-color: var(--hair-strong) transparent; -webkit-overflow-scrolling: touch; }
+.settings-content:focus { outline: none; }
+.settings-content::-webkit-scrollbar { width: 8px; }
+.settings-content::-webkit-scrollbar-thumb { background: var(--hair-strong); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.set-section + .set-section { margin-top: 24px; }
+.set-section-head { margin: 0 0 12px; }
+.set-section-head .eyebrow { margin-bottom: 6px; }
+.set-section-title { margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: -.025em; line-height: 1.08; }
+.set-section-lead { margin: 6px 0 0; max-width: 56ch; font-size: 12.5px; line-height: 1.5; color: var(--c-text-2); }
+.set-card { border-radius: 24px; background: var(--row-bg); border: 1px solid var(--row-border); overflow: hidden; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 15px 16px 15px 18px; }
+.set-row + .set-row { border-top: 1px solid var(--hair); }
+.set-copy { min-width: 0; flex: 1 1 auto; }
+.set-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; color: var(--c-text); }
+.set-desc { margin: 4px 0 0; max-width: 52ch; font-size: 12px; line-height: 1.48; color: var(--c-text-2); text-wrap: pretty; }
+.set-row.is-disabled .set-copy { opacity: .48; }
+.set-control { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.set-desc { overflow-wrap: anywhere; }
+.switch { position: relative; width: 48px; height: 28px; flex: 0 0 48px; border-radius: 999px; background: var(--track); border: 1px solid var(--hair-strong); transition: background .25s ease, border-color .25s ease; }
+.switch-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); box-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 0 0 .5px rgba(0, 0, 0, .06); transition: transform .32s var(--spring), background .2s ease; }
+.switch[aria-checked="true"] { background: var(--seg-active-bg); border-color: transparent; }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(20px); background: var(--seg-active-text); }
+.switch:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+.switch:disabled { opacity: .4; pointer-events: none; }
+.set-seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--seg-bg); border: 1px solid var(--seg-border); max-width: 100%; }
+.set-seg button { min-height: 32px; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 650; letter-spacing: -.005em; color: var(--c-text-2); white-space: nowrap; transition: background .2s ease, color .2s ease, transform .3s var(--spring); }
+.set-seg button:hover:not(:disabled):not([aria-pressed="true"]) { color: var(--c-text); }
+.set-seg button[aria-pressed="true"] { background: var(--seg-active-bg); color: var(--seg-active-text); box-shadow: 0 2px 6px rgba(0, 0, 0, .16); }
+.set-seg button:active:not(:disabled) { transform: scale(.96); }
+.set-seg button:disabled { opacity: .4; pointer-events: none; }
+.set-range { width: 214px; max-width: 100%; }
+.set-range-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+.set-range-val { font-family: var(--mono); font-size: 11px; font-weight: 650; letter-spacing: .01em; color: var(--c-text); white-space: nowrap; }
+.set-range-ends { display: flex; justify-content: space-between; margin-top: 1px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .04em; color: var(--c-text-3); }
+.set-range input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; }
+.set-range input:focus { outline: none; }
+.set-range input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--c-text) 0 var(--fill, 50%), var(--track) var(--fill, 50%) 100%); }
+.set-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--c-text); border: 2.5px solid var(--paper); box-shadow: 0 2px 6px rgba(0, 0, 0, .28); }
+.set-range input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--c-text); }
+.set-range input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+.set-range input::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--c-text); }
+.set-range input::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--c-text); border: 2.5px solid var(--paper); box-shadow: 0 2px 6px rgba(0, 0, 0, .28); }
+.set-range input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--c-text); }
+.set-range input:disabled { opacity: .4; pointer-events: none; }
+.set-action { min-height: 36px; padding: 8px 14px; font-size: 12px; }
+.set-action.is-danger { color: var(--danger-text); border-color: rgba(200, 55, 44, .34); }
+.set-action.is-danger:hover:not(:disabled) { background: var(--danger-soft); }
+.set-note { display: flex; align-items: flex-start; gap: 11px; margin-top: 12px; padding: 13px 15px; border-radius: 19px; background: var(--pill-bg); border: 1px solid var(--row-border); font-size: 12px; line-height: 1.52; color: var(--c-text-2); }
+.set-note svg { flex: 0 0 17px; width: 17px; height: 17px; margin-top: 1px; color: var(--c-text); }
+.set-note b { color: var(--c-text); font-weight: 600; }
+.set-note p { margin: 0; }
+.settings-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 20px 30px; color: var(--c-text-2); }
+.settings-empty svg { width: 30px; height: 30px; margin-bottom: 12px; opacity: .55; }
+.settings-empty h3 { margin: 0; font-family: var(--serif); font-size: 23px; font-weight: 500; letter-spacing: -.02em; color: var(--c-text); }
+.settings-empty p { margin: 6px 0 0; max-width: 34ch; font-size: 12.5px; line-height: 1.5; }
 /* ---------- Weißabgleich-Assistent ---------- */
 .wizard-layer { position: absolute; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; padding: calc(84px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 .wizard-card { pointer-events: auto; width: min(600px, 100%); display: flex; align-items: flex-start; gap: 19px; padding: 22px 23px 22px 21px; border-radius: 32px; }
@@ -490,7 +638,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .app[data-state="result"] .dock-btn.measure-btn kbd { background: transparent; opacity: .62; }
 .app[data-state="result"] .dock-btn.measure-btn::after { border-color: var(--swatch-color); }
 /* ---------- Toast und Hinweise ---------- */
-.toast { position: absolute; z-index: 45; top: calc(70px + env(safe-area-inset-top, 0px)); left: 50%; display: inline-flex; align-items: center; gap: 7px; max-width: calc(100vw - 24px); height: 38px; padding: 0 15px 0 12px; border-radius: 999px; background: var(--chrome-bg-strong); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); color: var(--dock-text); font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.95); transition: transform .52s var(--spring), opacity .22s ease; }
+.toast { position: absolute; z-index: 58; top: calc(70px + env(safe-area-inset-top, 0px)); left: 50%; display: inline-flex; align-items: center; gap: 7px; max-width: calc(100vw - 24px); height: 38px; padding: 0 15px 0 12px; border-radius: 999px; background: var(--chrome-bg-strong); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); color: var(--dock-text); font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.95); transition: transform .52s var(--spring), opacity .22s ease; }
 .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 .toast svg { width: 15px; height: 15px; flex: 0 0 15px; }
 .toast .toast-code { overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--dock-text-2); }
@@ -646,9 +794,9 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .result-view { padding: calc(70px + env(safe-area-inset-top, 0px)) 12px var(--dock-clear); }
   .result-proof { margin-bottom: 12px; }
   .result-thumb { flex-basis: 42px; width: 42px; height: 42px; }
-  .result-code { font-size: clamp(3.1rem, 16.5vw, 5.4rem); }
-  .result-view[data-format="rgb"] .result-code { font-size: clamp(1.2rem, 6.3vw, 2.2rem); }
-  .result-view[data-format="oklch"] .result-code { font-size: clamp(1rem, 5.2vw, 1.9rem); }
+  .result-code { font-size: calc(clamp(3.1rem, 16.5vw, 5.4rem) * var(--result-scale, 1)); }
+  .result-view[data-format="rgb"] .result-code { font-size: calc(clamp(1.2rem, 6.3vw, 2.2rem) * var(--result-scale, 1)); }
+  .result-view[data-format="oklch"] .result-code { font-size: calc(clamp(1rem, 5.2vw, 1.9rem) * var(--result-scale, 1)); }
   .result-tabs { margin-top: 16px; }
   .result-tab { padding: 9px 14px; font-size: 10px; }
   .result-actions { margin-top: 15px; gap: 8px; }
@@ -708,9 +856,9 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .result-thumb { flex-basis: 34px; width: 34px; height: 34px; }
   .result-source { padding: 5px 11px 5px 9px; font-size: 11px; }
   .result-name { font-size: 1rem; margin-bottom: 1px; }
-  .result-code { font-size: clamp(2.4rem, 15vh, 5rem); }
-  .result-view[data-format="rgb"] .result-code { font-size: clamp(1.1rem, 6.4vh, 2.6rem); }
-  .result-view[data-format="oklch"] .result-code { font-size: clamp(.95rem, 5.4vh, 2.2rem); }
+  .result-code { font-size: calc(clamp(2.4rem, 15vh, 5rem) * var(--result-scale, 1)); }
+  .result-view[data-format="rgb"] .result-code { font-size: calc(clamp(1.1rem, 6.4vh, 2.6rem) * var(--result-scale, 1)); }
+  .result-view[data-format="oklch"] .result-code { font-size: calc(clamp(.95rem, 5.4vh, 2.2rem) * var(--result-scale, 1)); }
   .result-tabs { margin-top: 8px; }
   .result-tab { padding: 6px 13px; }
   .result-actions { margin-top: 8px; }
@@ -757,12 +905,78 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .loupe-preview { width: 104px; height: 104px; }
   .loupe-readout { margin-top: 12px; padding-top: 12px; }
 }
+/* Einstellungen: schmale Fenster, Handy und Querformat */
+@media (max-width: 760px) {
+  .settings-panel { height: 100%; border-radius: 28px; }
+  .settings-head { padding: 17px 12px 10px 18px; align-items: center; gap: 10px; }
+  .settings-title { font-size: 28px; }
+  .settings-saved { display: none; }
+  .settings-search { margin: 0 12px 10px 14px; }
+  .settings-layout { display: flex; flex-direction: column; }
+  .settings-nav { flex: 0 0 auto; flex-direction: row; gap: 6px; padding: 0 12px 10px 14px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--hair); scrollbar-width: none; }
+  .settings-nav-btn { flex: 0 0 auto; width: auto; min-height: 36px; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; gap: 7px; white-space: nowrap; }
+  .settings-nav-btn svg { width: 16px; height: 16px; flex-basis: 16px; }
+  .settings-nav-btn .sn-count { display: none; }
+  .settings-content { flex: 1 1 auto; padding: 16px 13px 24px 14px; }
+  .set-section-title { font-size: 23px; }
+  .set-card { border-radius: 21px; }
+  .set-row { padding: 14px 13px 14px 15px; gap: 12px; }
+  .set-seg { width: 100%; }
+  .set-seg button { flex: 1 1 auto; padding: 7px 7px; font-size: 11.5px; }
+  .set-range { width: 100%; }
+}
+@media (max-width: 640px) {
+  .set-row.is-stack { flex-direction: column; align-items: stretch; gap: 11px; }
+  .set-row.is-stack .set-control { justify-content: flex-start; }
+  .set-row.is-stack .set-control .btn-primary, .set-row.is-stack .set-control .btn-ghost { flex: 1 1 auto; }
+}
+@media (max-width: 680px) {
+  .settings-chip { width: 40px; height: 40px; flex-basis: 40px; }
+  .settings-chip svg { width: 17px; height: 17px; }
+}
+@media (max-width: 400px) {
+  .brand > span { display: none; }
+  .brand { gap: 0; padding: 8px; margin-left: -2px; }
+  .settings-title { font-size: 25px; }
+  .set-desc { font-size: 11.5px; }
+  .set-row { padding: 13px 12px 13px 14px; }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .settings-head { padding: 10px 14px 6px 20px; align-items: center; }
+  .settings-head .eyebrow { display: none; }
+  .settings-title { font-size: 23px; }
+  .settings-search { margin: 0 16px 8px 20px; }
+  .settings-search input { height: 36px; }
+  .settings-nav { padding-top: 0; padding-bottom: 10px; }
+  .settings-nav-btn { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+  .settings-content { padding-top: 0; padding-bottom: 16px; }
+  .set-section-head .eyebrow { display: none; }
+  .set-section-title { font-size: 21px; }
+  .set-section-lead { margin-top: 3px; font-size: 11.5px; }
+  .set-row { padding: 10px 12px; }
+  .set-range input { height: 22px; }
+}
+@media (max-height: 580px) and (orientation: landscape) and (max-width: 760px) {
+  .settings-head { padding: 8px 10px 5px 14px; }
+  .settings-search { margin: 0 10px 6px 12px; }
+  .settings-nav { padding: 0 10px 6px 12px; gap: 5px; }
+  .settings-nav-btn { min-height: 31px; padding: 5px 10px; font-size: 11.5px; }
+  .settings-content { padding: 9px 11px 14px 12px; }
+}
+:root[data-shortcuts="off"] .cta-main kbd,
+:root[data-shortcuts="off"] .dock-btn kbd,
+:root[data-shortcuts="off"] .result-act kbd { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .d-ray-warm, .d-ray-color, .d-object, .d-lens-pulse, .loupe-live i, .boot-spin, .measure-btn::after { animation: none !important; }
   .measure-btn::after { display: none; }
   .toast, .dock, .dock-btn, .white-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .hero { transition-duration: .001ms !important; }
 }
+:root[data-reduce-motion="on"] *, :root[data-reduce-motion="on"] *::before, :root[data-reduce-motion="on"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+:root[data-reduce-motion="on"] .d-ray-warm, :root[data-reduce-motion="on"] .d-ray-color, :root[data-reduce-motion="on"] .d-object, :root[data-reduce-motion="on"] .d-lens-pulse, :root[data-reduce-motion="on"] .loupe-live i, :root[data-reduce-motion="on"] .boot-spin, :root[data-reduce-motion="on"] .measure-btn::after { animation: none !important; }
+:root[data-reduce-motion="on"] .measure-btn::after { display: none; }
+:root[data-reduce-motion="on"] .toast, :root[data-reduce-motion="on"] .dock, :root[data-reduce-motion="on"] .dock-btn, :root[data-reduce-motion="on"] .white-chip, :root[data-reduce-motion="on"] .cta-main, :root[data-reduce-motion="on"] .cta-history, :root[data-reduce-motion="on"] .color-card, :root[data-reduce-motion="on"] .copy-chip, :root[data-reduce-motion="on"] .cc-copy, :root[data-reduce-motion="on"] .seg-thumb, :root[data-reduce-motion="on"] .btn-primary, :root[data-reduce-motion="on"] .btn-ghost, :root[data-reduce-motion="on"] .btn-quiet, :root[data-reduce-motion="on"] .btn-danger, :root[data-reduce-motion="on"] .result-act, :root[data-reduce-motion="on"] .hero { transition-duration: .001ms !important; }
+:root[data-reduce-motion="on"] .switch-knob, :root[data-reduce-motion="on"] .set-seg button, :root[data-reduce-motion="on"] .settings-nav-btn { transition-duration: .001ms !important; }
 </style>
 </head>
 <body>
@@ -784,7 +998,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           </button>
           <button type="button" class="cta-history" id="heroHistoryBtn">Verlauf <span class="count" id="heroCount">0</span></button>
         </div>
-        <ul class="hero-tips">
+        <ul class="hero-tips" id="heroTips">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></svg><span>Bildschirmhelligkeit mindestens halb aufdrehen.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.8h5.2L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.2"/></svg><span><b>Nahaufnahme?</b> Rückkamera wählen – dunkle Bilder werden automatisch aufgehellt.</span></li>
         </ul>
@@ -805,7 +1019,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <span class="loupe-dot"></span>
         </div>
         <p class="loupe-caption" id="apertureCaption">Kamera startet …</p>
-        <div class="loupe-readout">
+        <div class="loupe-readout" id="loupeReadout">
           <span class="lr"><span class="ch">R</span><b id="liveR">—</b><span class="bar"><i id="barR" style="--bar:var(--r-col)"></i></span></span>
           <span class="lr"><span class="ch">G</span><b id="liveG">—</b><span class="bar"><i id="barG" style="--bar:var(--g-col)"></i></span></span>
           <span class="lr"><span class="ch">B</span><b id="liveB">—</b><span class="bar"><i id="barB" style="--bar:var(--b-col)"></i></span></span>
@@ -857,6 +1071,9 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
       <button type="button" class="white-chip" id="whiteBadge" aria-label="Weißabgleich" aria-haspopup="dialog" aria-expanded="false" title="Weißabgleich">
         <span class="white-long" id="whiteLabel">Standardweiß</span>
         <span class="white-short" id="whiteShort" aria-hidden="true">Standard</span>
+      </button>
+      <button type="button" class="settings-chip" id="settingsBtn" aria-label="Einstellungen" aria-haspopup="dialog" aria-expanded="false" title="Einstellungen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 8.92a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
       </button>
     </div>
   </header>
@@ -999,6 +1216,30 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         </dl>
       </div>
     </section>
+
+    <section class="overlay-panel settings-panel glass-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1" hidden>
+      <header class="settings-head">
+        <div class="settings-heading">
+          <p class="eyebrow">Einstellungen</p>
+          <h2 class="settings-title" id="settingsTitle">Dein Farbatelier</h2>
+        </div>
+        <div class="settings-head-tools">
+          <span class="settings-saved" id="settingsSaved" aria-live="polite">Automatisch gespeichert</span>
+          <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Einstellungen schließen" title="Fertig (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="settings-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="settingsSearch" type="search" placeholder="Einstellung suchen …" aria-label="Einstellungen durchsuchen" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" class="settings-search-clear" id="settingsSearchClear" aria-label="Suche leeren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="settings-layout">
+        <nav class="settings-nav" id="settingsNav" aria-label="Einstellungsbereiche"></nav>
+        <div class="settings-content" id="settingsContent" role="region" aria-label="Einstellungen" tabindex="-1"></div>
+      </div>
+    </section>
   </div>
   <!-- Weißabgleich-Assistent -->
   <div class="wizard-layer" id="wizardLayer" hidden>
@@ -1082,7 +1323,17 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Einstellungen: alle Optionen liegen zusammen unter colortag.settings.v1. */
+const SETTINGS_DEFAULTS = Object.freeze({
+  autoMeasure: true, stableMs: 700, frames: 7,
+  rearBoost: true, rearBoostLevel: 'balanced',
+  autoCopy: true, showColorName: true, resultSize: 'standard',
+  theme: 'auto', reduceMotion: false, showTips: true, liveReadout: true,
+  tapToMeasure: true, shortcuts: true, haptics: true,
+  historyView: 'cards', saveHistory: true, saveThumbs: true
+});
+let settings = { ...SETTINGS_DEFAULTS };
+const prefersReduced = () => settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IS_APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
 const IS_COARSE = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STORE = {
@@ -1091,7 +1342,8 @@ const STORE = {
   white: 'colortag.white.v1',
   format: 'colortag.format.v1',
   camera: 'colortag.camera.v1',
-  onboarded: 'colortag.onboarded.v1'
+  onboarded: 'colortag.onboarded.v1',
+  settings: 'colortag.settings.v1'
 };
 const memoryStore = new Map();
 const Store = {
@@ -1186,6 +1438,10 @@ const ICONS = {
   camera: svgIcon('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/>'),
   shield: svgIcon('<path d="M12 3.2 19 6v5.3c0 4.3-2.8 7.5-7 9.5-4.2-2-7-5.2-7-9.5V6l7-2.8Z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.5"/>'),
   close: svgIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
+  target: svgIcon('<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12H5M19 12h2.6"/>'),
+  sun: svgIcon('<circle cx="12" cy="12" r="3.7"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"/>'),
+  keyboard: svgIcon('<rect x="3" y="6.2" width="18" height="11.6" rx="2.6"/><path d="M7 10h.01M10.4 10h.01M13.8 10h.01M17.2 10h.01M7.4 14h.01M10.6 14h.01M13.8 14h.01M16.8 14h.6"/>'),
+  search: svgIcon('<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.2-4.2"/>'),
   brandMark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="3.1" fill="currentColor" stroke="none"/><path d="M12 3.2v3.5M20.8 12h-3.5M12 20.8v-3.5M3.2 12h3.5"/></svg>'
 };
 const FORMATS = ['hex', 'rgb', 'oklch'];
@@ -1198,15 +1454,17 @@ const REAR_AUTO = Object.freeze({
   floor: 0.18, maxGain: 48, minSignal: 0.0013,
   minCalibration: 0.003, minCalibrationPeak: 0.0039, maxCalibrationGain: 256
 });
+const REAR_BOOST_FLOORS = Object.freeze({ soft: 0.14, balanced: REAR_AUTO.floor, strong: 0.25 });
+function rearFloor() { return REAR_BOOST_FLOORS[settings.rearBoostLevel] || REAR_AUTO.floor; }
 const els = {
   app: $('#app'), lamp: $('#lamp'), readyView: $('#readyView'), hero: $('.hero'),
   aperture: $('#aperture'), aperturePulse: $('#aperturePulse'), apertureCaption: $('#apertureCaption'), stabilityRing: $('#stabilityRing'), livePreview: $('#livePreview'),
   sensorDot: $('#sensorDot'), liveR: $('#liveR'), liveG: $('#liveG'), liveB: $('#liveB'), barR: $('#barR'), barG: $('#barG'), barB: $('#barB'),
   resultCircle: $('#resultCircle'), resultView: $('#resultView'), resultProof: $('#resultProof'), resultThumb: $('#resultThumb'), resultSource: $('#resultSource'), resultName: $('#resultName'), resultCode: $('#resultCode'), resultTabs: $('#resultTabs'), resultMeta: $('#resultMeta'),
   resultActions: $('.result-actions'), resultCopyBtn: $('#resultCopyBtn'), resultCopyLabel: $('#resultCopyLabel'), resultCopyIcon: $('#resultCopyIcon'), resultBackBtn: $('#resultBackBtn'),
-  heroMeasureBtn: $('#heroMeasureBtn'), heroHistoryBtn: $('#heroHistoryBtn'), heroCount: $('#heroCount'), loupeCam: $('#loupeCam'),
-  topbar: $('#topbar'), brandBtn: $('#brandBtn'), camFront: $('#camFront'), camBack: $('#camBack'), whiteBadge: $('#whiteBadge'), whiteLabel: $('#whiteLabel'), whiteShort: $('#whiteShort'),
-  boot: $('#boot'), overlayLayer: $('#overlayLayer'), overlayScrim: $('#overlayScrim'), historyPanel: $('#historyPanel'), helpPanel: $('#helpPanel'),
+  heroMeasureBtn: $('#heroMeasureBtn'), heroHistoryBtn: $('#heroHistoryBtn'), heroCount: $('#heroCount'), heroTips: $('#heroTips'), loupeCam: $('#loupeCam'), loupeReadout: $('#loupeReadout'),
+  topbar: $('#topbar'), brandBtn: $('#brandBtn'), camFront: $('#camFront'), camBack: $('#camBack'), whiteBadge: $('#whiteBadge'), whiteLabel: $('#whiteLabel'), whiteShort: $('#whiteShort'), settingsBtn: $('#settingsBtn'),
+  boot: $('#boot'), overlayLayer: $('#overlayLayer'), overlayScrim: $('#overlayScrim'), historyPanel: $('#historyPanel'), helpPanel: $('#helpPanel'), settingsPanel: $('#settingsPanel'), settingsCloseBtn: $('#settingsCloseBtn'), settingsSaved: $('#settingsSaved'), settingsSearch: $('#settingsSearch'), settingsSearchClear: $('#settingsSearchClear'), settingsNav: $('#settingsNav'), settingsContent: $('#settingsContent'),
   historyCount: $('#historyCount'), segCards: $('#segCards'), segList: $('#segList'), segThumb: $('#segThumb'), histCloseBtn: $('#histCloseBtn'), historyBody: $('#historyBody'), historyHint: $('#historyHint'), clearAllBtn: $('#clearAllBtn'),
   helpCloseBtn: $('#helpCloseBtn'),
   wizardLayer: $('#wizardLayer'), wizardCard: $('#wizardCard'), wizardRing: $('#wizardRing'), wizardRingFill: $('#wizardRingFill'), wizardRingLabel: $('#wizardRingLabel'), wizardRingPreview: $('#wizardRingPreview'), wizardCopy: $('#wizardCopy'), wizardStep: $('#wizardStep'), wizardTitle: $('#wizardTitle'), wizardText: $('#wizardText'), wizardError: $('#wizardError'), wizardActions: $('#wizardActions'),
@@ -1222,7 +1480,8 @@ const state = {
   mode: 'boot', busy: false, transitioning: false, overlay: null, historyMode: 'cards', confirmOpen: false,
   wizard: null, wizardError: null, menuOpen: false, menuEntryId: null,
   formatIndex: 0, current: null, selectedHistoryId: null, renderLimit: 80,
-  armedAt: 0, noticeVisible: false, previousFocus: null
+  armedAt: 0, noticeVisible: false, previousFocus: null,
+  settingsSection: 'measure', settingsQuery: '', confirmReturnFocus: null
 };
 let history = [];
 let historyCounter = 0;
@@ -1268,6 +1527,10 @@ function showToast(label, code = null, opts = {}) {
 function hideToast() {
   window.clearTimeout(toastTimer);
   els.toast.classList.remove('is-visible');
+}
+function haptic(ms) {
+  if (!settings.haptics) return;
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
 }
 const NOTICES = {
   nothing: { title: 'Nothing came back', text: 'Es kam fast kein Licht zurück. Nimm ein helleres Objekt oder halte es näher vor die Kamera.', icon: 'empty' },
@@ -1485,8 +1748,8 @@ const sampler = {
       let gain = 1, r = rawR, g = rawG, b = rawB, luma = rawLuma;
       // Rückkamera: dunkle Nahaufnahmen im linearen Licht aufhellen, damit der
       // Farbton erhalten bleibt. Vorschau, Live-Werte und Mini-Bild nutzen sie mit.
-      if (camera.facing === 'environment' && rawPeak > 0) {
-        gain = clamp(REAR_AUTO.floor / rawPeak, 1, REAR_AUTO.maxGain);
+      if (camera.facing === 'environment' && settings.rearBoost && rawPeak > 0) {
+        gain = clamp(rearFloor() / rawPeak, 1, REAR_AUTO.maxGain);
         if (gain > 1.001) {
           let br = 0, bg = 0, bb = 0, bl = 0;
           for (let i = 0; i < data.length; i += 4) {
@@ -1604,10 +1867,10 @@ function analyzeColor(bright, dark, gains) {
   // Rückkamera: zu dunkle Ergebnisse im linearen Licht anheben. Der Faktor
   // ist für alle Kanäle gleich, dadurch bleibt der Farbton erhalten.
   let autoGain = 1;
-  if (sig.rear) {
+  if (sig.rear && settings.rearBoost) {
     const peak = Math.max(eff[0], eff[1], eff[2]);
     if (peak > 0) {
-      autoGain = clamp(REAR_AUTO.floor / peak, 1, REAR_AUTO.maxGain);
+      autoGain = clamp(rearFloor() / peak, 1, REAR_AUTO.maxGain);
       if (autoGain > 1) eff = eff.map((v) => clamp(v * autoGain, 0, 1));
     }
   }
@@ -1670,7 +1933,7 @@ function updateCameraSwitch() {
   const front = cameraFacing === 'user';
   if (els.camFront) els.camFront.setAttribute('aria-pressed', front ? 'true' : 'false');
   if (els.camBack) els.camBack.setAttribute('aria-pressed', front ? 'false' : 'true');
-  if (els.loupeCam) els.loupeCam.textContent = front ? 'Frontkamera' : 'Rückkamera · Auto-Helligkeit';
+  if (els.loupeCam) els.loupeCam.textContent = front ? 'Frontkamera' : (settings.rearBoost ? 'Rückkamera · Auto-Helligkeit' : 'Rückkamera');
 }
 function cameraActiveAnnouncement() {
   return cameraFacing === 'environment'
@@ -1801,7 +2064,9 @@ function processStability(s, ts) {
     if (Math.abs(luma - ml) > 3.6 || Math.abs(r - mr) > 5.2 || Math.abs(g - mg) > 5.2 || Math.abs(b - mb) > 5.2) buf.length = 0;
   }
   buf.push({ t: ts, luma, r, g, b });
-  while (buf.length > 2 && ts - buf[0].t > MEASURE.maxAgeMs) buf.shift();
+  // Das Zeitfenster muss mindestens die eingestellte Ruhezeit abdecken.
+  const keepMs = Math.max(MEASURE.maxAgeMs, MEASURE.stableMs + 160);
+  while (buf.length > 2 && ts - buf[0].t > keepMs) buf.shift();
   let progress = 0;
   if (buf.length >= 3) {
     const span = ts - buf[0].t;
@@ -1814,7 +2079,7 @@ function processStability(s, ts) {
   }
   stability.progress = progress;
   updateStabilityUI(progress);
-  if (progress >= 1 && buf.length >= 5) {
+  if (progress >= 1 && buf.length >= 5 && (settings.autoMeasure || state.wizard === 'calibrate')) {
     state.armedAt = Infinity;
     const kind = state.wizard === 'calibrate' ? 'calibrate' : 'color';
     runCapture(kind);
@@ -1839,7 +2104,8 @@ function updateStabilityUI(p) {
   const v = clamp(p, 0, 1);
   els.stabilityRing.style.strokeDashoffset = String(100 - v * 100);
   if (els.apertureCaption) {
-    els.apertureCaption.textContent = p >= 1 ? 'Gemessen' : p > 0.03 ? `Ruhig halten · ${Math.round(v * 100)} %` : 'Ruhig halten';
+    const manual = !settings.autoMeasure && state.wizard !== 'calibrate';
+    els.apertureCaption.textContent = p >= 1 ? (manual ? 'Jetzt messen' : 'Gemessen') : p > 0.03 ? `Ruhig halten · ${Math.round(v * 100)} %` : 'Ruhig halten';
   }
   if (state.wizard === 'calibrate' && !state.busy) setWizardRing(p, `${Math.round(clamp(p, 0, 1) * 100)}%`);
 }
@@ -1878,6 +2144,7 @@ function updateChrome() {
   els.formatGlyph.textContent = FORMATS[state.formatIndex].toUpperCase();
   els.whiteBadge.disabled = blocked;
   els.whiteBadge.setAttribute('aria-expanded', state.wizard ? 'true' : 'false');
+  if (els.settingsBtn) { els.settingsBtn.disabled = blocked; els.settingsBtn.setAttribute('aria-expanded', state.overlay === 'settings' ? 'true' : 'false'); }
   updateCameraSwitch();
   const camBlocked = blocked || !camera.ready;
   if (els.camFront) els.camFront.disabled = camBlocked;
@@ -2045,7 +2312,7 @@ function fallbackCopy(text) {
 async function copyEntryText(entry, fmt, opts = {}) {
   const text = ColorMath.formatColor(entry, fmt);
   const ok = await copyText(text);
-  if (ok) showToast('Copied', text, { icon: 'check' });
+  if (ok) { haptic(6); showToast('Copied', text, { icon: 'check' }); }
   else showToast(opts.auto ? 'Kopieren nicht erlaubt – tippe auf Kopie' : 'Kopieren nicht möglich', null, { icon: 'info', duration: 2400 });
   return ok;
 }
@@ -2149,13 +2416,15 @@ function cycleFormat(opts = {}) {
 function addHistoryEntry(res, thumb = '') {
   historyCounter += 1;
   const entry = { id: `c-${historyCounter}-${Date.now().toString(36)}`, n: historyCounter, r: res.rgb[0], g: res.rgb[1], b: res.rgb[2], source: res.source, ts: Date.now() };
-  const t = cleanThumb(thumb);
-  if (t) entry.thumb = t;
-  history.unshift(entry);
-  if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
-  if (!state.selectedHistoryId) state.selectedHistoryId = entry.id;
-  Store.set(STORE.counter, historyCounter);
-  persistHistory();
+  if (settings.saveHistory) {
+    const t = settings.saveThumbs ? cleanThumb(thumb) : '';
+    if (t) entry.thumb = t;
+    history.unshift(entry);
+    if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
+    if (!state.selectedHistoryId) state.selectedHistoryId = entry.id;
+    Store.set(STORE.counter, historyCounter);
+    persistHistory();
+  }
   return entry;
 }
 function showResult(entry) {
@@ -2187,8 +2456,9 @@ function showResult(entry) {
       node.animate([{ opacity: 0, transform: 'translateY(16px) scale(.985)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 680, delay: 145 + delay, easing: 'cubic-bezier(.22, 1.18, .36, 1)', fill: 'both' });
     });
   }
+  haptic(12);
   // Automatisch kopieren, solange die Nutzer-Interaktion (falls vorhanden) noch frisch ist.
-  copyCurrent({ auto: true }).then((ok) => { if (ok && state.current === entry && state.mode === 'result') flashResultCopyButton(); });
+  if (settings.autoCopy) copyCurrent({ auto: true }).then((ok) => { if (ok && state.current === entry && state.mode === 'result') flashResultCopyButton(); });
   announce(`${ColorMath.formatColor(entry, FORMATS[state.formatIndex])}, ${SOURCE_LABEL[entry.source]}.`);
 }
 async function leaveResult(opts = {}) {
@@ -2247,7 +2517,7 @@ async function runCapture(kind) {
   announce(kind === 'calibrate' ? 'Weiß wird gemessen.' : 'Messung läuft.');
   await wait(MEASURE.settleBrightMs);
   const bright = await capturePhase(MEASURE.frames);
-  const thumb = kind === 'color' ? preview.snapshot() : '';
+  const thumb = kind === 'color' && settings.saveHistory && settings.saveThumbs ? preview.snapshot() : '';
   // Phase 2: Bildschirm blinkt einmal schwarz, Kamera misst das Umgebungslicht.
   // Die Vorschau verschwindet vorher vollständig, damit der Bildschirm wirklich schwarz ist.
   els.captureHud.classList.remove('is-on');
@@ -2346,6 +2616,333 @@ async function handleGear() {
   if (state.overlay) closeOverlay(true);
   if (state.mode === 'result') await leaveResult({ fast: true });
   if (state.mode === 'ready') openWizard('intro');
+}
+
+/* ==========================================================================
+   10b · Einstellungen: Optionen, Speicherung und Oberfläche
+   ========================================================================== */
+function prefersDarkUi() {
+  return settings.theme === 'dark' || (settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function loadSettings() {
+  const d = SETTINGS_DEFAULTS;
+  const next = { ...d };
+  const raw = Store.get(STORE.settings, null);
+  if (raw && typeof raw === 'object') {
+    Object.keys(d).forEach((k) => {
+      const v = raw[k];
+      if (typeof d[k] === 'boolean') { if (typeof v === 'boolean') next[k] = v; return; }
+      if (k === 'stableMs') { const n = Number(v); if (Number.isFinite(n)) next[k] = clamp(Math.round(n / 100) * 100, 400, 2000); return; }
+      if (k === 'frames') { const n = Number(v); if (Number.isFinite(n)) next[k] = clamp(Math.round(n), 3, 15); return; }
+      if (k === 'resultSize') { if (['compact', 'standard', 'large'].includes(v)) next[k] = v; return; }
+      if (k === 'rearBoostLevel') { if (['soft', 'balanced', 'strong'].includes(v)) next[k] = v; return; }
+      if (k === 'theme') { if (['auto', 'light', 'dark'].includes(v)) next[k] = v; return; }
+      if (k === 'historyView') { if (['cards', 'list'].includes(v)) next[k] = v; }
+    });
+  }
+  settings = next;
+}
+function persistSettings() { Store.set(STORE.settings, { ...settings }); }
+function applySettings() {
+  const root = document.documentElement;
+  root.dataset.theme = settings.theme;
+  root.dataset.resultSize = settings.resultSize;
+  root.dataset.reduceMotion = settings.reduceMotion ? 'on' : 'off';
+  root.dataset.shortcuts = settings.shortcuts ? 'on' : 'off';
+  MEASURE.stableMs = settings.stableMs;
+  MEASURE.frames = settings.frames;
+  if (els.heroTips) els.heroTips.hidden = !settings.showTips;
+  if (els.resultName) els.resultName.hidden = !settings.showColorName;
+  if (els.loupeReadout) els.loupeReadout.hidden = !settings.liveReadout;
+  updateCameraSwitch();
+  if (camera.ready && state.mode === 'ready') updateStabilityUI(stability.progress);
+}
+function htmlEsc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const SETTINGS_SECTIONS = [
+  {
+    id: 'measure', label: 'Messung', icon: 'target', title: 'Messung',
+    lead: 'Wie die Kamera liest und wann eine Messung von selbst startet.',
+    rows: [
+      { key: 'autoMeasure', type: 'switch', label: 'Automatisch messen', desc: 'Startet die Messung von selbst, sobald die Mitte ruhig bleibt.', keywords: 'stillhalten automatisch auslösen start' },
+      { key: 'stableMs', type: 'range', label: 'Ruhezeit bis zur Messung', desc: 'So lange muss die Mitte stillhalten, bevor die Messung von selbst startet.', min: 400, max: 2000, step: 100, ends: ['0,4 s', '2,0 s'], fmt: (v) => `${(v / 1000).toFixed(1).replace('.', ',')} s`, disabled: () => !settings.autoMeasure, keywords: 'dauer zeit sekunden stillhalten' },
+      { key: 'frames', type: 'range', label: 'Bilder pro Messung', desc: 'Mehr Bilder mitteln das Rauschen, brauchen aber etwas länger.', min: 3, max: 15, step: 2, ends: ['3', '15'], fmt: (v) => `${v} Bilder`, keywords: 'genauigkeit mitteln rauschen qualität' }
+    ]
+  },
+  {
+    id: 'result', label: 'Ergebnis', icon: 'copy', title: 'Ergebnis & Kopieren',
+    lead: 'Was nach der Messung erscheint und in der Zwischenablage landet.',
+    rows: [
+      { key: 'format', type: 'choice', label: 'Farbformat', desc: 'Format für Anzeige und Kopieren. Der Format-Knopf in der Leiste wechselt es ebenfalls.', options: [['hex', 'HEX'], ['rgb', 'RGB'], ['oklch', 'OKLCH']], keywords: 'hex rgb oklch farbcode farbwert' },
+      { key: 'autoCopy', type: 'switch', label: 'Automatisch kopieren', desc: 'Kopiert den Code direkt nach jeder Messung in die Zwischenablage.', keywords: 'zwischenablage clipboard kopieren' },
+      { key: 'showColorName', type: 'switch', label: 'Farbname anzeigen', desc: 'Zeigt eine ungefähre Bezeichnung wie „Kräftiges Rot“ über dem Code.', keywords: 'bezeichnung name titel' },
+      { key: 'resultSize', type: 'choice', label: 'Codegröße', desc: 'Größe des großen Farbcodes auf dem Ergebnis.', options: [['compact', 'Kompakt'], ['standard', 'Standard'], ['large', 'Groß']], keywords: 'schrift große klein' }
+    ]
+  },
+  {
+    id: 'appearance', label: 'Darstellung', icon: 'sun', title: 'Darstellung',
+    lead: 'Erscheinungsbild und was auf der Startseite zu sehen ist.',
+    rows: [
+      { key: 'theme', type: 'choice', label: 'Erscheinungsbild', desc: 'Gilt für Verlauf, Hilfe und Einstellungen. Die Messfläche bleibt immer weiß.', options: [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']], keywords: 'dunkel hell dunkelmodus theme design system' },
+      { key: 'reduceMotion', type: 'switch', label: 'Animationen reduzieren', desc: 'Schaltet Bewegung und Übergänge weitgehend ab.', keywords: 'bewegung animation barrierefrei' },
+      { key: 'showTips', type: 'switch', label: 'Tipps auf der Startseite', desc: 'Zeigt die beiden kurzen Hinweise unter den Knöpfen.', keywords: 'hinweise hilfe start' },
+      { key: 'liveReadout', type: 'switch', label: 'Live-Werte anzeigen', desc: 'Zeigt R, G und B laufend in der Messkarte.', keywords: 'rgb messwerte sensor blende' }
+    ]
+  },
+  {
+    id: 'camera', label: 'Kamera', icon: 'camera', title: 'Kamera & Weiß',
+    lead: 'Welche Kamera liest, wie dunkle Bilder behandelt werden und dein Weißabgleich.',
+    rows: [
+      { key: 'camera', type: 'choice', label: 'Aktive Kamera', desc: 'Front für den Bildschirm als Lampe, Rück für Nahaufnahmen.', options: [['user', 'Front'], ['environment', 'Rück']], keywords: 'front rück back wechseln' },
+      { key: 'rearBoost', type: 'switch', label: 'Rückkamera aufhellen', desc: 'Hebt dunkle Nahaufnahmen mit der Rückkamera an. Der Farbton bleibt erhalten.', keywords: 'auto helligkeit belichtung dunkel' },
+      { key: 'rearBoostLevel', type: 'choice', label: 'Stärke der Aufhellung', desc: 'Wie kräftig dunkle Bilder mit der Rückkamera angehoben werden.', options: [['soft', 'Sanft'], ['balanced', 'Ausgewogen'], ['strong', 'Kräftig']], disabled: () => !settings.rearBoost, keywords: 'helligkeit belichtung stufe' },
+      { key: 'whiteBalance', type: 'white', label: 'Weißabgleich', desc: '', keywords: 'weiss weiß standard eigenes kalibrieren papier abgleich' }
+    ]
+  },
+  {
+    id: 'controls', label: 'Bedienung', icon: 'keyboard', title: 'Bedienung',
+    lead: 'Wie du misst und wie die App antwortet.',
+    rows: [
+      { key: 'tapToMeasure', type: 'switch', label: 'Tippen auf die Fläche misst', desc: 'Ein Tippen auf die weiße Startfläche startet die Messung. Der Knopf „Farbe messen“ geht immer.', keywords: 'klick start fläche tippen' },
+      { key: 'shortcuts', type: 'switch', label: 'Tastenkürzel', desc: 'Leertaste misst, C wechselt das Format, W gleicht Weiß ab, D öffnet den Verlauf.', keywords: 'tastatur tasten hotkeys' },
+      { key: 'haptics', type: 'switch', label: 'Vibration', desc: 'Kurze Rückmeldung nach einer Messung, wenn das Gerät es unterstützt.', keywords: 'haptik vibrieren feedback' }
+    ]
+  },
+  {
+    id: 'data', label: 'Verlauf & Daten', icon: 'shield', title: 'Verlauf & Daten',
+    lead: 'Was auf diesem Gerät gespeichert bleibt – und was nicht.',
+    rows: [
+      { key: 'historyView', type: 'choice', label: 'Verlauf öffnen als', desc: 'In dieser Ansicht öffnet sich der Verlauf.', options: [['cards', 'Karten'], ['list', 'Liste']], keywords: 'ansicht karten liste' },
+      { key: 'saveHistory', type: 'switch', label: 'Messungen speichern', desc: 'Neue Messungen landen im Verlauf. Vorhandene Farben bleiben, wenn du es ausschaltest.', keywords: 'verlauf historie speichern' },
+      { key: 'saveThumbs', type: 'switch', label: 'Mini-Bilder speichern', desc: 'Speichert einen kleinen Kamerausschnitt zu jeder neuen Farbe.', disabled: () => !settings.saveHistory, keywords: 'vorschau bilder thumbnails' },
+      { key: 'clearHistory', type: 'action', label: 'Verlauf leeren', desc: '', keywords: 'löschen entfernen alle farben' },
+      { key: 'resetSettings', type: 'action', label: 'Einstellungen zurücksetzen', desc: 'Setzt alle Optionen auf den Standard zurück. Verlauf, Weißabgleich und aktive Kamera bleiben erhalten.', keywords: 'standard reset werkseinstellungen' }
+    ]
+  }
+];
+const SETTING_ROWS = new Map();
+SETTINGS_SECTIONS.forEach((s) => s.rows.forEach((r) => SETTING_ROWS.set(r.key, r)));
+function settingBlocked(row) { return typeof row.disabled === 'function' ? !!row.disabled() : false; }
+function choiceValue(key) {
+  if (key === 'format') return FORMATS[state.formatIndex];
+  if (key === 'camera') return cameraFacing;
+  return settings[key];
+}
+function whiteStatusText() {
+  const custom = hasCustomWhite();
+  const w = activeWhiteRef();
+  const cam = cameraFacing === 'environment' ? 'Rückkamera' : 'Frontkamera';
+  return custom
+    ? `Eigenes Weiß aktiv (${cam}): R ×${w.r.toFixed(2)} · G ×${w.g.toFixed(2)} · B ×${w.b.toFixed(2)}.`
+    : `Standardweiß aktiv (${cam}). Gleiche auf weißes Papier ab, um den Farbstich von Licht und Kamera auszugleichen.`;
+}
+function clearHistoryText() {
+  const n = history.length;
+  if (!n) return 'Der Verlauf ist leer.';
+  return n === 1 ? 'Eine gespeicherte Farbe löschen. Das lässt sich nicht rückgängig machen.' : `Alle ${n} gespeicherten Farben löschen. Das lässt sich nicht rückgängig machen.`;
+}
+function settingSearchText(section, row) {
+  const options = row.options ? row.options.map((o) => o[1]).join(' ') : '';
+  return `${section.label} ${section.title} ${section.lead} ${row.label} ${row.desc || ''} ${row.keywords || ''} ${options}`.toLowerCase();
+}
+function settingRowHtml(row) {
+  const disabled = settingBlocked(row);
+  let desc = row.desc || '';
+  let control = '';
+  if (row.type === 'switch') {
+    control = `<button type="button" class="switch" role="switch" aria-checked="${settings[row.key] ? 'true' : 'false'}" aria-label="${htmlEsc(row.label)}" data-set-toggle="${row.key}"${disabled ? ' disabled' : ''}><span class="switch-knob"></span></button>`;
+  } else if (row.type === 'choice') {
+    const val = choiceValue(row.key);
+    control = `<div class="set-seg" role="group" aria-label="${htmlEsc(row.label)}">${row.options.map(([v, l]) => `<button type="button" data-set-choice="${row.key}" data-value="${v}" aria-pressed="${val === v ? 'true' : 'false'}"${disabled ? ' disabled' : ''}>${htmlEsc(l)}</button>`).join('')}</div>`;
+  } else if (row.type === 'range') {
+    const val = settings[row.key];
+    const pct = ((val - row.min) / (row.max - row.min)) * 100;
+    control = `<div class="set-range"><div class="set-range-top"><span class="set-range-val" data-range-val="${row.key}">${htmlEsc(row.fmt ? row.fmt(val) : String(val))}</span></div><input type="range" data-set-range="${row.key}" min="${row.min}" max="${row.max}" step="${row.step}" value="${val}" style="--fill:${pct.toFixed(1)}%" aria-label="${htmlEsc(row.label)}"${disabled ? ' disabled' : ''}><div class="set-range-ends"><span>${htmlEsc(row.ends[0])}</span><span>${htmlEsc(row.ends[1])}</span></div></div>`;
+  } else if (row.type === 'white') {
+    desc = whiteStatusText();
+    const custom = hasCustomWhite();
+    control = `<button type="button" class="btn-primary set-action" data-set-action="calibrateWhite">Abgleichen</button><button type="button" class="btn-ghost set-action" data-set-action="resetWhite"${custom ? '' : ' disabled'}>Standardweiß</button>`;
+  } else if (row.type === 'action') {
+    if (row.key === 'clearHistory') {
+      desc = clearHistoryText();
+      control = `<button type="button" class="btn-ghost set-action is-danger" data-set-action="clearHistory"${history.length ? '' : ' disabled'}>Leeren</button>`;
+    } else if (row.key === 'resetSettings') {
+      control = `<button type="button" class="btn-ghost set-action" data-set-action="resetSettings">Zurücksetzen</button>`;
+    }
+  }
+  const stack = row.type !== 'switch' ? ' is-stack' : '';
+  const dim = disabled && (row.type === 'switch' || row.type === 'choice' || row.type === 'range') ? ' is-disabled' : '';
+  return `<div class="set-row${stack}${dim}" data-setting="${row.key}">
+    <div class="set-copy"><div class="set-label">${htmlEsc(row.label)}</div><p class="set-desc">${htmlEsc(desc)}</p></div>
+    <div class="set-control">${control}</div>
+  </div>`;
+}
+function settingsSectionHtml(section, rows) {
+  const note = section.id === 'data'
+    ? `<div class="set-note">${ICONS.shield}<p><b>Alles bleibt auf diesem Gerät.</b> Verlauf, Weißabgleich und Einstellungen liegen nur im Speicher dieses Browsers. Keine Anmeldung, keine Cloud, kein Tracking.</p></div>`
+    : '';
+  return `<section class="set-section" data-section="${section.id}" aria-labelledby="setTitle-${section.id}">
+    <header class="set-section-head">
+      <p class="eyebrow">${htmlEsc(section.label)}</p>
+      <h3 class="set-section-title" id="setTitle-${section.id}">${htmlEsc(section.title)}</h3>
+      <p class="set-section-lead">${htmlEsc(section.lead)}</p>
+    </header>
+    <div class="set-card">${rows.map((r) => settingRowHtml(r)).join('')}</div>
+    ${note}
+  </section>`;
+}
+function syncSettingsNav() {
+  if (!els.settingsNav) return;
+  const searching = !!state.settingsQuery.trim();
+  $$('[data-settings-nav]', els.settingsNav).forEach((b) => {
+    b.setAttribute('aria-current', !searching && b.dataset.settingsNav === state.settingsSection ? 'true' : 'false');
+  });
+  if (!searching) {
+    const active = $('[data-settings-nav][aria-current="true"]', els.settingsNav);
+    if (active && els.settingsNav.scrollWidth > els.settingsNav.clientWidth + 4) {
+      const nr = els.settingsNav.getBoundingClientRect(), ar = active.getBoundingClientRect();
+      const target = els.settingsNav.scrollLeft + (ar.left - nr.left) - (els.settingsNav.clientWidth - ar.width) / 2;
+      els.settingsNav.scrollLeft = Math.max(0, target);
+    }
+  }
+}
+function renderSettingsNav() {
+  els.settingsNav.innerHTML = SETTINGS_SECTIONS.map((s) => `<button type="button" class="settings-nav-btn" data-settings-nav="${s.id}" aria-current="${state.settingsSection === s.id ? 'true' : 'false'}">${ICONS[s.icon] || ''}<span class="sn-label">${htmlEsc(s.label)}</span><span class="sn-count">${s.rows.length}</span></button>`).join('');
+  syncSettingsNav();
+}
+function renderSettingsContent(opts = {}) {
+  if (!els.settingsContent) return;
+  const tokens = state.settingsQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let html = '';
+  if (tokens.length) {
+    SETTINGS_SECTIONS.forEach((sec) => {
+      const hits = sec.rows.filter((r) => { const hay = settingSearchText(sec, r); return tokens.every((t) => hay.includes(t)); });
+      if (hits.length) html += settingsSectionHtml(sec, hits);
+    });
+    if (!html) html = `<div class="settings-empty">${ICONS.search}<h3>Nichts gefunden</h3><p>Versuche einen anderen Begriff, etwa „Kopieren“, „Dunkel“ oder „Verlauf“.</p></div>`;
+  } else {
+    const sec = SETTINGS_SECTIONS.find((s) => s.id === state.settingsSection) || SETTINGS_SECTIONS[0];
+    state.settingsSection = sec.id;
+    html = settingsSectionHtml(sec, sec.rows);
+  }
+  const oldScroll = els.settingsContent.scrollTop;
+  els.settingsContent.innerHTML = html;
+  els.settingsContent.scrollTop = opts.keepScroll ? oldScroll : 0;
+  syncSettingsNav();
+}
+function renderSettings() {
+  renderSettingsNav();
+  renderSettingsContent();
+}
+function syncSettingsControls() {
+  if (!els.settingsContent || !els.settingsContent.childElementCount) return;
+  if (els.settingsPanel.hidden) return;
+  $$('[data-setting]', els.settingsContent).forEach((rowEl) => {
+    const key = rowEl.dataset.setting;
+    const row = SETTING_ROWS.get(key);
+    if (!row) return;
+    const disabled = settingBlocked(row);
+    const kind = row.type;
+    if (kind === 'switch') {
+      const btn = $('[data-set-toggle]', rowEl);
+      if (btn) { btn.setAttribute('aria-checked', settings[key] ? 'true' : 'false'); btn.disabled = disabled; }
+    } else if (kind === 'choice') {
+      const val = choiceValue(key);
+      $$('[data-set-choice]', rowEl).forEach((b) => { b.setAttribute('aria-pressed', b.dataset.value === val ? 'true' : 'false'); b.disabled = disabled; });
+    } else if (kind === 'range') {
+      const input = $('[data-set-range]', rowEl);
+      const val = settings[key];
+      if (input) {
+        input.value = String(val); input.disabled = disabled;
+        const pct = ((val - row.min) / (row.max - row.min)) * 100;
+        input.style.setProperty('--fill', `${pct.toFixed(1)}%`);
+      }
+      const out = $('[data-range-val]', rowEl);
+      if (out) out.textContent = row.fmt ? row.fmt(val) : String(val);
+    } else if (kind === 'white') {
+      const desc = $('.set-desc', rowEl); if (desc) desc.textContent = whiteStatusText();
+      const resetBtn = $('[data-set-action="resetWhite"]', rowEl); if (resetBtn) resetBtn.disabled = !hasCustomWhite();
+      const calBtn = $('[data-set-action="calibrateWhite"]', rowEl); if (calBtn) calBtn.disabled = state.busy || state.transitioning;
+    } else if (kind === 'action' && key === 'clearHistory') {
+      const btn = $('[data-set-action="clearHistory"]', rowEl); if (btn) btn.disabled = history.length === 0;
+      const desc = $('.set-desc', rowEl); if (desc) desc.textContent = clearHistoryText();
+    }
+    rowEl.classList.toggle('is-disabled', disabled && (kind === 'switch' || kind === 'choice' || kind === 'range'));
+  });
+}
+let settingsSavedTimer = 0;
+function flashSettingsSaved(label = 'Gespeichert') {
+  if (!els.settingsSaved) return;
+  window.clearTimeout(settingsSavedTimer);
+  els.settingsSaved.textContent = label;
+  els.settingsSaved.classList.add('is-flashing');
+  settingsSavedTimer = window.setTimeout(() => {
+    els.settingsSaved.textContent = 'Automatisch gespeichert';
+    els.settingsSaved.classList.remove('is-flashing');
+  }, 1400);
+}
+function setSetting(key, value, opts = {}) {
+  if (!Object.prototype.hasOwnProperty.call(SETTINGS_DEFAULTS, key)) return;
+  if (typeof SETTINGS_DEFAULTS[key] === 'boolean') value = !!value;
+  else if (key === 'stableMs') { const n = Number(value); if (!Number.isFinite(n)) return; value = clamp(Math.round(n / 100) * 100, 400, 2000); }
+  else if (key === 'frames') { const n = Number(value); if (!Number.isFinite(n)) return; value = clamp(Math.round(n), 3, 15); }
+  if (settings[key] === value) { syncSettingsControls(); return; }
+  settings[key] = value;
+  persistSettings();
+  applySettings();
+  syncSettingsControls();
+  if (!opts.quiet) flashSettingsSaved();
+}
+async function handleSettingChoice(key, value) {
+  if (key === 'format') {
+    const idx = FORMATS.indexOf(value);
+    if (idx < 0 || idx === state.formatIndex) return;
+    setFormatIndex(idx, {});
+    syncSettingsControls();
+    flashSettingsSaved();
+    return;
+  }
+  if (key === 'camera') {
+    if (value === cameraFacing || !camera.ready || state.busy || state.transitioning || state.confirmOpen) return;
+    await switchCamera(value);
+    syncSettingsControls();
+    if (cameraFacing === value) flashSettingsSaved('Kamera gewechselt');
+    return;
+  }
+  setSetting(key, value);
+}
+function handleSettingAction(action) {
+  if (action === 'calibrateWhite') {
+    if (state.busy || state.transitioning || state.confirmOpen) return;
+    closeOverlay(true);
+    handleGear();
+    return;
+  }
+  if (action === 'resetWhite') {
+    resetWhiteReference();
+    syncSettingsControls();
+    flashSettingsSaved();
+    return;
+  }
+  if (action === 'clearHistory') { askClearHistory(); return; }
+  if (action === 'resetSettings') {
+    settings = { ...SETTINGS_DEFAULTS };
+    persistSettings();
+    state.formatIndex = 0;
+    Store.set(STORE.format, 0);
+    applySettings();
+    if (state.current) updateResultView(false);
+    updateChrome();
+    syncSettingsControls();
+    flashSettingsSaved('Zurückgesetzt');
+    showToast('Einstellungen zurückgesetzt', null, { icon: 'retry', duration: 1700 });
+    announce('Alle Einstellungen wurden auf den Standard zurückgesetzt.');
+  }
+}
+function toggleSettings() {
+  if (state.busy || state.transitioning || state.confirmOpen) return;
+  if (state.overlay === 'settings') closeOverlay(); else openOverlay('settings');
 }
 
 /* ==========================================================================
@@ -2490,6 +3087,7 @@ function askClearHistory() {
   if (!history.length || state.confirmOpen) return;
   closeContextMenu();
   state.confirmOpen = true;
+  state.confirmReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   els.confirmText.textContent = history.length === 1
     ? 'Die gespeicherte Farbe wird von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.'
     : `Alle ${history.length} gespeicherten Farben werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.`;
@@ -2511,17 +3109,24 @@ function closeConfirm() {
   state.confirmOpen = false;
   els.confirmLayer.hidden = true;
   els.dock.inert = false; els.topbar.inert = false; els.overlayLayer.inert = false;
-  if (state.overlay === 'history') focusOverlayTarget();
+  if (state.overlay === 'settings') {
+    const p = state.confirmReturnFocus;
+    if (p && p.isConnected && !p.disabled) p.focus({ preventScroll: true });
+    else focusOverlayTarget();
+  } else if (state.overlay === 'history') focusOverlayTarget();
   else { const b = dockBtn('history') || dockBtn('measure'); if (b) b.focus({ preventScroll: true }); }
+  state.confirmReturnFocus = null;
 }
 function confirmClearHistory() {
   history = [];
   state.selectedHistoryId = null;
   persistHistory();
   state.confirmOpen = false;
+  state.confirmReturnFocus = null;
   els.confirmLayer.hidden = true;
   els.dock.inert = false; els.topbar.inert = false; els.overlayLayer.inert = false;
   if (state.overlay === 'history') { renderHistory({ scrollSelected: false }); updateChrome(); focusOverlayTarget(); }
+  else if (state.overlay === 'settings') { updateChrome(); renderSettingsContent({ keepScroll: true }); focusOverlayTarget(); }
   updateChrome();
   showToast('Verlauf gelöscht', null, { icon: 'trash', duration: 1700 });
   announce('Alle Farben wurden gelöscht.');
@@ -2543,7 +3148,8 @@ function focusOverlayTarget() {
     if (sc) { sc.focus({ preventScroll: true }); return; }
   }
   if (state.overlay === 'history') { els.historyPanel.focus({ preventScroll: true }); return; }
-  if (state.overlay === 'help') els.helpCloseBtn.focus({ preventScroll: true });
+  if (state.overlay === 'help') { els.helpCloseBtn.focus({ preventScroll: true }); return; }
+  if (state.overlay === 'settings') els.settingsPanel.focus({ preventScroll: true });
 }
 function openOverlay(kind, mode = 'cards') {
   if (state.busy || state.transitioning || state.confirmOpen) return;
@@ -2555,11 +3161,18 @@ function openOverlay(kind, mode = 'cards') {
   state.overlay = kind;
   els.historyPanel.hidden = kind !== 'history';
   els.helpPanel.hidden = kind !== 'help';
+  els.settingsPanel.hidden = kind !== 'settings';
   if (kind === 'history') {
     state.historyMode = mode; state.renderLimit = mode === 'cards' ? 60 : 80;
     if (mode === 'cards' && history.length) state.selectedHistoryId = history[0].id;
     renderHistory({ scrollSelected: true });
     animatePanelIn(els.historyPanel);
+  } else if (kind === 'settings') {
+    state.settingsQuery = '';
+    if (els.settingsSearch) els.settingsSearch.value = '';
+    if (els.settingsSearchClear) els.settingsSearchClear.hidden = true;
+    renderSettings();
+    animatePanelIn(els.settingsPanel);
   } else {
     animatePanelIn(els.helpPanel);
   }
@@ -2567,7 +3180,7 @@ function openOverlay(kind, mode = 'cards') {
   resetStability();
   updateChrome();
   requestAnimationFrame(focusOverlayTarget);
-  announce(kind === 'history' ? 'Verlauf geöffnet.' : 'Hilfe: Wie die App Farbe sieht.');
+  announce(kind === 'history' ? 'Verlauf geöffnet.' : kind === 'settings' ? 'Einstellungen geöffnet.' : 'Hilfe: Wie die App Farbe sieht.');
 }
 function closeOverlay(immediate = false) {
   if (!state.overlay) return;
@@ -2575,18 +3188,19 @@ function closeOverlay(immediate = false) {
   state.overlay = null;
   closeContextMenu();
   els.overlayLayer.hidden = true;
-  els.historyPanel.hidden = true; els.helpPanel.hidden = true;
+  els.historyPanel.hidden = true; els.helpPanel.hidden = true; els.settingsPanel.hidden = true;
   resetStability(); state.armedAt = performance.now() + 380;
   updateChrome();
   const p = state.previousFocus;
   if (!immediate) {
     if (p && document.contains(p) && p.offsetParent !== null) p.focus({ preventScroll: true });
+    else if (was === 'settings' && els.settingsBtn) els.settingsBtn.focus({ preventScroll: true });
     else { const b = dockBtn(was === 'help' ? 'help' : 'history') || dockBtn('measure'); if (b) b.focus({ preventScroll: true }); }
   }
 }
 function toggleHistory() {
   if (state.busy || state.transitioning || state.confirmOpen) return;
-  if (state.overlay === 'history') closeOverlay(); else openOverlay('history', 'cards');
+  if (state.overlay === 'history') closeOverlay(); else openOverlay('history', settings.historyView);
 }
 function toggleHelp() {
   if (state.busy || state.transitioning || state.confirmOpen) return;
@@ -2736,12 +3350,13 @@ function showFatal(kind, err) {
   state.mode = 'fatal'; state.busy = false; state.transitioning = false;
   state.overlay = null; state.wizard = null; state.confirmOpen = false; state.menuOpen = false; state.noticeVisible = false;
   hideToast(); hideNotice(true); closeContextMenu();
-  els.overlayLayer.hidden = true; els.historyPanel.hidden = true; els.helpPanel.hidden = true;
+    els.overlayLayer.hidden = true; els.historyPanel.hidden = true; els.helpPanel.hidden = true; els.settingsPanel.hidden = true;
+
   els.confirmLayer.hidden = true; els.wizardLayer.hidden = true; els.contextMenu.hidden = true;
   els.dock.inert = false; els.topbar.inert = false; els.overlayLayer.inert = false;
   els.app.dataset.state = 'fatal';
   els.fatalScreen.hidden = false; els.fatalScreen.scrollTop = 0;
-  setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? '#0e0e10' : '#f4f4f6');
+  setTheme(prefersDarkUi() ? '#12110e' : '#f4f4f6');
   const c = fatalContent(kind, err);
   els.fatalInner.innerHTML = `<div class="fatal-brand">${ICONS.brandMark}<span>ColorTag</span></div>
     <div class="fatal-card" id="fatalCard">
@@ -2769,7 +3384,7 @@ function showFatal(kind, err) {
 }
 async function initCamera() {
   els.fatalScreen.hidden = true;
-  els.overlayLayer.hidden = true; els.historyPanel.hidden = true; els.helpPanel.hidden = true;
+  els.overlayLayer.hidden = true; els.historyPanel.hidden = true; els.helpPanel.hidden = true; els.settingsPanel.hidden = true;
   els.confirmLayer.hidden = true; els.contextMenu.hidden = true; els.wizardLayer.hidden = true;
   els.dock.inert = false; els.topbar.inert = false; els.overlayLayer.inert = false;
   state.overlay = null; state.confirmOpen = false; state.menuOpen = false; state.wizard = null; state.wizardError = null;
@@ -2840,11 +3455,13 @@ function bindEvents() {
   });
   els.brandBtn.addEventListener('click', handleBrand);
   els.whiteBadge.addEventListener('click', handleGear);
+  if (els.settingsBtn) els.settingsBtn.addEventListener('click', toggleSettings);
   if (els.camFront) els.camFront.addEventListener('click', () => switchCamera('user'));
   if (els.camBack) els.camBack.addEventListener('click', () => switchCamera('environment'));
   // Tippen auf die weiße Fläche startet die Messung sofort (wie Leertaste).
   els.readyView.addEventListener('click', (e) => {
     if (e.target.closest('#heroHistoryBtn')) return;
+    if (!e.target.closest('#heroMeasureBtn') && !settings.tapToMeasure) return;
     if (state.mode === 'ready' && !state.busy && !state.transitioning && !state.confirmOpen) requestMeasure();
   });
   if (els.heroHistoryBtn) els.heroHistoryBtn.addEventListener('click', () => { toggleHistory(); });
@@ -2872,6 +3489,48 @@ function bindEvents() {
   els.clearAllBtn.addEventListener('click', askClearHistory);
   els.segCards.addEventListener('click', () => switchHistoryMode('cards'));
   els.segList.addEventListener('click', () => switchHistoryMode('list'));
+  // Einstellungen: Schließen, Suche, Bereiche und Steuerelemente
+  if (els.settingsCloseBtn) els.settingsCloseBtn.addEventListener('click', () => closeOverlay());
+  if (els.settingsSearch) {
+    els.settingsSearch.addEventListener('input', () => {
+      state.settingsQuery = els.settingsSearch.value;
+      els.settingsSearchClear.hidden = !state.settingsQuery;
+      renderSettingsContent();
+    });
+    els.settingsSearchClear.addEventListener('click', () => {
+      state.settingsQuery = ''; els.settingsSearch.value = ''; els.settingsSearchClear.hidden = true;
+      renderSettingsContent();
+      els.settingsSearch.focus({ preventScroll: true });
+    });
+  }
+  if (els.settingsNav) els.settingsNav.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-settings-nav]');
+    if (!b) return;
+    state.settingsSection = b.dataset.settingsNav;
+    if (state.settingsQuery) { state.settingsQuery = ''; els.settingsSearch.value = ''; els.settingsSearchClear.hidden = true; }
+    renderSettingsContent();
+    const sec = SETTINGS_SECTIONS.find((s) => s.id === state.settingsSection);
+    if (sec) announce(sec.title + ' geöffnet.');
+  });
+  if (els.settingsContent) {
+    els.settingsContent.addEventListener('click', (e) => {
+      const toggle = e.target.closest('[data-set-toggle]');
+      if (toggle) { setSetting(toggle.dataset.setToggle, !settings[toggle.dataset.setToggle]); return; }
+      const choice = e.target.closest('[data-set-choice]');
+      if (choice) { handleSettingChoice(choice.dataset.setChoice, choice.dataset.value); return; }
+      const action = e.target.closest('[data-set-action]');
+      if (action) handleSettingAction(action.dataset.setAction);
+    });
+    els.settingsContent.addEventListener('input', (e) => {
+      const range = e.target.closest('input[data-set-range]');
+      if (!range) return;
+      const key = range.dataset.setRange;
+      if (key === 'stableMs' || key === 'frames') setSetting(key, Number(range.value), { quiet: true });
+    });
+    els.settingsContent.addEventListener('change', (e) => {
+      if (e.target.closest('input[data-set-range]')) flashSettingsSaved();
+    });
+  }
   // Rückfrage
   els.confirmCancelBtn.addEventListener('click', closeConfirm);
   els.confirmScrim.addEventListener('click', closeConfirm);
@@ -2991,6 +3650,18 @@ function trapConfirmTab(e) {
   if (e.shiftKey) f[i <= 0 ? f.length - 1 : i - 1].focus();
   else f[i === -1 || i === f.length - 1 ? 0 : i + 1].focus();
 }
+function trapSettingsTab(e) {
+  if (!els.settingsPanel || els.settingsPanel.hidden) return;
+  const f = $$('button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex="-1"])', els.settingsPanel).filter((el) => el.offsetParent !== null);
+  if (!f.length) { e.preventDefault(); return; }
+  const first = f[0], last = f[f.length - 1], ae = document.activeElement;
+  const inside = els.settingsPanel.contains(ae) && ae !== els.settingsPanel;
+  if (e.shiftKey) {
+    if (!inside || ae === first) { e.preventDefault(); last.focus({ preventScroll: true }); }
+  } else if (!inside || ae === last) {
+    e.preventDefault(); first.focus({ preventScroll: true });
+  }
+}
 function onKeyDown(e) {
   const key = e.key;
   const mod = e.metaKey || e.ctrlKey;
@@ -3002,6 +3673,12 @@ function onKeyDown(e) {
       e.preventDefault();
       (document.activeElement === els.confirmCancelBtn ? els.confirmDeleteBtn : els.confirmCancelBtn).focus();
     }
+    return;
+  }
+  // Einstellungen: Eingabefelder und Schalter bedienen sich selbst, nur Esc schließt.
+  if (state.overlay === 'settings') {
+    if (key === 'Escape') { e.preventDefault(); handleBack(); return; }
+    if (key === 'Tab') trapSettingsTab(e);
     return;
   }
   // Cmd/Ctrl+C: aktuelle Farbe erneut kopieren
@@ -3040,6 +3717,8 @@ function onKeyDown(e) {
     if ([' ', 'Spacebar', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Delete', 'Backspace', 'Enter'].includes(key)) e.preventDefault();
     return;
   }
+  // Tastenkürzel lassen sich in den Einstellungen abschalten; Esc und Strg/Cmd+C bleiben.
+  if (!settings.shortcuts) return;
   // Leertaste: sofort messen (bzw. Weiß messen im Kalibrierschritt)
   if (key === ' ' || key === 'Spacebar' || e.code === 'Space') { e.preventDefault(); requestMeasure(); return; }
   // ? : Erklärdiagramm
@@ -3073,12 +3752,14 @@ function syncDockHeight() {
   if (h > 0) els.app.style.setProperty('--dock-h', `${h}px`);
 }
 function init() {
+  loadSettings();
   sampler.init();
   preview.init();
   setupPWA();
   loadHistoryData();
   loadWhiteReference();
   loadCameraFacing();
+  applySettings();
   updateCameraSwitch();
   const savedFmt = Number(Store.get(STORE.format, 0));
   state.formatIndex = Number.isFinite(savedFmt) ? ((Math.trunc(savedFmt) % FORMATS.length) + FORMATS.length) % FORMATS.length : 0;
