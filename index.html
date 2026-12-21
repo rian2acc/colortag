@@ -390,6 +390,22 @@ svg { display: block; }
 .settings-chip:active:not(:disabled) { transform: scale(.94); }
 .settings-chip:disabled { opacity: .4; pointer-events: none; }
 .app[data-state="result"] .settings-chip { background: var(--on-06); border-color: var(--on-16); box-shadow: none; color: var(--on-color); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.flash-chip { pointer-events: auto; width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 50%; background: var(--chrome-bg); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); color: var(--dock-text); transition: transform .35s var(--spring), opacity .2s ease, background .2s ease, color .2s ease; }
+.flash-chip svg { width: 19px; height: 19px; transition: transform .4s var(--spring), filter .25s ease; }
+.flash-chip svg path { fill: currentColor; fill-opacity: 0; transition: fill-opacity .2s ease; }
+.flash-chip:hover:not(:disabled) { transform: translateY(-1px); }
+.flash-chip:active:not(:disabled) { transform: scale(.94); }
+.flash-chip:disabled { opacity: .4; pointer-events: none; }
+.flash-chip[aria-pressed="true"] { background: var(--dock-on-bg); color: #ffd60a; border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 214, 10, .35), 0 0 22px rgba(255, 180, 74, .5), 0 10px 24px rgba(22, 20, 15, .24), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.flash-chip[aria-pressed="true"] svg path { fill-opacity: 1; }
+.flash-chip[aria-pressed="true"] svg { filter: drop-shadow(0 0 5px rgba(255, 214, 10, .65)); }
+.flash-chip.is-pending svg { animation: flashPulse .7s ease-in-out infinite alternate; }
+@keyframes flashPulse { from { opacity: .45; } to { opacity: 1; } }
+.flash-chip.is-unavailable { opacity: .42; }
+.flash-chip.is-unavailable:hover:not(:disabled) { transform: none; }
+.app[data-state="result"] .flash-chip { background: var(--on-06); border-color: var(--on-16); box-shadow: none; color: var(--on-color); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app[data-state="result"] .flash-chip[aria-pressed="true"] { background: var(--on-color); color: var(--swatch-color); box-shadow: none; }
+.app[data-state="result"] .flash-chip[aria-pressed="true"] svg { filter: none; }
 /* ---------- Milchglas-Bausteine ---------- */
 .glass-panel { background: var(--panel-bg); border: 1px solid var(--panel-border); box-shadow: var(--panel-shadow); -webkit-backdrop-filter: blur(34px) saturate(185%); backdrop-filter: blur(34px) saturate(185%); color: var(--c-text); }
 .eyebrow { margin: 0 0 7px; font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; color: var(--c-text-3); }
@@ -757,6 +773,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .top-actions { gap: 6px; }
   .cam-switch { height: 40px; padding: 3px; }
   .cam-btn { height: 32px; min-width: 46px; padding: 0 10px; font-size: 11.5px; }
+  .flash-chip { width: 40px; height: 40px; flex-basis: 40px; }
+  .flash-chip svg { width: 18px; height: 18px; }
   .white-chip { height: 40px; padding: 0 12px 0 11px; font-size: 11.5px; gap: 6px; }
   .white-long { display: none; }
   .white-short { display: inline; }
@@ -855,9 +873,17 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .context-menu { min-width: 208px; }
   .fatal-card { border-radius: 28px; }
 }
+@media (max-width: 420px) {
+  .brand { padding: 7px; margin-left: -2px; }
+  .brand > span { display: none; }
+}
 @media (max-width: 380px) {
+  .topbar { padding-left: 10px; padding-right: 10px; }
   .brand { font-size: 16.5px; }
   .cam-btn { min-width: 42px; padding: 0 8px; font-size: 11px; }
+  .flash-chip, .settings-chip { width: 38px; height: 38px; flex-basis: 38px; }
+  .flash-chip svg { width: 17px; height: 17px; }
+  .settings-chip svg { width: 16px; height: 16px; }
   .white-chip { padding: 0 10px 0 9px; font-size: 11px; }
   .ready-view { padding-top: calc(58px + env(safe-area-inset-top, 0px)); }
   .hero-eyebrow { margin-bottom: 9px; }
@@ -876,6 +902,11 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .dock-btn { height: 53px; gap: 3px; }
   .dock-btn.measure-btn { height: 53px; }
   .result-tab { padding-inline: 11px; }
+}
+@media (max-width: 340px) {
+  .top-actions { gap: 5px; }
+  .white-chip { width: 38px; padding: 0; justify-content: center; }
+  .white-short { display: none; }
 }
 @media (hover: none) {
   .cta-main kbd { display: none; }
@@ -1040,7 +1071,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 @keyframes liquidFlow { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
 .hero-eyebrow::before { background: linear-gradient(90deg, var(--glow-a), var(--glow-b), #f2d94e, var(--glow-c), var(--glow-d), var(--glow-e), var(--glow-a)); background-size: 200% 100%; box-shadow: 0 0 14px rgba(255, 130, 90, .45); animation: liquidFlow 6s linear infinite; }
 /* Glasflächen: Sheen, Lichtsaum und tiefere Transparenz */
-.cam-switch, .white-chip, .settings-chip, .toast, .dock { background-image: linear-gradient(180deg, var(--chrome-sheen) 0%, rgba(255, 255, 255, 0) 54%); }
+.cam-switch, .white-chip, .flash-chip, .settings-chip, .toast, .dock { background-image: linear-gradient(180deg, var(--chrome-sheen) 0%, rgba(255, 255, 255, 0) 54%); }
 .glass-panel { background-image: radial-gradient(130% 90% at 14% -10%, var(--panel-sheen), transparent 60%); box-shadow: var(--panel-shadow), inset 0 1px 0 var(--panel-rim); -webkit-backdrop-filter: blur(40px) saturate(200%); backdrop-filter: blur(40px) saturate(200%); }
 .notice-card, .confirm-card, .context-menu { background-image: radial-gradient(130% 90% at 14% -10%, var(--panel-sheen), transparent 60%); box-shadow: var(--panel-shadow), inset 0 1px 0 var(--panel-rim); }
 .h-row, .set-card, .help-step, .help-shortcuts, .help-note, .set-note { box-shadow: inset 0 1px 0 var(--panel-rim); }
@@ -1102,7 +1133,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .d-ray-warm, .d-ray-color, .d-object, .d-lens-pulse, .loupe-live i, .boot-spin, .measure-btn::after, .lamp-aura i, .hero-eyebrow::before, .cta-main, .measure-btn, .loupe::after, .loupe-live i::after, .loupe-stage::before, .white-chip.is-custom::before, .settings-saved::before, .result-act-copy::after { animation: none !important; }
   .measure-btn::after, .loupe-live i::after, .result-act-copy::after { display: none; }
-  .toast, .dock, .dock-btn, .white-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .loupe-brackets, .loupe-guide, .hero, .lamp-aura, .brand-mark, .settings-chip svg, .dock-btn .d-icon, .cta-main svg { transition-duration: .001ms !important; }
+  .toast, .dock, .dock-btn, .white-chip, .flash-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .loupe-brackets, .loupe-guide, .hero, .lamp-aura, .brand-mark, .settings-chip svg, .flash-chip, .flash-chip svg, .dock-btn .d-icon, .cta-main svg { transition-duration: .001ms !important; }
 }
 :root[data-reduce-motion="on"] *, :root[data-reduce-motion="on"] *::before, :root[data-reduce-motion="on"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 :root[data-reduce-motion="on"] .d-ray-warm, :root[data-reduce-motion="on"] .d-ray-color, :root[data-reduce-motion="on"] .d-object, :root[data-reduce-motion="on"] .d-lens-pulse, :root[data-reduce-motion="on"] .loupe-live i, :root[data-reduce-motion="on"] .boot-spin, :root[data-reduce-motion="on"] .measure-btn::after, :root[data-reduce-motion="on"] .lamp-aura i, :root[data-reduce-motion="on"] .hero-eyebrow::before, :root[data-reduce-motion="on"] .cta-main, :root[data-reduce-motion="on"] .measure-btn, :root[data-reduce-motion="on"] .loupe::after, :root[data-reduce-motion="on"] .loupe-live i::after, :root[data-reduce-motion="on"] .loupe-stage::before, :root[data-reduce-motion="on"] .white-chip.is-custom::before, :root[data-reduce-motion="on"] .settings-saved::before, :root[data-reduce-motion="on"] .result-act-copy::after { animation: none !important; }
@@ -1134,7 +1165,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         </div>
         <ul class="hero-tips" id="heroTips">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg><span>Bildschirmhelligkeit mindestens halb aufdrehen.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.6A2.6 2.6 0 0 1 6.6 6h1.6l1.2-1.8h5.2L15.8 6h1.6A2.6 2.6 0 0 1 20 8.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 16.4z" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12.4" r="3.1"/><circle cx="12" cy="12.4" r="1.2" fill="currentColor" stroke="none"/></svg><span><b>Nahaufnahme?</b> Rückkamera wählen – dunkle Bilder werden automatisch aufgehellt.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.6A2.6 2.6 0 0 1 6.6 6h1.6l1.2-1.8h5.2L15.8 6h1.6A2.6 2.6 0 0 1 20 8.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 16.4z" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12.4" r="3.1"/><circle cx="12" cy="12.4" r="1.2" fill="currentColor" stroke="none"/></svg><span><b>Nahaufnahme?</b> Rückkamera wählen – bei Dunkelheit hilft der Blitz oder die Auto-Aufhellung.</span></li>
         </ul>
       </div>
       <aside class="loupe" id="aperture" aria-hidden="true">
@@ -1215,6 +1246,9 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         <button type="button" class="cam-btn" id="camFront" data-facing="user" aria-pressed="true" aria-label="Frontkamera" title="Frontkamera verwenden">Front</button>
         <button type="button" class="cam-btn" id="camBack" data-facing="environment" aria-pressed="false" aria-label="Rückkamera" title="Rückkamera verwenden · dunkle Nahaufnahmen werden automatisch aufgehellt">Rück</button>
       </div>
+      <button type="button" class="flash-chip" id="flashBtn" aria-pressed="false" aria-label="Blitz einschalten" title="Blitz einschalten" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 2.9 5.6 13.1h5.2l-1 8 8.2-10.4h-5.4l.6-7.8Z"/></svg>
+      </button>
       <button type="button" class="white-chip" id="whiteBadge" aria-label="Weißabgleich" aria-haspopup="dialog" aria-expanded="false" title="Weißabgleich">
         <span class="white-long" id="whiteLabel">Standardweiß</span>
         <span class="white-short" id="whiteShort" aria-hidden="true">Standard</span>
@@ -1348,7 +1382,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
       </div>
       <div class="help-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/></svg>
-        <p><b>Rückkamera:</b> Sie sieht den Bildschirm nicht. Wenn du sie nah an ein Objekt hältst und das Bild dunkel wird, hellt ColorTag es automatisch digital auf – der Farbton bleibt dabei erhalten.</p>
+        <p><b>Rückkamera &amp; Blitz:</b> Die Rückkamera sieht den Bildschirm nicht. Bei wenig Licht schaltest du oben den <b>Blitz</b> ein: Die LED leuchtet die Nahaufnahme aus, die App misst das Blitzlicht und blendet Glanzpunkte aus. Ohne Blitz wird ein dunkles Bild automatisch digital aufgehellt – der Farbton bleibt erhalten. Der Blitz hat sein eigenes Weiß, deshalb merkt sich ColorTag den Weißabgleich mit und ohne Blitz getrennt.</p>
       </div>
       <div class="help-shortcuts">
         <p class="eyebrow">Tastenkürzel</p>
@@ -1473,7 +1507,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /* Einstellungen: alle Optionen liegen zusammen unter colortag.settings.v1. */
 const SETTINGS_DEFAULTS = Object.freeze({
   autoMeasure: true, stableMs: 700, frames: 7,
-  rearBoost: true, rearBoostLevel: 'balanced',
+  rearFlash: false, rearBoost: true, rearBoostLevel: 'balanced',
   autoCopy: true, showColorName: true, resultSize: 'standard',
   theme: 'auto', reduceMotion: false, showTips: true, liveReadout: true,
   tapToMeasure: true, shortcuts: true, haptics: true,
@@ -1589,6 +1623,7 @@ const ICONS = {
   close: svgIcon('<path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/>'),
   target: svgIcon('<circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/>'),
   sun: svgIcon('<circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>'),
+  flash: svgIcon('<path d="M13.2 2.9 5.6 13.1h5.2l-1 8 8.2-10.4h-5.4l.6-7.8Z" fill="currentColor" fill-opacity=".14"/>'),
   keyboard: svgIcon('<rect x="3" y="6.2" width="18" height="11.6" rx="3" fill="currentColor" fill-opacity=".08"/><path d="M7 10h.01M10.4 10h.01M13.8 10h.01M17.2 10h.01M7.4 14h.01M10.6 14h.01M13.8 14h.01M16.8 14h.6"/>'),
   search: svgIcon('<circle cx="10.8" cy="10.8" r="6.4" fill="currentColor" fill-opacity=".1"/><circle cx="10.8" cy="10.8" r="1.7" fill="currentColor" stroke="none"/><path d="M20 20l-4.4-4.4"/>'),
   brandMark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="currentColor" fill-opacity=".1"/><path d="M12 3.3 9.1 10.4M19.5 7.7 12 8.7M19.5 16.3 14.9 10.4M12 20.7 14.9 13.7M4.5 16.3 12 15.3M4.5 7.7 9.1 13.7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>'
@@ -1605,6 +1640,22 @@ const REAR_AUTO = Object.freeze({
 });
 const REAR_BOOST_FLOORS = Object.freeze({ soft: 0.14, balanced: REAR_AUTO.floor, strong: 0.25 });
 function rearFloor() { return REAR_BOOST_FLOORS[settings.rearBoostLevel] || REAR_AUTO.floor; }
+/* Blitz der Rückkamera: Die LED leuchtet die Nahaufnahme dauerhaft aus. Ihre
+   Lichtfarbe ist anders als Umgebungslicht, deshalb gibt es dafür ein eigenes
+   Weiß. Für die Messung zählen vor allem der LED-Hotspot und Glanzstellen:
+   mehr Rand wegschneiden, Glanzpunkte früher ausblenden und digital nur noch
+   wenig aufhellen, damit zu wenig Blitzlicht nicht als „gut“ durchgeht. */
+const FLASH = Object.freeze({
+  settleMs: 480,        // Belichtung und Weißabgleich nach dem Umschalten zur Ruhe kommen lassen
+  rearmMs: 260,         // danach noch kurz warten, bevor die Automessung wieder anläuft
+  trim: 0.22,           // 22 % je Seite weg: Hotspot und Glanzpunkte stören die Farbe so nicht
+  clipFrac: 0.16,       // Anteil überstrahlter Pixel, ab dem „Zu hell“ gemeldet wird
+  maxGain: 3,           // höchstens 3× digitale Aufhellung mit Blitz
+  spatialStdMax: 68,    // etwas ungleiche Ausleuchtung im Mittelausschnitt zulassen
+  settleBrightMs: 150,
+  settleDarkMs: 140
+});
+function torchActive() { return camera.facing === 'environment' && camera.torch.on === true; }
 const els = {
   app: $('#app'), lamp: $('#lamp'), readyView: $('#readyView'), hero: $('.hero'),
   aperture: $('#aperture'), aperturePulse: $('#aperturePulse'), apertureCaption: $('#apertureCaption'), stabilityRing: $('#stabilityRing'), livePreview: $('#livePreview'),
@@ -1613,7 +1664,7 @@ const els = {
   resultActions: $('.result-actions'), resultCopyBtn: $('#resultCopyBtn'), resultCopyLabel: $('#resultCopyLabel'), resultCopyIcon: $('#resultCopyIcon'), resultBackBtn: $('#resultBackBtn'),
   resultQuality: $('#resultQuality'), resultQualityIcon: $('#resultQualityIcon'), resultQualityLabel: $('#resultQualityLabel'), resultQualityTip: $('#resultQualityTip'),
   heroMeasureBtn: $('#heroMeasureBtn'), heroHistoryBtn: $('#heroHistoryBtn'), heroCount: $('#heroCount'), heroTips: $('#heroTips'), loupeCam: $('#loupeCam'), loupeReadout: $('#loupeReadout'),
-  topbar: $('#topbar'), brandBtn: $('#brandBtn'), camFront: $('#camFront'), camBack: $('#camBack'), whiteBadge: $('#whiteBadge'), whiteLabel: $('#whiteLabel'), whiteShort: $('#whiteShort'), settingsBtn: $('#settingsBtn'),
+  topbar: $('#topbar'), brandBtn: $('#brandBtn'), camFront: $('#camFront'), camBack: $('#camBack'), flashBtn: $('#flashBtn'), whiteBadge: $('#whiteBadge'), whiteLabel: $('#whiteLabel'), whiteShort: $('#whiteShort'), settingsBtn: $('#settingsBtn'),
   boot: $('#boot'), overlayLayer: $('#overlayLayer'), overlayScrim: $('#overlayScrim'), historyPanel: $('#historyPanel'), helpPanel: $('#helpPanel'), settingsPanel: $('#settingsPanel'), settingsCloseBtn: $('#settingsCloseBtn'), settingsSaved: $('#settingsSaved'), settingsSearch: $('#settingsSearch'), settingsSearchClear: $('#settingsSearchClear'), settingsNav: $('#settingsNav'), settingsContent: $('#settingsContent'),
   historyCount: $('#historyCount'), segCards: $('#segCards'), segList: $('#segList'), segThumb: $('#segThumb'), histCloseBtn: $('#histCloseBtn'), historyBody: $('#historyBody'), historyHint: $('#historyHint'), clearAllBtn: $('#clearAllBtn'),
   helpCloseBtn: $('#helpCloseBtn'),
@@ -1635,7 +1686,7 @@ const state = {
 };
 let history = [];
 let historyCounter = 0;
-let whiteRefs = { user: { ...STANDARD_WHITE }, environment: { ...STANDARD_WHITE } };
+let whiteRefs = { user: { ...STANDARD_WHITE }, environment: { ...STANDARD_WHITE }, environmentFlash: { ...STANDARD_WHITE } };
 let cameraFacing = 'user';
 
 /* ==========================================================================
@@ -1688,13 +1739,18 @@ const NOTICES = {
   noframes: { title: 'Kein Kamerabild', text: 'Die Kamera hat gerade kein Bild geliefert. Tippe auf „Messen“ und versuche es noch einmal.', icon: 'cameraOff' }
 };
 let noticeTimer = 0;
+const FLASH_NOTICES = {
+  nothing: 'Mit dem Blitz kam fast kein Licht zurück. Halte ein helleres Objekt näher an die Kamera.',
+  closer: 'Das Blitzlicht ist noch schwach. Halte das Objekt etwas näher an die Kamera.'
+};
 function showNotice(kind) {
   const data = NOTICES[kind];
   if (!data) return;
   window.clearTimeout(noticeTimer);
   els.notice.hidden = false;
   els.noticeCard.getAnimations().forEach((a) => a.cancel());
-  els.noticeCard.innerHTML = `<div class="notice-icon">${ICONS[data.icon]}</div><div><p class="notice-title">${data.title}</p><p class="notice-text">${data.text}</p></div>`;
+  const text = torchActive() && FLASH_NOTICES[kind] ? FLASH_NOTICES[kind] : data.text;
+  els.noticeCard.innerHTML = `<div class="notice-icon">${ICONS[data.icon]}</div><div><p class="notice-title">${data.title}</p><p class="notice-text">${text}</p></div>`;
   els.noticeCard.style.opacity = ''; els.noticeCard.style.transform = '';
   if (!prefersReduced()) {
     els.noticeCard.animate([
@@ -1787,8 +1843,44 @@ function waitForVideoReady(video, timeoutMs = 6000) {
 }
 const camera = {
   stream: null, track: null, caps: null, ready: false, facing: '', lock: { exposure: false, whiteBalance: false },
+  torch: { supported: false, on: false, busy: false },
+  readCaps() {
+    try { return (this.track && typeof this.track.getCapabilities === 'function' && this.track.getCapabilities()) || {}; } catch (_) { return {}; }
+  },
+  torchState() {
+    try {
+      const s = this.track && typeof this.track.getSettings === 'function' ? this.track.getSettings() : null;
+      return s && typeof s.torch === 'boolean' ? s.torch : null;
+    } catch (_) { return null; }
+  },
+  // Blitz einschalten: zuerst die übliche advanced-Form, dann direkt. Manche
+  // Browser ignorieren unbekannte advanced-Bedingungen still, deshalb den
+  // gemeldeten Zustand prüfen, sofern die Kamera ihn verrät.
+  async applyTorch(on) {
+    const track = this.track;
+    if (!track || typeof track.applyConstraints !== 'function') return false;
+    let resolved = false;
+    try { await track.applyConstraints({ advanced: [{ torch: on }] }); resolved = true; } catch (_) {}
+    let state = this.torchState();
+    if (state === on) return true;
+    try { await track.applyConstraints({ torch: on }); resolved = true; } catch (_) {}
+    state = this.torchState();
+    if (state === on) return true;
+    return state === null && resolved;
+  },
+  // Vor dem Umschalten des Blitzes Belichtung und Weißabgleich kurz freigeben,
+  // damit sich die Kamera auf das neue Licht einstellen kann. Danach sperrt
+  // tryLockControls sie wieder, sobald das Bild ruhig ist.
+  async releaseControls() {
+    const track = this.track;
+    if (!track || typeof track.applyConstraints !== 'function') return;
+    const apply = async (constraint) => { try { await track.applyConstraints(constraint); return true; } catch (_) { return false; } };
+    if (this.lock.exposure && await apply({ exposureMode: 'continuous' })) this.lock.exposure = false;
+    if (this.lock.whiteBalance && await apply({ whiteBalanceMode: 'continuous' })) this.lock.whiteBalance = false;
+  },
   stop() {
     this.ready = false;
+    this.torch.supported = false; this.torch.on = false; this.torch.busy = false;
     if (this.stream) { try { this.stream.getTracks().forEach((t) => t.stop()); } catch (_) {} }
     this.stream = null; this.track = null; this.caps = null; this.facing = ''; this.lock = { exposure: false, whiteBalance: false };
     if (els.video) { try { els.video.pause(); } catch (_) {} els.video.srcObject = null; }
@@ -1819,17 +1911,54 @@ const camera = {
     els.video.srcObject = stream;
     try { await els.video.play(); } catch (_) { /* stummer Autoplay sollte erlaubt sein; canplay-Fallback unten */ }
     await waitForVideoReady(els.video);
+    this.caps = this.readCaps();
+    const rear = this.facing === 'environment';
+    this.torch.supported = rear && this.caps.torch === true;
+    this.torch.on = false; this.torch.busy = false;
+    // Gespeicherten Blitz vor dem Sperren einschalten und der Kamera Zeit geben,
+    // Belichtung und Weißabgleich auf das LED-Licht einzustellen.
+    if (rear && settings.rearFlash && this.torch.supported) {
+      const lit = await this.applyTorch(true);
+      if (lit) { this.torch.on = true; await wait(FLASH.settleMs); }
+      else this.torch.supported = false;
+    }
     await this.tryLockControls();
     this.ready = true;
+  },
+  async setTorch(on) {
+    on = !!on;
+    if (this.torch.busy || !this.ready || this.facing !== 'environment' || !this.torch.supported) return false;
+    if (this.torch.on === on) return true;
+    this.torch.busy = true;
+    state.armedAt = Infinity; resetStability(); hideToast();
+    updateChrome(); syncSettingsControls();
+    let ok = false;
+    try {
+      await this.releaseControls();
+      ok = await this.applyTorch(on);
+    } catch (_) { ok = false; }
+    if (ok) {
+      this.torch.on = on;
+      updateChrome(); syncSettingsControls();
+      await wait(FLASH.settleMs);
+      await this.tryLockControls();
+    } else {
+      await this.applyTorch(this.torch.on);
+      await this.tryLockControls();
+    }
+    state.armedAt = performance.now() + FLASH.rearmMs;
+    this.torch.busy = false;
+    resetStability();
+    updateChrome(); syncSettingsControls();
+    if (state.wizard) renderWizard({ animate: false });
+    return ok;
   },
   // Belichtung und Weißabgleich nur sperren, wenn die Kamera es anbietet.
   // Schlägt applyConstraints fehl, bleibt die Kamera im Automatik-Fallback.
   async tryLockControls() {
     const track = this.track;
     if (!track) return;
-    let caps = {};
-    try { caps = (typeof track.getCapabilities === 'function' && track.getCapabilities()) || {}; } catch (_) { caps = {}; }
-    this.caps = caps;
+    const caps = this.caps = this.readCaps();
     const apply = async (constraint) => {
       if (typeof track.applyConstraints !== 'function') return false;
       try { await track.applyConstraints(constraint); return true; } catch (_) { return false; }
@@ -1838,8 +1967,10 @@ const camera = {
     const wbModes = Array.isArray(caps.whiteBalanceMode) ? caps.whiteBalanceMode : null;
     if (expModes && expModes.includes('manual')) this.lock.exposure = await apply({ exposureMode: 'manual' });
     else if (!expModes) this.lock.exposure = await apply({ exposureMode: 'manual' });
+    else this.lock.exposure = false;
     if (wbModes && wbModes.includes('manual')) this.lock.whiteBalance = await apply({ whiteBalanceMode: 'manual' });
     else if (!wbModes) this.lock.whiteBalance = await apply({ whiteBalanceMode: 'manual' });
+    else this.lock.whiteBalance = false;
   }
 };
 function mapCameraError(err) {
@@ -1865,6 +1996,16 @@ const QUALITY_INFO = {
   bright: { label: 'Zu hell', tip: 'Zu viel Licht: Bildschirm etwas dunkler stellen oder ein Stück weiter weg gehen.', icon: 'sun' },
   shaky: { label: 'Verwackelt', tip: 'Ruhig halten und noch einmal messen.', icon: 'shake' }
 };
+// Mit Blitz ist der Bildschirm nicht die Lichtquelle: Tipps sprechen dann vom Blitz.
+const FLASH_QUALITY_INFO = {
+  dark: { label: 'Zu dunkel', tip: 'Zu wenig Blitzlicht: Geh näher ans Objekt oder halte es direkt in die Mitte.', icon: 'sun' },
+  bright: { label: 'Zu hell', tip: 'Der Blitz überstrahlt: Geh ein Stück weiter weg oder schalte den Blitz aus.', icon: 'sun' }
+};
+function qualityInfo(level, flash = false) {
+  const q = QUALITY_INFO[level];
+  if (!q) return null;
+  return flash && FLASH_QUALITY_INFO[level] ? { ...q, ...FLASH_QUALITY_INFO[level] } : q;
+}
 const MEASURE = {
   frames: 7,          // N Frames pro Phase (hell und dunkel)
   crop: 24,           // Auswertung nur aus der Bildmitte
@@ -1903,10 +2044,12 @@ const sampler = {
         lumSum += l; lumSq += l * l;
         if (r >= 252 || g >= 252 || b >= 252) clipped++;
       }
-      // Gestutzter Mittelwert: die hellsten und dunkelsten 12 % der Pixel bleiben
-      // außen vor. Glanzpunkte, Ränder und einzelne Hotpixel stören die Farbe so nicht.
+      // Gestutzter Mittelwert: die hellsten und dunkelsten Pixel bleiben außen vor.
+      // Ohne Blitz sind es 12 %, mit Blitz 22 % je Seite – so stören der LED-Hotspot,
+      // Glanzpunkte, Ränder und einzelne Hotpixel die Farbe kaum noch.
+      const flash = torchActive();
       rs.sort(); gs.sort(); bs.sort();
-      const cut = Math.max(1, Math.floor(count * 0.12));
+      const cut = Math.max(1, Math.floor(count * (flash ? FLASH.trim : 0.12)));
       const span = Math.max(1, count - 2 * cut);
       let sr = 0, sg = 0, sb = 0;
       for (let i = cut; i < cut + span; i++) { sr += rs[i]; sg += gs[i]; sb += bs[i]; }
@@ -1920,7 +2063,7 @@ const sampler = {
       // Rückkamera: dunkle Nahaufnahmen im linearen Licht aufhellen, damit der
       // Farbton erhalten bleibt. Vorschau, Live-Werte und Mini-Bild nutzen sie mit.
       if (camera.facing === 'environment' && settings.rearBoost && rawPeak > 0) {
-        gain = clamp(rearFloor() / rawPeak, 1, REAR_AUTO.maxGain);
+        gain = clamp(rearFloor() / rawPeak, 1, flash ? FLASH.maxGain : REAR_AUTO.maxGain);
         if (gain > 1.001) {
           r = ColorMath.linearToSrgb(rawLin[0] * gain);
           g = ColorMath.linearToSrgb(rawLin[1] * gain);
@@ -2032,6 +2175,7 @@ async function capturePhase(frameCount) {
   const rgb = [mr, mg, mb];
   rgb.motion = Math.max(jitter('rawR', mr), jitter('rawG', mg), jitter('rawB', mb));
   rgb.clipFrac = frames.reduce((a, f) => a + (f.clipFrac || 0), 0) / frames.length;
+  rgb.flash = torchActive();
   return rgb;
 }
 
@@ -2043,22 +2187,24 @@ function colorSignal(bright, dark) {
   const bLin = bright.map(ColorMath.srgbToLinear);
   const dLin = dark.map(ColorMath.srgbToLinear);
   const diff = [Math.max(0, bLin[0] - dLin[0]), Math.max(0, bLin[1] - dLin[1]), Math.max(0, bLin[2] - dLin[2])];
+  const flash = !!(bright.flash || dark.flash);
   if (camera.facing === 'environment') {
     const dPeak = Math.max(dLin[0], dLin[1], dLin[2]);
     const diffPeak = Math.max(diff[0], diff[1], diff[2]);
     const screenLed = diffPeak > Math.max(REAR_AUTO.minSignal, dPeak * 0.25);
-    return { rawLin: screenLed ? diff : dLin.slice(), diff, usedDiff: screenLed, rear: true, isScreen: false, source: 'object' };
+    return { rawLin: screenLed ? diff : dLin.slice(), diff, usedDiff: screenLed, rear: true, isScreen: false, source: 'object', flash };
   }
   const darkLum = ColorMath.linearLuminance(dLin);
   const darkMax = Math.max(dLin[0], dLin[1], dLin[2]);
   const darkMin = Math.min(dLin[0], dLin[1], dLin[2]);
   const darkAvg = (dLin[0] + dLin[1] + dLin[2]) / 3;
   const isScreen = darkLum > MEASURE.screenLum || (darkMax > MEASURE.screenMax && darkAvg > MEASURE.screenAvg) || (darkMax > 0.90 && (darkAvg - darkMin) > 0.55);
-  return { rawLin: isScreen ? dLin.slice() : diff, diff, usedDiff: !isScreen, rear: false, isScreen, source: isScreen ? 'screen' : 'object' };
+  return { rawLin: isScreen ? dLin.slice() : diff, diff, usedDiff: !isScreen, rear: false, isScreen, source: isScreen ? 'screen' : 'object', flash };
 }
-function frameClipped(frame) {
+function frameClipped(frame, flash = false) {
   const lin = frame.map(ColorMath.srgbToLinear);
-  return Math.max(lin[0], lin[1], lin[2]) >= 0.972 || (frame.clipFrac || 0) > 0.3;
+  const clipLimit = flash ? FLASH.clipFrac : 0.3;
+  return Math.max(lin[0], lin[1], lin[2]) >= 0.972 || (frame.clipFrac || 0) > clipLimit;
 }
 function analyzeColor(bright, dark, gains) {
   const sig = colorSignal(bright, dark);
@@ -2073,7 +2219,9 @@ function analyzeColor(bright, dark, gains) {
   if (sig.rear && settings.rearBoost) {
     const peak = Math.max(eff[0], eff[1], eff[2]);
     if (peak > 0) {
-      autoGain = clamp(rearFloor() / peak, 1, REAR_AUTO.maxGain);
+      // Mit Blitz höchstens 3× aufhellen: Reicht das LED-Licht nicht, bleibt die
+      // Messung ehrlich „Zu dunkel“ statt ein verrauschtes Bild als Farbe zu zeigen.
+      autoGain = clamp(rearFloor() / peak, 1, sig.flash ? FLASH.maxGain : REAR_AUTO.maxGain);
       if (autoGain > 1) eff = eff.map((v) => clamp(v * autoGain, 0, 1));
     }
   }
@@ -2097,7 +2245,7 @@ function analyzeColor(bright, dark, gains) {
     const dim = judgedPeak < QUALITY.dimPeak || (judgedLum < QUALITY.dimLum && judgedPeak < QUALITY.dimPeak * 2.5);
     // Überstrahlung an der Quelle prüfen: beim Zurückwerfen das helle Bild,
     // bei Bildschirmen und Umgebungslicht das dunkle Bild.
-    const clipped = frameClipped(sig.usedDiff ? bright : dark);
+    const clipped = frameClipped(sig.usedDiff ? bright : dark, sig.flash);
     // Auch ein kräftiger Weißabgleich kann Kanäle über den Anzeigebereich heben.
     const overdriven = Math.max(balanced[0], balanced[1], balanced[2]) > 1.06;
     if ((bright.motion || 0) > QUALITY.motionMax || (dark.motion || 0) > QUALITY.darkMotionMax) quality = 'shaky';
@@ -2106,7 +2254,7 @@ function analyzeColor(bright, dark, gains) {
     else quality = 'good';
   }
   return {
-    error, source: sig.source, isScreen: sig.isScreen, rawLin, diff: sig.diff, bright, dark, quality,
+    error, source: sig.source, isScreen: sig.isScreen, rawLin, diff: sig.diff, bright, dark, quality, flash: sig.flash,
     rgb: error ? null : eff.map(ColorMath.linearToSrgb), effective: eff, autoGain
   };
 }
@@ -2135,7 +2283,7 @@ function analyzeCalibration(bright, dark) {
     if (low < REAR_AUTO.minCalibration || peak < REAR_AUTO.minCalibrationPeak) return { error: 'closer' };
     const q = calibrationQualityError(bright, dark);
     if (q) return q;
-    if (frameClipped(sig.usedDiff ? bright : dark)) return { error: 'bright' };
+    if (frameClipped(sig.usedDiff ? bright : dark, sig.flash)) return { error: 'bright' };
     const raw = rawLin.map((v) => 1 / Math.max(v, REAR_AUTO.minCalibration));
     const gains = limitGainRatio(raw, 16, 0.5, REAR_AUTO.maxCalibrationGain);
     return { gains, rawLin, source: 'object' };
@@ -2145,15 +2293,16 @@ function analyzeCalibration(bright, dark) {
   if (Math.min(base.rawLin[0], base.rawLin[1], base.rawLin[2]) < 0.025) return { error: 'closer' };
   const q = calibrationQualityError(bright, dark);
   if (q) return q;
-  if (frameClipped(sig.usedDiff ? bright : dark)) return { error: 'bright' };
+  if (frameClipped(sig.usedDiff ? bright : dark, sig.flash)) return { error: 'bright' };
   const raw = base.rawLin.map((v) => 1 / Math.max(v, 0.03));
   // Höchstens 4× Unterschied zwischen den Kanälen – schützt vor einem falschen Weiß.
   const gains = limitGainRatio(raw, 4, 0.5, 4);
   return { gains, rawLin: base.rawLin, source: base.source };
 }
-function activeWhiteKey() { return cameraFacing === 'environment' ? 'environment' : 'user'; }
+// Der Blitz hat ein anderes Licht als die Umgebung: eigenes Weiß für die Rückkamera mit Blitz.
+function activeWhiteKey() { return cameraFacing === 'environment' ? (camera.torch.on ? 'environmentFlash' : 'environment') : 'user'; }
 function activeWhiteRef() { return whiteRefs[activeWhiteKey()]; }
-function persistWhiteRefs() { Store.set(STORE.white, { user: { ...whiteRefs.user }, environment: { ...whiteRefs.environment } }); }
+function persistWhiteRefs() { Store.set(STORE.white, { user: { ...whiteRefs.user }, environment: { ...whiteRefs.environment }, environmentFlash: { ...whiteRefs.environmentFlash } }); }
 function currentGains() { const w = activeWhiteRef(); return [w.r, w.g, w.b]; }
 function hasCustomWhite() { return activeWhiteRef().calibratedAt != null; }
 function loadWhiteReference() {
@@ -2162,12 +2311,13 @@ function loadWhiteReference() {
     if (!raw || !['r', 'g', 'b'].every((k) => Number.isFinite(raw[k]) && raw[k] >= 0.2 && raw[k] <= maxGain)) return null;
     return { r: raw.r, g: raw.g, b: raw.b, calibratedAt: Number.isFinite(raw.calibratedAt) ? raw.calibratedAt : null };
   };
-  whiteRefs = { user: blank(), environment: blank() };
+  whiteRefs = { user: blank(), environment: blank(), environmentFlash: blank() };
   const raw = Store.get(STORE.white, null);
   if (!raw || typeof raw !== 'object') return;
-  if (raw.user || raw.environment) {
+  if (raw.user || raw.environment || raw.environmentFlash) {
     whiteRefs.user = read(raw.user, 8) || blank();
     whiteRefs.environment = read(raw.environment, REAR_AUTO.maxCalibrationGain) || blank();
+    whiteRefs.environmentFlash = read(raw.environmentFlash, REAR_AUTO.maxCalibrationGain) || blank();
   } else {
     // Alte Ablage mit einem gemeinsamen Weiß: als Frontkamera-Weiß übernehmen.
     whiteRefs.user = read(raw, 8) || blank();
@@ -2176,21 +2326,76 @@ function loadWhiteReference() {
 function loadCameraFacing() {
   cameraFacing = Store.get(STORE.camera, 'user') === 'environment' ? 'environment' : 'user';
 }
+function cameraModeLabel() {
+  if (cameraFacing !== 'environment') return 'Frontkamera';
+  return torchActive() ? 'Rückkamera · Blitz' : 'Rückkamera';
+}
 function updateCameraSwitch() {
   const front = cameraFacing === 'user';
+  const rear = !front;
+  const torchOn = rear && camera.torch.on === true;
   if (els.camFront) els.camFront.setAttribute('aria-pressed', front ? 'true' : 'false');
   if (els.camBack) els.camBack.setAttribute('aria-pressed', front ? 'false' : 'true');
-  if (els.loupeCam) els.loupeCam.textContent = front ? 'Frontkamera' : (settings.rearBoost ? 'Rückkamera · Auto-Helligkeit' : 'Rückkamera');
+  if (els.flashBtn) {
+    els.flashBtn.hidden = !rear;
+    els.flashBtn.setAttribute('aria-pressed', torchOn ? 'true' : 'false');
+    els.flashBtn.classList.toggle('is-unavailable', rear && camera.ready && !camera.torch.supported);
+    els.flashBtn.classList.toggle('is-pending', camera.torch.busy);
+    els.flashBtn.setAttribute('aria-busy', camera.torch.busy ? 'true' : 'false');
+    const unavailable = rear && camera.ready && !camera.torch.supported;
+    els.flashBtn.title = unavailable ? 'Blitz wird von dieser Kamera oder diesem Browser nicht unterstützt' : (torchOn ? 'Blitz ausschalten' : 'Blitz einschalten');
+    els.flashBtn.setAttribute('aria-label', unavailable ? 'Blitz nicht verfügbar' : (torchOn ? 'Blitz ausschalten' : 'Blitz einschalten'));
+  }
+  if (els.loupeCam) els.loupeCam.textContent = front ? 'Frontkamera' : (torchOn ? 'Rückkamera · Blitz' : (settings.rearBoost ? 'Rückkamera · Auto-Helligkeit' : 'Rückkamera'));
 }
 function cameraActiveAnnouncement() {
-  return cameraFacing === 'environment'
-    ? 'Rückkamera aktiv. Dunkle Nahaufnahmen werden automatisch aufgehellt.'
-    : 'Frontkamera aktiv.';
+  if (cameraFacing !== 'environment') return 'Frontkamera aktiv.';
+  if (torchActive()) return 'Rückkamera aktiv. Der Blitz ist eingeschaltet.';
+  return 'Rückkamera aktiv. Dunkle Nahaufnahmen werden automatisch aufgehellt.';
+}
+// Ein gespeicherter Blitzwunsch gilt nur, wenn die aktuelle Rückkamera ihn wirklich kann.
+function reconcileRearFlashPref() {
+  if (cameraFacing === 'environment' && settings.rearFlash && !camera.torch.on) {
+    settings.rearFlash = false;
+    persistSettings();
+    if (state.overlay === 'settings') syncSettingsControls();
+  }
+}
+async function toggleRearFlash() {
+  if (!camera.ready || state.busy || state.transitioning || state.confirmOpen || camera.torch.busy) return;
+  if (cameraFacing !== 'environment') return;
+  if (!camera.torch.supported) {
+    const msg = 'Blitz ist mit dieser Kamera nicht verfügbar.';
+    showToast(msg, null, { icon: 'flash', duration: 2200 });
+    announce(msg);
+    return;
+  }
+  const want = !camera.torch.on;
+  const prev = settings.rearFlash;
+  const inSettings = state.overlay === 'settings';
+  settings.rearFlash = want;
+  persistSettings();
+  syncSettingsControls();
+  const ok = await camera.setTorch(want);
+  if (!ok) {
+    settings.rearFlash = prev;
+    persistSettings();
+    if (want) camera.torch.supported = false;
+    updateChrome(); syncSettingsControls();
+    const msg = want ? 'Blitz konnte nicht eingeschaltet werden. Diese Kamera unterstützt ihn nicht.' : 'Blitz konnte nicht ausgeschaltet werden.';
+    showToast(msg, null, { icon: 'flash', duration: 2400 });
+    announce(msg);
+    return;
+  }
+  updateChrome(); syncSettingsControls();
+  announce(want ? 'Blitz eingeschaltet. Die Farbmessung nutzt jetzt das Blitzlicht.' : 'Blitz ausgeschaltet.');
+  if (inSettings) flashSettingsSaved(want ? 'Blitz an' : 'Blitz aus');
+  else showToast(want ? 'Blitz eingeschaltet' : 'Blitz ausgeschaltet', null, { icon: 'flash', duration: 1500 });
 }
 async function switchCamera(mode) {
   if (mode !== 'user' && mode !== 'environment') return;
   if (mode === cameraFacing) return;
-  if (!camera.ready || state.busy || state.transitioning || state.confirmOpen) return;
+  if (!camera.ready || state.busy || state.transitioning || state.confirmOpen || camera.torch.busy) return;
   const prev = cameraFacing;
   state.busy = true;
   hideToast();
@@ -2205,6 +2410,7 @@ async function switchCamera(mode) {
   if (started) {
     if (camera.facing === 'user' || camera.facing === 'environment') cameraFacing = camera.facing;
     Store.set(STORE.camera, cameraFacing);
+    reconcileRearFlashPref();
     state.busy = false;
     setSensorIdle(); resetStability();
     state.armedAt = performance.now() + 650;
@@ -2224,6 +2430,7 @@ async function switchCamera(mode) {
   try { await camera.start(); } catch (err2) { showFatal(mapCameraError(err2), err2); return; }
   if (camera.facing === 'user' || camera.facing === 'environment') cameraFacing = camera.facing;
   Store.set(STORE.camera, cameraFacing);
+  reconcileRearFlashPref();
   state.busy = false;
   setSensorIdle(); resetStability();
   state.armedAt = performance.now() + 650;
@@ -2248,6 +2455,7 @@ function loadHistoryData() {
       if (![r, g, b, ts, n].every(Number.isFinite)) return;
       const entry = { id: typeof e.id === 'string' ? e.id : `h-${n}-${ts}-${i}`, n: Math.max(1, Math.floor(n)), r: clamp(Math.round(r), 0, 255), g: clamp(Math.round(g), 0, 255), b: clamp(Math.round(b), 0, 255), source: e.source === 'screen' ? 'screen' : 'object', ts };
       if (e.quality === 'good' || e.quality === 'dark' || e.quality === 'shaky' || e.quality === 'bright') entry.quality = e.quality;
+      if (e.flash === true) entry.flash = true;
       const thumb = cleanThumb(e.thumb);
       if (thumb) entry.thumb = thumb;
       list.push(entry);
@@ -2294,11 +2502,12 @@ function resetStability() {
   updateStabilityUI(0);
 }
 function canAccumulate(ts) {
-  return camera.ready && !state.busy && !state.transitioning && !state.confirmOpen && !state.menuOpen &&
+  return camera.ready && !camera.torch.busy && !state.busy && !state.transitioning && !state.confirmOpen && !state.menuOpen &&
     state.mode === 'ready' && !state.overlay && ts >= state.armedAt && (state.wizard === null || state.wizard === 'calibrate');
 }
 function processStability(s, ts) {
-  if (s.luma < 10 || s.rawPeak < REAR_AUTO.minSignal || s.spatialStd > MEASURE.spatialStdMax) {
+  const stdMax = torchActive() ? FLASH.spatialStdMax : MEASURE.spatialStdMax;
+  if (s.luma < 10 || s.rawPeak < REAR_AUTO.minSignal || s.spatialStd > stdMax) {
     if (stability.buf.length || stability.progress > 0) { stability.buf.length = 0; stability.progress = 0; updateStabilityUI(0); }
     return;
   }
@@ -2365,7 +2574,7 @@ function setWizardRing(value, labelHtml) {
 function updateWhiteBadge() {
   const custom = hasCustomWhite();
   const w = activeWhiteRef();
-  const cam = cameraFacing === 'environment' ? 'Rückkamera' : 'Frontkamera';
+  const cam = cameraModeLabel();
   if (els.whiteLabel) els.whiteLabel.textContent = custom ? 'Eigenes Weiß' : 'Standardweiß';
   if (els.whiteShort) els.whiteShort.textContent = custom ? 'Eigenes' : 'Standard';
   els.whiteBadge.classList.toggle('is-custom', custom);
@@ -2384,7 +2593,7 @@ function setDockDisabled(action, disabled) {
 }
 function updateChrome() {
   const active = camera.ready && state.mode !== 'boot' && state.mode !== 'fatal' && state.mode !== 'measuring';
-  const blocked = state.busy || state.transitioning || !active;
+  const blocked = state.busy || state.transitioning || camera.torch.busy || !active;
   ['measure', 'format', 'history', 'help'].forEach((a) => setDockDisabled(a, blocked));
   const histBtn = dockBtn('history'), helpBtn = dockBtn('help'), measureBtn = dockBtn('measure');
   if (histBtn) histBtn.classList.toggle('is-on', state.overlay === 'history');
@@ -2398,6 +2607,7 @@ function updateChrome() {
   const camBlocked = blocked || !camera.ready;
   if (els.camFront) els.camFront.disabled = camBlocked;
   if (els.camBack) els.camBack.disabled = camBlocked;
+  if (els.flashBtn) els.flashBtn.disabled = camBlocked;
   els.historyCount.textContent = String(history.length);
   if (els.dockCount) els.dockCount.textContent = String(history.length);
   if (els.heroCount) els.heroCount.textContent = String(history.length);
@@ -2441,11 +2651,12 @@ function renderWizard(opts = {}) {
   if (!state.wizard) return;
   let step = '', title = '', text = '', actions = '', ringVal = 0, ringLabel = '', errHtml = '';
   const g = activeWhiteRef();
+  const flashHint = torchActive() ? ' Der Blitz ist eingeschaltet; dieses Weiß gilt nur für Messungen mit Blitz.' : '';
   if (state.wizard === 'intro') {
     step = 'Weißabgleich · Schritt 1 von 3';
     title = 'Auf Weiß abgleichen?';
     text = hasCustomWhite()
-      ? `Dein eigenes Weiß ist aktiv (R ×${g.r.toFixed(2)} · G ×${g.g.toFixed(2)} · B ×${g.b.toFixed(2)}). Für einen neuen Abgleich hältst du ein Blatt weißes Papier vor die Kamera.`
+      ? `Dein eigenes Weiß ist aktiv (R ×${g.r.toFixed(2)} · G ×${g.g.toFixed(2)} · B ×${g.b.toFixed(2)}). Für einen neuen Abgleich hältst du ein Blatt weißes Papier vor die Kamera.${flashHint}`
       : 'Halte ein Blatt weißes Papier vor die Kamera. ColorTag gleicht damit den Farbstich von Kamera und Licht aus. Das dauert nur ein paar Sekunden.';
     ringVal = 1 / 3; ringLabel = '1/3';
     actions = '<button type="button" class="btn-primary" data-wizard="start">Weiß messen</button>'
@@ -2463,7 +2674,7 @@ function renderWizard(opts = {}) {
   } else if (state.wizard === 'success') {
     step = 'Weißabgleich · Schritt 3 von 3';
     title = 'Weiß ist gesetzt';
-    text = `Fertig. ColorTag misst jetzt mit deinem Weiß: R ×${g.r.toFixed(2)} · G ×${g.g.toFixed(2)} · B ×${g.b.toFixed(2)}. Über den Weiß-Knopf oben rechts kannst du jederzeit neu abgleichen.`;
+    text = `Fertig. ColorTag misst jetzt mit deinem Weiß: R ×${g.r.toFixed(2)} · G ×${g.g.toFixed(2)} · B ×${g.b.toFixed(2)}.${flashHint} Über den Weiß-Knopf oben rechts kannst du jederzeit neu abgleichen.`;
     ringVal = 1; ringLabel = ICONS.check;
     actions = '<button type="button" class="btn-primary" data-wizard="done">Fertig</button><button type="button" class="btn-quiet" data-wizard="start">Neu messen</button>';
   }
@@ -2658,7 +2869,7 @@ function updateResultView(animate = false) {
   els.resultSource.innerHTML = `${ICONS[e.source] || ICONS.object}<span>${SOURCE_LABEL[e.source] || SOURCE_LABEL.object}</span>`;
   els.resultSource.dataset.source = e.source;
   els.resultMeta.textContent = `Nr. ${pad4(e.n)} · ${formatDate(e.ts)}`;
-  const q = QUALITY_INFO[e.quality] || null;
+  const q = qualityInfo(e.quality, e.flash === true);
   if (els.resultQuality) {
     els.resultQuality.hidden = !q;
     if (q) {
@@ -2705,6 +2916,7 @@ function cycleFormat(opts = {}) {
 function addHistoryEntry(res, thumb = '') {
   historyCounter += 1;
   const entry = { id: `c-${historyCounter}-${Date.now().toString(36)}`, n: historyCounter, r: res.rgb[0], g: res.rgb[1], b: res.rgb[2], source: res.source, quality: res.quality || 'good', ts: Date.now() };
+  if (res.flash) entry.flash = true;
   if (settings.saveHistory) {
     const t = settings.saveThumbs ? cleanThumb(thumb) : '';
     if (t) entry.thumb = t;
@@ -2748,7 +2960,7 @@ function showResult(entry) {
   haptic(12);
   // Automatisch kopieren, solange die Nutzer-Interaktion (falls vorhanden) noch frisch ist.
   if (settings.autoCopy) copyCurrent({ auto: true }).then((ok) => { if (ok && state.current === entry && state.mode === 'result') flashResultCopyButton(); });
-  const qInfo = QUALITY_INFO[entry.quality];
+  const qInfo = qualityInfo(entry.quality, entry.flash === true);
   announce(`${ColorMath.formatColor(entry, FORMATS[state.formatIndex])}, ${SOURCE_LABEL[entry.source]}.${qInfo ? ` ${qInfo.label}: ${qInfo.tip}` : ''}`);
 }
 async function leaveResult(opts = {}) {
@@ -2782,7 +2994,7 @@ async function leaveResult(opts = {}) {
    10 · Messablauf: hell messen → schwarz blinken → dunkel messen → auswerten
    ========================================================================== */
 async function requestMeasure() {
-  if (!camera.ready || state.busy || state.transitioning) return;
+  if (!camera.ready || camera.torch.busy || state.busy || state.transitioning) return;
   if (state.confirmOpen) return;
   if (state.overlay) closeOverlay(true);
   if (state.wizard === 'calibrate') { state.armedAt = Infinity; runCapture('calibrate'); return; }
@@ -2793,7 +3005,7 @@ async function requestMeasure() {
   runCapture('color');
 }
 async function runCapture(kind) {
-  if (state.busy || state.transitioning || !camera.ready || state.confirmOpen) return;
+  if (state.busy || state.transitioning || !camera.ready || camera.torch.busy || state.confirmOpen) return;
   if (state.overlay) closeOverlay(true);
   if (state.mode === 'result') await leaveResult({ fast: true });
   if (state.mode !== 'ready') return;
@@ -2805,14 +3017,14 @@ async function runCapture(kind) {
   // Phase 1: Bildschirm bleibt weiß. Die kleine Vorschau zeigt live den Ausschnitt, der ausgewertet wird.
   els.captureHud.classList.add('is-on'); preview.draw();
   announce(kind === 'calibrate' ? 'Weiß wird gemessen.' : 'Messung läuft.');
-  await wait(MEASURE.settleBrightMs);
+  await wait(torchActive() ? FLASH.settleBrightMs : MEASURE.settleBrightMs);
   const bright = await capturePhase(MEASURE.frames);
   const thumb = kind === 'color' && settings.saveHistory && settings.saveThumbs ? preview.snapshot() : '';
   // Phase 2: Bildschirm blinkt einmal schwarz, Kamera misst das Umgebungslicht.
   // Die Vorschau verschwindet vorher vollständig, damit der Bildschirm wirklich schwarz ist.
   els.captureHud.classList.remove('is-on');
   els.lamp.classList.add('is-dark');
-  await wait(MEASURE.settleDarkMs);
+  await wait(torchActive() ? FLASH.settleDarkMs : MEASURE.settleDarkMs);
   const dark = await capturePhase(MEASURE.frames);
   els.lamp.classList.remove('is-dark');
   els.captureHud.classList.remove('is-on');
@@ -2871,14 +3083,14 @@ function finishCalibrationCapture(bright, dark) {
   announce('Weiß ist gesetzt. Mit Fertig schließt du die Kalibrierung ab.');
 }
 function onWhiteKey() {
-  if (state.busy || state.transitioning || state.confirmOpen) return;
+  if (state.busy || state.transitioning || state.confirmOpen || camera.torch.busy) return;
   if (state.wizard === 'intro') { wizardAction('start'); return; }
   if (state.wizard === 'calibrate') { requestMeasure(); return; }
   if (state.wizard === 'success') { wizardAction('start'); return; }
   startCalibration();
 }
 async function startCalibration() {
-  if (!camera.ready || state.busy || state.transitioning || state.confirmOpen) return;
+  if (!camera.ready || camera.torch.busy || state.busy || state.transitioning || state.confirmOpen) return;
   if (state.overlay) closeOverlay(true);
   if (state.mode === 'result') await leaveResult({ fast: true });
   if (state.mode !== 'ready') return;
@@ -2886,7 +3098,7 @@ async function startCalibration() {
   openWizard('calibrate');
 }
 function resetWhiteReference() {
-  if (state.busy || state.transitioning || state.confirmOpen) return;
+  if (state.busy || state.transitioning || state.confirmOpen || camera.torch.busy) return;
   if (state.wizard) {
     state.wizard = null; state.wizardError = null;
     syncWizardVisibility({ animate: false });
@@ -2900,7 +3112,7 @@ function resetWhiteReference() {
   announce('Standardweiß ist aktiv.');
 }
 async function handleGear() {
-  if (state.busy || state.transitioning || !camera.ready || state.confirmOpen) return;
+  if (state.busy || state.transitioning || !camera.ready || camera.torch.busy || state.confirmOpen) return;
   if (state.wizard) { closeWizard(); return; }
   hideNotice(true); closeContextMenu();
   if (state.overlay) closeOverlay(true);
@@ -2982,9 +3194,10 @@ const SETTINGS_SECTIONS = [
   },
   {
     id: 'camera', label: 'Kamera', icon: 'camera', title: 'Kamera & Weiß',
-    lead: 'Welche Kamera liest, wie dunkle Bilder behandelt werden und dein Weißabgleich.',
+    lead: 'Welche Kamera liest, ob der Blitz hilft und wie dein Weißabgleich aussieht.',
     rows: [
       { key: 'camera', type: 'choice', label: 'Aktive Kamera', desc: 'Front für den Bildschirm als Lampe, Rück für Nahaufnahmen.', options: [['user', 'Front'], ['environment', 'Rück']], keywords: 'front rück back wechseln' },
+      { key: 'rearFlash', type: 'switch', label: 'Blitz (Rückkamera)', desc: '', disabled: () => cameraFacing !== 'environment' || !camera.ready || camera.torch.busy || !camera.torch.supported, keywords: 'blitz licht led taschenlampe hell dunkel rückkamera' },
       { key: 'rearBoost', type: 'switch', label: 'Rückkamera aufhellen', desc: 'Hebt dunkle Nahaufnahmen mit der Rückkamera an. Der Farbton bleibt erhalten.', keywords: 'auto helligkeit belichtung dunkel' },
       { key: 'rearBoostLevel', type: 'choice', label: 'Stärke der Aufhellung', desc: 'Wie kräftig dunkle Bilder mit der Rückkamera angehoben werden.', options: [['soft', 'Sanft'], ['balanced', 'Ausgewogen'], ['strong', 'Kräftig']], disabled: () => !settings.rearBoost, keywords: 'helligkeit belichtung stufe' },
       { key: 'whiteBalance', type: 'white', label: 'Weißabgleich', desc: '', keywords: 'weiss weiß standard eigenes kalibrieren papier abgleich' }
@@ -3022,10 +3235,18 @@ function choiceValue(key) {
 function whiteStatusText() {
   const custom = hasCustomWhite();
   const w = activeWhiteRef();
-  const cam = cameraFacing === 'environment' ? 'Rückkamera' : 'Frontkamera';
+  const cam = cameraModeLabel();
   return custom
     ? `Eigenes Weiß aktiv (${cam}): R ×${w.r.toFixed(2)} · G ×${w.g.toFixed(2)} · B ×${w.b.toFixed(2)}.`
     : `Standardweiß aktiv (${cam}). Gleiche auf weißes Papier ab, um den Farbstich von Licht und Kamera auszugleichen.`;
+}
+function rearFlashStatusText() {
+  if (cameraFacing !== 'environment') return 'Nur mit der Rückkamera verfügbar. Deine Wahl bleibt gespeichert und gilt beim nächsten Wechsel zurück.';
+  if (!camera.ready) return 'Die Kamera startet noch.';
+  if (!camera.torch.supported) return 'Diese Kamera oder dieser Browser unterstützt keinen Blitz.';
+  return camera.torch.on
+    ? 'Der Blitz ist an und leuchtet die Nahaufnahme aus. Der Weißabgleich mit Blitz gilt getrennt vom Weiß ohne Blitz.'
+    : 'Schaltet die LED-Leuchte der Rückkamera ein. Sie beleuchtet die Nahaufnahme und verbessert die Farbmessung bei wenig Licht.';
 }
 function clearHistoryText() {
   const n = history.length;
@@ -3039,6 +3260,7 @@ function settingSearchText(section, row) {
 function settingRowHtml(row) {
   const disabled = settingBlocked(row);
   let desc = row.desc || '';
+  if (row.key === 'rearFlash') desc = rearFlashStatusText();
   let control = '';
   if (row.type === 'switch') {
     control = `<button type="button" class="switch" role="switch" aria-checked="${settings[row.key] ? 'true' : 'false'}" aria-label="${htmlEsc(row.label)}" data-set-toggle="${row.key}"${disabled ? ' disabled' : ''}><span class="switch-knob"></span></button>`;
@@ -3141,6 +3363,7 @@ function syncSettingsControls() {
     if (!row) return;
     const disabled = settingBlocked(row);
     const kind = row.type;
+    if (key === 'rearFlash') { const desc = $('.set-desc', rowEl); if (desc) desc.textContent = rearFlashStatusText(); }
     if (kind === 'switch') {
       const btn = $('[data-set-toggle]', rowEl);
       if (btn) { btn.setAttribute('aria-checked', settings[key] ? 'true' : 'false'); btn.disabled = disabled; }
@@ -3209,7 +3432,7 @@ async function handleSettingChoice(key, value) {
   }
   setSetting(key, value);
 }
-function handleSettingAction(action) {
+async function handleSettingAction(action) {
   if (action === 'calibrateWhite') {
     if (state.busy || state.transitioning || state.confirmOpen) return;
     closeOverlay(true);
@@ -3232,6 +3455,11 @@ function handleSettingAction(action) {
     if (state.current) updateResultView(false);
     updateChrome();
     syncSettingsControls();
+    if (camera.torch.on) {
+      const off = await camera.setTorch(false);
+      if (!off && camera.torch.on) { settings.rearFlash = true; persistSettings(); }
+      updateChrome(); syncSettingsControls();
+    }
     flashSettingsSaved('Zurückgesetzt');
     showToast('Einstellungen zurückgesetzt', null, { icon: 'retry', duration: 1700 });
     announce('Alle Einstellungen wurden auf den Standard zurückgesetzt.');
@@ -3791,6 +4019,7 @@ async function initCamera() {
     cameraFacing = camera.facing;
     Store.set(STORE.camera, cameraFacing);
   }
+  reconcileRearFlashPref();
   state.mode = 'ready'; els.app.dataset.state = 'ready';
   setTheme('#ffffff'); setSensorIdle(); resetStability();
   state.armedAt = performance.now() + 520;
@@ -3843,6 +4072,7 @@ function bindEvents() {
   if (els.settingsBtn) els.settingsBtn.addEventListener('click', toggleSettings);
   if (els.camFront) els.camFront.addEventListener('click', () => switchCamera('user'));
   if (els.camBack) els.camBack.addEventListener('click', () => switchCamera('environment'));
+  if (els.flashBtn) els.flashBtn.addEventListener('click', () => toggleRearFlash());
   // Tippen auf die weiße Fläche startet die Messung sofort (wie Leertaste).
   els.readyView.addEventListener('click', (e) => {
     if (e.target.closest('#heroHistoryBtn')) return;
@@ -3900,7 +4130,11 @@ function bindEvents() {
   if (els.settingsContent) {
     els.settingsContent.addEventListener('click', (e) => {
       const toggle = e.target.closest('[data-set-toggle]');
-      if (toggle) { setSetting(toggle.dataset.setToggle, !settings[toggle.dataset.setToggle]); return; }
+      if (toggle) {
+        const key = toggle.dataset.setToggle;
+        if (key === 'rearFlash') { toggleRearFlash(); return; }
+        setSetting(key, !settings[key]); return;
+      }
       const choice = e.target.closest('[data-set-choice]');
       if (choice) { handleSettingChoice(choice.dataset.setChoice, choice.dataset.value); return; }
       const action = e.target.closest('[data-set-action]');
