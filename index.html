@@ -242,27 +242,32 @@ svg { display: block; }
 .hero-tips svg { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 1px; color: var(--ink); opacity: .72; }
 .hero-tips b { font-weight: 600; color: var(--ink); }
 /* Messgerät-Karte: dunkles Instrument auf Papierweiß */
-.loupe { position: relative; justify-self: center; width: min(100%, 384px); padding: 20px 24px 22px; border-radius: 34px; background: #15130f; color: #f4f1e9; box-shadow: 0 36px 72px -26px rgba(20, 16, 8, .55), 0 8px 20px rgba(20, 16, 8, .16), inset 0 1px 0 rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: center; }
-.loupe::before { content: ""; position: absolute; inset: 9px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, .08); pointer-events: none; }
+.loupe { position: relative; justify-self: center; width: min(100%, 452px); padding: 22px 26px 24px; border-radius: 36px; background: #15130f; color: #f4f1e9; box-shadow: 0 36px 72px -26px rgba(20, 16, 8, .55), 0 8px 20px rgba(20, 16, 8, .16), inset 0 1px 0 rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: center; }
+.loupe::before { content: ""; position: absolute; inset: 9px; border-radius: 28px; border: 1px solid rgba(255, 255, 255, .08); pointer-events: none; }
 .loupe-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: rgba(244, 241, 233, .56); }
 .loupe-live { display: inline-flex; align-items: center; gap: 7px; color: rgba(244, 241, 233, .82); }
 .loupe-live i { width: 6px; height: 6px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 0 3px rgba(76, 194, 122, .2); animation: livePulse 2.2s ease-in-out infinite; }
 .loupe-live i.is-off { background: rgba(244, 241, 233, .4); box-shadow: none; animation: none; }
-.loupe-stage { position: relative; width: 176px; height: 176px; margin: 18px 0 0; display: grid; place-items: center; }
+.loupe-stage { position: relative; width: 254px; height: 254px; margin: 14px 0 0; display: grid; place-items: center; }
+.loupe-brackets { position: absolute; inset: -13px; width: calc(100% + 26px); height: calc(100% + 26px); color: rgba(244, 241, 233, .36); pointer-events: none; transition: color .25s ease, transform .45s var(--spring); }
+.loupe-brackets path { fill: none; stroke: currentColor; stroke-width: 1.6px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.loupe.is-steady .loupe-brackets { color: rgba(244, 241, 233, .82); transform: scale(.955); }
 .loupe-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .ap-ring-track { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 1.2; }
 .ap-ring-ticks { fill: none; stroke: rgba(255, 255, 255, .26); stroke-width: 1.4; stroke-dasharray: .6 6.2; stroke-linecap: round; }
 .ap-ring-progress { fill: none; stroke: #f4f1e9; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
-.loupe-preview { position: relative; z-index: 1; width: 124px; height: 124px; border-radius: 50%; object-fit: cover; opacity: 0; background: #26231d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 14px 30px rgba(0, 0, 0, .45); transition: opacity .4s ease; }
+.loupe-preview { position: relative; z-index: 1; width: 202px; height: 202px; border-radius: 50%; object-fit: cover; opacity: 0; background: #26231d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 14px 30px rgba(0, 0, 0, .45); transition: opacity .4s ease; }
 .loupe.has-preview .loupe-preview { opacity: 1; }
 .loupe-dot { position: absolute; z-index: 2; width: 10px; height: 10px; border-radius: 50%; background: #f4f1e9; box-shadow: 0 0 0 6px rgba(255, 255, 255, .1); transition: opacity .25s ease; }
 .loupe.has-preview .loupe-dot { opacity: 0; }
 .loupe-pulse { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #f4f1e9; opacity: 0; pointer-events: none; }
-.loupe-caption { margin: 14px 0 0; min-height: 1.25em; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; text-align: center; color: rgba(244, 241, 233, .72); }
-.loupe-readout { width: 100%; margin-top: 17px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .1); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.loupe-guide { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 15px 0 0; padding: 8px 14px 8px 11px; border-radius: 999px; background: rgba(244, 241, 233, .075); border: 1px solid rgba(244, 241, 233, .11); font-size: 12.5px; font-weight: 560; letter-spacing: -.005em; line-height: 1.25; text-align: left; color: rgba(244, 241, 233, .92); transition: background .25s ease, border-color .25s ease, color .25s ease; }
+.loupe-guide .lg-ic { width: 16px; height: 16px; flex: 0 0 16px; color: rgba(244, 241, 233, .8); }
+.loupe.is-steady .loupe-guide { background: rgba(244, 241, 233, .16); border-color: rgba(244, 241, 233, .24); color: #faf7f1; }
+.loupe-readout { width: 100%; margin-top: 16px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, .1); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .lr { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 7px; row-gap: 7px; min-width: 0; }
-.lr .ch { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: rgba(244, 241, 233, .55); }
-.lr b { font-family: var(--mono); font-size: 15px; font-weight: 550; font-variant-numeric: tabular-nums; text-align: right; color: #f4f1e9; }
+.lr .ch { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; color: rgba(244, 241, 233, .55); }
+.lr b { font-family: var(--mono); font-size: 16px; font-weight: 550; font-variant-numeric: tabular-nums; text-align: right; color: #f4f1e9; }
 .lr .bar { grid-column: 1 / -1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
 .lr .bar i { display: block; width: 100%; height: 100%; border-radius: 3px; transform-origin: left center; transform: scaleX(0); background: var(--bar, #f4f1e9); transition: transform .18s linear; }
 @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -318,6 +323,12 @@ svg { display: block; }
 .result-act-back:hover { background: var(--on-10); }
 .result-act-back:active { transform: scale(.96); }
 .result-meta { margin: clamp(12px, 2.4vh, 20px) 0 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; color: var(--on-55); }
+.result-quality { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 11px; max-width: 640px; margin-top: clamp(12px, 2.2vh, 18px); color: var(--on-color); }
+.rq-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--on-10); border: 1px solid var(--on-16); font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; white-space: nowrap; }
+.rq-ic { display: inline-flex; width: 14px; height: 14px; flex: 0 0 14px; }
+.rq-ic svg { width: 14px; height: 14px; }
+.rq-tip { font-size: 12.5px; line-height: 1.42; color: var(--on-color); opacity: .8; text-wrap: pretty; }
+.result-quality[data-level="dark"] .rq-pill, .result-quality[data-level="shaky"] .rq-pill { background: var(--on-color); color: var(--swatch-color); border-color: transparent; }
 @media (hover: hover) and (pointer: fine) {
   .result-code, .result-tab { transition: transform .35s var(--spring), opacity .2s ease, background .2s ease, color .2s ease; }
 }
@@ -696,13 +707,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-eyebrow { order: 1; margin: 0 0 14px; font-size: 9.5px; letter-spacing: .13em; }
   .hero-title { order: 2; text-align: center; font-size: clamp(2.45rem, 9.4vw, 3.6rem); }
   .hero-lead { order: 3; margin: 14px 0 0; max-width: 38ch; text-align: center; font-size: .96rem; line-height: 1.5; }
-  .loupe { order: 4; margin-top: 20px; width: min(100%, 336px); padding: 15px 19px 17px; border-radius: 29px; }
-  .loupe::before { inset: 7px; border-radius: 23px; }
-  .loupe-stage { width: 132px; height: 132px; margin-top: 10px; }
-  .loupe-preview { width: 94px; height: 94px; }
-  .loupe-caption { margin-top: 9px; font-size: 9.5px; }
+  .loupe { order: 4; margin-top: 20px; width: min(100%, 412px); padding: 16px 20px 18px; border-radius: 31px; }
+  .loupe::before { inset: 7px; border-radius: 25px; }
+  .loupe-stage { width: 208px; height: 208px; margin-top: 10px; }
+  .loupe-brackets { inset: -11px; width: calc(100% + 22px); height: calc(100% + 22px); }
+  .loupe-preview { width: 164px; height: 164px; }
+  .loupe-guide { margin-top: 11px; padding: 7px 12px 7px 10px; font-size: 12px; }
   .loupe-readout { margin-top: 12px; padding-top: 12px; gap: 11px; }
-  .lr b { font-size: 13.5px; }
+  .lr b { font-size: 14px; }
   .hero-cta { order: 5; margin-top: 20px; justify-content: center; }
   .hero-tips { order: 6; margin: 18px auto 0; padding-top: 14px; max-width: 400px; }
   .cta-main, .cta-history { height: 52px; }
@@ -725,9 +737,16 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-eyebrow { margin-bottom: 11px; }
   .hero-title { font-size: clamp(2.2rem, 9.8vw, 2.9rem); }
   .hero-lead { margin-top: 11px; font-size: .92rem; }
-  .loupe { margin-top: 16px; width: min(100%, 318px); }
-  .loupe-stage { width: 122px; height: 122px; }
-  .loupe-preview { width: 86px; height: 86px; }
+  .loupe { margin-top: 16px; width: min(100%, 348px); padding: 13px 16px 14px; border-radius: 28px; }
+  .loupe::before { inset: 6px; border-radius: 22px; }
+  .loupe-stage { width: 154px; height: 154px; margin-top: 8px; }
+  .loupe-brackets { inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); }
+  .loupe-preview { width: 120px; height: 120px; }
+  .loupe-guide { margin-top: 8px; padding: 6px 11px 6px 9px; font-size: 11.5px; gap: 6px; }
+  .loupe-guide .lg-ic { width: 14px; height: 14px; flex-basis: 14px; }
+  .loupe-readout { margin-top: 10px; padding-top: 10px; gap: 9px; }
+  .result-quality { margin-top: 12px; gap: 6px 8px; flex-direction: column; }
+  .rq-tip { font-size: 12px; max-width: 36ch; }
   .hero-cta { margin-top: 16px; gap: 9px; width: 100%; max-width: 400px; }
   .cta-main { flex: 1 1 100%; justify-content: center; }
   .cta-history { flex: 1 1 100%; justify-content: center; height: 46px; }
@@ -817,8 +836,9 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-title { font-size: 2.05rem; }
   .hero-lead { margin-top: 9px; }
   .loupe { margin-top: 12px; }
-  .loupe-stage { width: 102px; height: 102px; }
-  .loupe-preview { width: 72px; height: 72px; }
+  .loupe-stage { width: 134px; height: 134px; }
+  .loupe-preview { width: 104px; height: 104px; }
+  .loupe-guide { font-size: 11px; }
   .hero-cta { margin-top: 12px; gap: 8px; }
   .cta-main, .cta-history { height: 48px; }
   .cta-history { height: 42px; }
@@ -839,12 +859,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-eyebrow { display: none; }
   .hero-title { font-size: clamp(1.6rem, 6.4vh, 2.5rem); }
   .hero-lead { margin-top: 8px; font-size: .86rem; line-height: 1.42; }
-  .loupe { margin-top: 10px; width: min(100%, 250px); padding: 10px 15px 12px; border-radius: 23px; }
+  .loupe { margin-top: 10px; width: min(100%, 262px); padding: 10px 15px 12px; border-radius: 23px; }
   .loupe::before { display: none; }
   .loupe-head { font-size: 8.5px; }
-  .loupe-stage { width: 88px; height: 88px; margin-top: 6px; }
-  .loupe-preview { width: 62px; height: 62px; }
-  .loupe-caption { margin-top: 5px; font-size: 8.5px; }
+  .loupe-stage { width: 102px; height: 102px; margin-top: 6px; }
+  .loupe-brackets { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
+  .loupe-preview { width: 78px; height: 78px; }
+  .loupe-guide { margin-top: 6px; padding: 4px 9px 4px 7px; font-size: 10px; gap: 5px; }
+  .loupe-guide .lg-ic { width: 12px; height: 12px; flex-basis: 12px; }
   .loupe-readout { margin-top: 7px; padding-top: 8px; gap: 9px; }
   .lr b { font-size: 11.5px; }
   .hero-cta { margin-top: 10px; }
@@ -863,7 +885,10 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .result-tab { padding: 6px 13px; }
   .result-actions { margin-top: 8px; }
   .result-act { height: 38px; font-size: 12.5px; }
-  .result-meta { margin-top: 6px; }
+  .result-meta { margin-top: 5px; }
+  .result-quality { margin-top: 4px; gap: 3px 8px; }
+  .result-quality .rq-pill { padding: 4px 10px 4px 8px; }
+  .rq-tip { font-size: 11px; line-height: 1.3; }
   .wizard-layer { padding-top: calc(56px + env(safe-area-inset-top, 0px)); align-items: center; }
   .wizard-card { padding: 14px 16px; }
   .w-text { font-size: 12px; }
@@ -876,7 +901,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 }
 @media (max-height: 580px) and (orientation: landscape) and (min-width: 640px) {
   .ready-view { padding: calc(52px + env(safe-area-inset-top, 0px)) 22px calc(74px + env(safe-area-inset-bottom, 0px)); }
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 236px; align-items: center; gap: 26px; max-width: 780px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 252px; align-items: center; gap: 26px; max-width: 800px; }
   .hero-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
   .hero-title { font-size: clamp(1.7rem, 6.6vh, 2.3rem); text-align: left; line-height: 1; }
   .hero-lead { margin: 7px 0 0; max-width: 42ch; text-align: left; font-size: .84rem; line-height: 1.42; }
@@ -886,10 +911,12 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .cta-main { padding: 0 16px 0 12px; font-size: 13px; gap: 8px; }
   .cta-main svg { width: 18px; height: 18px; }
   .cta-history { padding: 0 14px; font-size: 12.5px; }
-  .loupe { width: 100%; max-width: 236px; margin-top: 0; padding: 10px 14px 11px; border-radius: 22px; }
-  .loupe-stage { width: 86px; height: 86px; margin-top: 5px; }
-  .loupe-preview { width: 60px; height: 60px; }
-  .loupe-caption { margin-top: 4px; font-size: 8.5px; }
+  .loupe { width: 100%; max-width: 252px; margin-top: 0; padding: 10px 14px 11px; border-radius: 22px; }
+  .loupe-stage { width: 108px; height: 108px; margin-top: 5px; }
+  .loupe-brackets { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
+  .loupe-preview { width: 84px; height: 84px; }
+  .loupe-guide { margin-top: 5px; padding: 4px 9px 4px 7px; font-size: 9.5px; gap: 5px; }
+  .loupe-guide .lg-ic { width: 12px; height: 12px; flex-basis: 12px; }
   .loupe-readout { margin-top: 6px; padding-top: 7px; gap: 8px; }
   .lr b { font-size: 11px; }
   .lr .ch { font-size: 8.5px; }
@@ -901,8 +928,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-cta { margin-top: 22px; }
   .hero-tips { margin-top: 22px; padding-top: 14px; }
   .loupe { padding: 16px 22px 18px; }
-  .loupe-stage { width: 148px; height: 148px; margin-top: 10px; }
-  .loupe-preview { width: 104px; height: 104px; }
+  .loupe-stage { width: 194px; height: 194px; margin-top: 8px; }
+  .loupe-preview { width: 152px; height: 152px; }
   .loupe-readout { margin-top: 12px; padding-top: 12px; }
 }
 /* Einstellungen: schmale Fenster, Handy und Querformat */
@@ -970,13 +997,13 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .d-ray-warm, .d-ray-color, .d-object, .d-lens-pulse, .loupe-live i, .boot-spin, .measure-btn::after { animation: none !important; }
   .measure-btn::after { display: none; }
-  .toast, .dock, .dock-btn, .white-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .hero { transition-duration: .001ms !important; }
+  .toast, .dock, .dock-btn, .white-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .loupe-brackets, .loupe-guide, .hero { transition-duration: .001ms !important; }
 }
 :root[data-reduce-motion="on"] *, :root[data-reduce-motion="on"] *::before, :root[data-reduce-motion="on"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 :root[data-reduce-motion="on"] .d-ray-warm, :root[data-reduce-motion="on"] .d-ray-color, :root[data-reduce-motion="on"] .d-object, :root[data-reduce-motion="on"] .d-lens-pulse, :root[data-reduce-motion="on"] .loupe-live i, :root[data-reduce-motion="on"] .boot-spin, :root[data-reduce-motion="on"] .measure-btn::after { animation: none !important; }
 :root[data-reduce-motion="on"] .measure-btn::after { display: none; }
 :root[data-reduce-motion="on"] .toast, :root[data-reduce-motion="on"] .dock, :root[data-reduce-motion="on"] .dock-btn, :root[data-reduce-motion="on"] .white-chip, :root[data-reduce-motion="on"] .cta-main, :root[data-reduce-motion="on"] .cta-history, :root[data-reduce-motion="on"] .color-card, :root[data-reduce-motion="on"] .copy-chip, :root[data-reduce-motion="on"] .cc-copy, :root[data-reduce-motion="on"] .seg-thumb, :root[data-reduce-motion="on"] .btn-primary, :root[data-reduce-motion="on"] .btn-ghost, :root[data-reduce-motion="on"] .btn-quiet, :root[data-reduce-motion="on"] .btn-danger, :root[data-reduce-motion="on"] .result-act, :root[data-reduce-motion="on"] .hero { transition-duration: .001ms !important; }
-:root[data-reduce-motion="on"] .switch-knob, :root[data-reduce-motion="on"] .set-seg button, :root[data-reduce-motion="on"] .settings-nav-btn { transition-duration: .001ms !important; }
+:root[data-reduce-motion="on"] .switch-knob, :root[data-reduce-motion="on"] .set-seg button, :root[data-reduce-motion="on"] .settings-nav-btn, :root[data-reduce-motion="on"] .loupe-brackets, :root[data-reduce-motion="on"] .loupe-guide { transition-duration: .001ms !important; }
 </style>
 </head>
 <body>
@@ -1009,16 +1036,25 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <span id="loupeCam">Frontkamera</span>
         </div>
         <div class="loupe-stage">
+          <svg class="loupe-brackets" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M2.5 19V11A8.5 8.5 0 0 1 11 2.5h8"/>
+            <path d="M81 2.5h8a8.5 8.5 0 0 1 8.5 8.5v8"/>
+            <path d="M97.5 81v8a8.5 8.5 0 0 1-8.5 8.5h-8"/>
+            <path d="M19 97.5h-8A8.5 8.5 0 0 1 2.5 89v-8"/>
+          </svg>
           <span class="loupe-pulse" id="aperturePulse"></span>
           <svg class="loupe-ring" viewBox="0 0 140 140" aria-hidden="true">
             <circle class="ap-ring-track" cx="70" cy="70" r="66"/>
             <circle class="ap-ring-ticks" cx="70" cy="70" r="58"/>
             <circle class="ap-ring-progress" id="stabilityRing" cx="70" cy="70" r="66" pathLength="100"/>
           </svg>
-          <canvas class="loupe-preview" id="livePreview" width="160" height="160"></canvas>
+          <canvas class="loupe-preview" id="livePreview" width="208" height="208"></canvas>
           <span class="loupe-dot"></span>
         </div>
-        <p class="loupe-caption" id="apertureCaption">Kamera startet …</p>
+        <p class="loupe-guide" id="apertureGuide">
+          <svg class="lg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12H5M19 12h2.6"/></svg>
+          <span id="apertureCaption">Kamera startet …</span>
+        </p>
         <div class="loupe-readout" id="loupeReadout">
           <span class="lr"><span class="ch">R</span><b id="liveR">—</b><span class="bar"><i id="barR" style="--bar:var(--r-col)"></i></span></span>
           <span class="lr"><span class="ch">G</span><b id="liveG">—</b><span class="bar"><i id="barG" style="--bar:var(--g-col)"></i></span></span>
@@ -1052,6 +1088,10 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
           <span>Zurück</span>
         </button>
+      </div>
+      <div class="result-quality" id="resultQuality" data-level="good">
+        <span class="rq-pill"><span class="rq-ic" id="resultQualityIcon" aria-hidden="true"></span><span id="resultQualityLabel">Gut</span></span>
+        <span class="rq-tip" id="resultQualityTip"></span>
       </div>
       <p class="result-meta" id="resultMeta"></p>
     </div>
@@ -1423,6 +1463,7 @@ const ColorMath = (() => {
 const svgIcon = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const ICONS = {
   check: svgIcon('<path d="M4.5 12.6l5 5L19.5 6.8"/>'),
+  shake: svgIcon('<path d="M3.4 7.6c1.9-1.9 3.8-1.9 5.7 0s3.8 1.9 5.7 0 3.8-1.9 5.7 0M3.4 12c1.9-1.9 3.8-1.9 5.7 0s3.8 1.9 5.7 0 3.8-1.9 5.7 0M3.4 16.4c1.9-1.9 3.8-1.9 5.7 0s3.8 1.9 5.7 0 3.8-1.9 5.7 0"/>'),
   ellipsis: svgIcon('<circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),
   object: svgIcon('<circle cx="12" cy="12" r="7.2"/><path d="M8.4 9.2c1.3-1.8 3.8-2.3 5.8-1.3"/>', '0 0 24 24'),
   screen: svgIcon('<rect x="3.2" y="4.6" width="17.6" height="12" rx="2.8"/><path d="M8.2 20h7.6M12 16.6V20"/>'),
@@ -1462,6 +1503,7 @@ const els = {
   sensorDot: $('#sensorDot'), liveR: $('#liveR'), liveG: $('#liveG'), liveB: $('#liveB'), barR: $('#barR'), barG: $('#barG'), barB: $('#barB'),
   resultCircle: $('#resultCircle'), resultView: $('#resultView'), resultProof: $('#resultProof'), resultThumb: $('#resultThumb'), resultSource: $('#resultSource'), resultName: $('#resultName'), resultCode: $('#resultCode'), resultTabs: $('#resultTabs'), resultMeta: $('#resultMeta'),
   resultActions: $('.result-actions'), resultCopyBtn: $('#resultCopyBtn'), resultCopyLabel: $('#resultCopyLabel'), resultCopyIcon: $('#resultCopyIcon'), resultBackBtn: $('#resultBackBtn'),
+  resultQuality: $('#resultQuality'), resultQualityIcon: $('#resultQualityIcon'), resultQualityLabel: $('#resultQualityLabel'), resultQualityTip: $('#resultQualityTip'),
   heroMeasureBtn: $('#heroMeasureBtn'), heroHistoryBtn: $('#heroHistoryBtn'), heroCount: $('#heroCount'), heroTips: $('#heroTips'), loupeCam: $('#loupeCam'), loupeReadout: $('#loupeReadout'),
   topbar: $('#topbar'), brandBtn: $('#brandBtn'), camFront: $('#camFront'), camBack: $('#camBack'), whiteBadge: $('#whiteBadge'), whiteLabel: $('#whiteLabel'), whiteShort: $('#whiteShort'), settingsBtn: $('#settingsBtn'),
   boot: $('#boot'), overlayLayer: $('#overlayLayer'), overlayScrim: $('#overlayScrim'), historyPanel: $('#historyPanel'), helpPanel: $('#helpPanel'), settingsPanel: $('#settingsPanel'), settingsCloseBtn: $('#settingsCloseBtn'), settingsSaved: $('#settingsSaved'), settingsSearch: $('#settingsSearch'), settingsSearchClear: $('#settingsSearchClear'), settingsNav: $('#settingsNav'), settingsContent: $('#settingsContent'),
@@ -1703,6 +1745,17 @@ function mapCameraError(err) {
 /* ==========================================================================
    6 · Messung: 24×24 px Mitte, N Frames, Median pro Kanal, lineares Licht
    ========================================================================== */
+const QUALITY = {
+  motionMax: 7,        // mittlere Abweichung der Frames von der Trendlinie (helle Phase)
+  darkMotionMax: 11,   // dasselbe in der dunklen Phase; dort regelt die Kamera leichter nach
+  dimPeak: 0.17,       // stärkster Kanal der Rohmessung (linear), darunter: zu dunkel
+  dimLum: 0.065        // Leuchtdichte der Rohmessung (linear), darunter: zu dunkel
+};
+const QUALITY_INFO = {
+  good: { label: 'Gut', tip: 'Ruhig und hell genug – der Wert ist zuverlässig.', icon: 'check' },
+  dark: { label: 'Zu dunkel', tip: 'Mehr Licht: Bildschirm heller stellen oder näher ans Objekt gehen.', icon: 'sun' },
+  shaky: { label: 'Verwackelt', tip: 'Ruhig halten und noch einmal messen.', icon: 'shake' }
+};
 const MEASURE = {
   frames: 7,          // N Frames pro Phase (hell und dunkel)
   crop: 24,           // Auswertung nur aus der Bildmitte
@@ -1834,8 +1887,25 @@ async function capturePhase(frameCount) {
     if (s) frames.push(s);
   }
   if (!frames.length) return null;
-  const med = (key) => Math.round(median(frames.map((f) => f[key])));
-  return [med('rawR'), med('rawG'), med('rawB')];
+  const med = (key) => median(frames.map((f) => f[key]));
+  const mr = med('rawR'), mg = med('rawG'), mb = med('rawB');
+  // Wackeln erkennen: mittlere Abweichung der Einzelframes von einer Ausgleichsgeraden.
+  // Eine gleichmäßige Helligkeitsanpassung der Kamera zählt so nicht als Wackeln.
+  const jitter = (key, m) => {
+    const n = frames.length;
+    if (n < 3) return 0;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i = 0; i < n; i++) { const v = frames[i][key] - m; sx += i; sy += v; sxx += i * i; sxy += i * v; }
+    const denom = n * sxx - sx * sx;
+    const slope = denom ? (n * sxy - sx * sy) / denom : 0;
+    const icept = (sy - slope * sx) / n;
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += Math.abs((frames[i][key] - m) - (icept + slope * i));
+    return sum / n;
+  };
+  const rgb = [Math.round(mr), Math.round(mg), Math.round(mb)];
+  rgb.motion = Math.max(jitter('rawR', mr), jitter('rawG', mg), jitter('rawB', mb));
+  return rgb;
 }
 
 /* Signalquelle im linearen Licht: Die Frontkamera misst das vom Bildschirm
@@ -1880,8 +1950,16 @@ function analyzeColor(bright, dark, gains) {
   if (maxC < MEASURE.nothingMax || lum < MEASURE.nothingLum) error = 'nothing';
   else if (maxC < MEASURE.closerMax || lum < MEASURE.closerLum) error = 'closer';
   if (sig.rear && rawPeak < REAR_AUTO.minSignal) error = 'nothing';
+  // Messqualität für das Ergebnis: verwackelt, zu dunkel oder gut.
+  let quality = null;
+  if (!error) {
+    const rawLum = ColorMath.linearLuminance(rawLin);
+    if ((bright.motion || 0) > QUALITY.motionMax || (dark.motion || 0) > QUALITY.darkMotionMax) quality = 'shaky';
+    else if (rawPeak < QUALITY.dimPeak || rawLum < QUALITY.dimLum) quality = 'dark';
+    else quality = 'good';
+  }
   return {
-    error, source: sig.source, isScreen: sig.isScreen, rawLin, diff: sig.diff, bright, dark,
+    error, source: sig.source, isScreen: sig.isScreen, rawLin, diff: sig.diff, bright, dark, quality,
     rgb: error ? null : eff.map(ColorMath.linearToSrgb), effective: eff, autoGain
   };
 }
@@ -2000,6 +2078,7 @@ function loadHistoryData() {
       const r = Number(e.r), g = Number(e.g), b = Number(e.b), ts = Number(e.ts), n = Number(e.n);
       if (![r, g, b, ts, n].every(Number.isFinite)) return;
       const entry = { id: typeof e.id === 'string' ? e.id : `h-${n}-${ts}-${i}`, n: Math.max(1, Math.floor(n)), r: clamp(Math.round(r), 0, 255), g: clamp(Math.round(g), 0, 255), b: clamp(Math.round(b), 0, 255), source: e.source === 'screen' ? 'screen' : 'object', ts };
+      if (e.quality === 'good' || e.quality === 'dark' || e.quality === 'shaky') entry.quality = e.quality;
       const thumb = cleanThumb(e.thumb);
       if (thumb) entry.thumb = thumb;
       list.push(entry);
@@ -2105,8 +2184,9 @@ function updateStabilityUI(p) {
   els.stabilityRing.style.strokeDashoffset = String(100 - v * 100);
   if (els.apertureCaption) {
     const manual = !settings.autoMeasure && state.wizard !== 'calibrate';
-    els.apertureCaption.textContent = p >= 1 ? (manual ? 'Jetzt messen' : 'Gemessen') : p > 0.03 ? `Ruhig halten · ${Math.round(v * 100)} %` : 'Ruhig halten';
+    els.apertureCaption.textContent = p >= 1 ? (manual ? 'Jetzt messen' : 'Gemessen') : p > 0.03 ? `Ruhig halten · ${Math.round(v * 100)} %` : 'Objekt in die Mitte halten';
   }
+  if (els.aperture) els.aperture.classList.toggle('is-steady', v > 0.03);
   if (state.wizard === 'calibrate' && !state.busy) setWizardRing(p, `${Math.round(clamp(p, 0, 1) * 100)}%`);
 }
 function setWizardRing(value, labelHtml) {
@@ -2379,6 +2459,16 @@ function updateResultView(animate = false) {
   els.resultSource.innerHTML = `${ICONS[e.source] || ICONS.object}<span>${SOURCE_LABEL[e.source] || SOURCE_LABEL.object}</span>`;
   els.resultSource.dataset.source = e.source;
   els.resultMeta.textContent = `Nr. ${pad4(e.n)} · ${formatDate(e.ts)}`;
+  const q = QUALITY_INFO[e.quality] || null;
+  if (els.resultQuality) {
+    els.resultQuality.hidden = !q;
+    if (q) {
+      els.resultQuality.dataset.level = e.quality;
+      if (els.resultQualityIcon) els.resultQualityIcon.innerHTML = ICONS[q.icon] || '';
+      if (els.resultQualityLabel) els.resultQualityLabel.textContent = q.label;
+      if (els.resultQualityTip) els.resultQualityTip.textContent = q.tip;
+    }
+  }
   els.formatGlyph.textContent = fmt.toUpperCase();
   resetResultCopyButton();
   if (animate && !prefersReduced()) {
@@ -2415,7 +2505,7 @@ function cycleFormat(opts = {}) {
 }
 function addHistoryEntry(res, thumb = '') {
   historyCounter += 1;
-  const entry = { id: `c-${historyCounter}-${Date.now().toString(36)}`, n: historyCounter, r: res.rgb[0], g: res.rgb[1], b: res.rgb[2], source: res.source, ts: Date.now() };
+  const entry = { id: `c-${historyCounter}-${Date.now().toString(36)}`, n: historyCounter, r: res.rgb[0], g: res.rgb[1], b: res.rgb[2], source: res.source, quality: res.quality || 'good', ts: Date.now() };
   if (settings.saveHistory) {
     const t = settings.saveThumbs ? cleanThumb(thumb) : '';
     if (t) entry.thumb = t;
@@ -2452,14 +2542,15 @@ function showResult(entry) {
     if (state.mode === 'result' && state.current === entry) { els.resultCircle.style.transform = 'scale(1)'; els.resultCircle.style.opacity = ''; }
   }).catch(() => {});
   if (!reduce) {
-    [[els.resultProof, 0], [els.resultName, 45], [els.resultCode, 80], [els.resultTabs, 150], [els.resultActions, 200], [els.resultMeta, 240]].forEach(([node, delay]) => {
+    [[els.resultProof, 0], [els.resultName, 45], [els.resultCode, 80], [els.resultTabs, 150], [els.resultActions, 190], [els.resultQuality, 215], [els.resultMeta, 250]].forEach(([node, delay]) => {
       node.animate([{ opacity: 0, transform: 'translateY(16px) scale(.985)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 680, delay: 145 + delay, easing: 'cubic-bezier(.22, 1.18, .36, 1)', fill: 'both' });
     });
   }
   haptic(12);
   // Automatisch kopieren, solange die Nutzer-Interaktion (falls vorhanden) noch frisch ist.
   if (settings.autoCopy) copyCurrent({ auto: true }).then((ok) => { if (ok && state.current === entry && state.mode === 'result') flashResultCopyButton(); });
-  announce(`${ColorMath.formatColor(entry, FORMATS[state.formatIndex])}, ${SOURCE_LABEL[entry.source]}.`);
+  const qInfo = QUALITY_INFO[entry.quality];
+  announce(`${ColorMath.formatColor(entry, FORMATS[state.formatIndex])}, ${SOURCE_LABEL[entry.source]}.${qInfo ? ` ${qInfo.label}: ${qInfo.tip}` : ''}`);
 }
 async function leaveResult(opts = {}) {
   if (state.mode !== 'result' || state.transitioning) return;
