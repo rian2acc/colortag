@@ -84,6 +84,10 @@
   --thumb-ring: #fbfaf7;
   --chip-paper: #fbfaf7;
   --measure-halo: rgba(22, 20, 15, .32);
+  --panel-sheen: rgba(255, 255, 255, .62);
+  --panel-rim: rgba(255, 255, 255, .82);
+  --chrome-sheen: rgba(255, 255, 255, .62);
+  --glow-a: #ff6b5e; --glow-b: #ffb44a; --glow-c: #4cc27a; --glow-d: #4f8dff; --glow-e: #a06bff;
   --r-col: #e5484d;
   --g-col: #2f9e5b;
   --b-col: #3572e3;
@@ -140,6 +144,8 @@
     --thumb-ring: #1a1916;
     --chip-paper: #1d1c18;
     --measure-halo: rgba(244, 241, 234, .5);
+    --panel-sheen: rgba(255, 255, 255, .08);
+    --panel-rim: rgba(255, 255, 255, .1);
   }
 }
 /* Erscheinungsbild „Dunkel“ gilt auch dann, wenn das System hell steht. */
@@ -193,8 +199,26 @@
   --thumb-ring: #1a1916;
   --chip-paper: #1d1c18;
   --measure-halo: rgba(244, 241, 234, .5);
+  --panel-sheen: rgba(255, 255, 255, .08);
+  --panel-rim: rgba(255, 255, 255, .1);
 }
 :root[data-theme="light"] { color-scheme: light; }
+/* Die Lampe bleibt immer hell. Kopfzeile, Werkzeugleiste und Toast tragen
+   deshalb stets die helle Glasoptik – auch wenn Panels dunkel erscheinen. */
+.topbar, .dock, .app:not(.overlay-open):not(.wizard-open) .toast {
+  --chrome-bg: rgba(255, 255, 255, .72);
+  --chrome-bg-strong: rgba(255, 255, 255, .92);
+  --chrome-bg-hover: rgba(22, 20, 15, .06);
+  --chrome-border: rgba(22, 20, 15, .11);
+  --chrome-sheen: rgba(255, 255, 255, .66);
+  --chrome-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(22, 20, 15, .05), 0 18px 44px rgba(22, 20, 15, .15), 0 3px 9px rgba(22, 20, 15, .06);
+  --dock-text: #16140f;
+  --dock-text-2: #6a655b;
+  --dock-on-bg: #16140f;
+  --dock-on-text: #fbfaf7;
+  --kbd-bg: rgba(22, 20, 15, .06);
+  --measure-halo: rgba(22, 20, 15, .32);
+}
 :root[data-result-size="compact"] { --result-scale: .86; }
 :root[data-result-size="large"] { --result-scale: 1.14; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -203,6 +227,7 @@ body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: var(-
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:disabled { cursor: default; }
 [hidden] { display: none !important; }
+.is-closing { pointer-events: none !important; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -328,7 +353,7 @@ svg { display: block; }
 .rq-ic { display: inline-flex; width: 14px; height: 14px; flex: 0 0 14px; }
 .rq-ic svg { width: 14px; height: 14px; }
 .rq-tip { font-size: 12.5px; line-height: 1.42; color: var(--on-color); opacity: .8; text-wrap: pretty; }
-.result-quality[data-level="dark"] .rq-pill, .result-quality[data-level="shaky"] .rq-pill { background: var(--on-color); color: var(--swatch-color); border-color: transparent; }
+.result-quality[data-level="dark"] .rq-pill, .result-quality[data-level="shaky"] .rq-pill, .result-quality[data-level="bright"] .rq-pill { background: var(--on-color); color: var(--swatch-color); border-color: transparent; }
 @media (hover: hover) and (pointer: fine) {
   .result-code, .result-tab { transition: transform .35s var(--spring), opacity .2s ease, background .2s ease, color .2s ease; }
 }
@@ -398,6 +423,8 @@ svg { display: block; }
 .seg-thumb { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 999px; background: var(--seg-active-bg); box-shadow: 0 2px 6px rgba(0, 0, 0, .16); transition: transform .48s var(--spring); }
 .sheet-body { flex: 1 1 auto; min-height: 0; position: relative; }
 .history-panel[data-mode="cards"] .sheet-body { overflow: hidden; padding: 0 16px 2px; }
+.history-panel[data-mode="cards"] .sheet-body::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 36px; pointer-events: none; opacity: 0; transition: opacity .28s ease; background: linear-gradient(to right, transparent, var(--panel-bg-strong) 92%); }
+.history-panel[data-mode="cards"].is-more-right .sheet-body::after { opacity: 1; }
 .history-panel[data-mode="list"] .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 2px 22px 12px; scrollbar-width: thin; scrollbar-color: var(--hair-strong) transparent; }
 .sheet-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 20px 15px 28px; border-top: 1px solid var(--hair); }
 .foot-hint { margin: 0; flex: 1 1 180px; font-size: 11.5px; line-height: 1.4; color: var(--c-text-3); }
@@ -771,6 +798,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .sheet-tools { gap: 6px; }
   .segmented button { width: 60px; min-height: 31px; padding: 6px 4px; font-size: 11.5px; }
   .history-panel[data-mode="cards"] .sheet-body { padding: 0 8px 0; }
+  .history-panel[data-mode="cards"] .sheet-body::after { width: 26px; }
   .history-panel[data-mode="list"] .sheet-body { padding: 2px 9px 10px; }
   .cards-scroller { gap: 12px; padding: 12px 8px 20px; }
   .color-card { width: min(72vw, 268px); border-radius: 24px; }
@@ -993,16 +1021,93 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 :root[data-shortcuts="off"] .cta-main kbd,
 :root[data-shortcuts="off"] .dock-btn kbd,
 :root[data-shortcuts="off"] .result-act kbd { display: none; }
+/* ==========================================================================
+   Liquid Glass & Glow: Farbwolken, Glasflächen, weiche Lichtimpulse
+   ========================================================================== */
+/* Farbwolken auf der weißen Lampe – nur Startansicht, nie beim Messen */
+.lamp-aura { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 1; transition: opacity .5s ease; }
+.app:not([data-state="ready"]) .lamp-aura { opacity: 0; }
+.lamp-aura i { position: absolute; display: block; border-radius: 50%; filter: blur(78px); will-change: transform; }
+.lamp-aura i:nth-child(1) { width: 44vmax; height: 44vmax; left: -10vmax; top: -14vmax; background: radial-gradient(circle at 42% 42%, rgba(255, 116, 94, .5), rgba(255, 150, 90, .2) 55%, transparent 72%); animation: auraA 24s ease-in-out infinite alternate; }
+.lamp-aura i:nth-child(2) { width: 40vmax; height: 40vmax; right: -12vmax; top: -8vmax; background: radial-gradient(circle at 50% 50%, rgba(255, 184, 84, .46), rgba(255, 210, 120, .16) 55%, transparent 72%); animation: auraB 28s ease-in-out infinite alternate; }
+.lamp-aura i:nth-child(3) { width: 38vmax; height: 38vmax; left: -8vmax; bottom: -16vmax; background: radial-gradient(circle at 50% 50%, rgba(160, 107, 255, .34), rgba(120, 140, 255, .14) 55%, transparent 72%); animation: auraC 26s ease-in-out infinite alternate; }
+.lamp-aura i:nth-child(4) { width: 36vmax; height: 36vmax; right: -6vmax; bottom: -14vmax; background: radial-gradient(circle at 50% 50%, rgba(79, 160, 255, .36), rgba(76, 194, 170, .14) 55%, transparent 72%); animation: auraD 30s ease-in-out infinite alternate; }
+@keyframes auraA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(9vmax, 6vmax, 0) scale(1.14); } }
+@keyframes auraB { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-8vmax, 7vmax, 0) scale(.94); } }
+@keyframes auraC { from { transform: translate3d(0, 0, 0) scale(.96); } to { transform: translate3d(8vmax, -6vmax, 0) scale(1.12); } }
+@keyframes auraD { from { transform: translate3d(0, 0, 0) scale(1.08); } to { transform: translate3d(-7vmax, -7vmax, 0) scale(.95); } }
+/* Fließende Farbverläufe */
+@keyframes liquidFlow { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.hero-eyebrow::before { background: linear-gradient(90deg, var(--glow-a), var(--glow-b), #f2d94e, var(--glow-c), var(--glow-d), var(--glow-e), var(--glow-a)); background-size: 200% 100%; box-shadow: 0 0 14px rgba(255, 130, 90, .45); animation: liquidFlow 6s linear infinite; }
+/* Glasflächen: Sheen, Lichtsaum und tiefere Transparenz */
+.cam-switch, .white-chip, .settings-chip, .toast, .dock { background-image: linear-gradient(180deg, var(--chrome-sheen) 0%, rgba(255, 255, 255, 0) 54%); }
+.glass-panel { background-image: radial-gradient(130% 90% at 14% -10%, var(--panel-sheen), transparent 60%); box-shadow: var(--panel-shadow), inset 0 1px 0 var(--panel-rim); -webkit-backdrop-filter: blur(40px) saturate(200%); backdrop-filter: blur(40px) saturate(200%); }
+.notice-card, .confirm-card, .context-menu { background-image: radial-gradient(130% 90% at 14% -10%, var(--panel-sheen), transparent 60%); box-shadow: var(--panel-shadow), inset 0 1px 0 var(--panel-rim); }
+.h-row, .set-card, .help-step, .help-shortcuts, .help-note, .set-note { box-shadow: inset 0 1px 0 var(--panel-rim); }
+/* Liquid-Glas für aktive Schalter, Regler und Knöpfe */
+.seg-thumb { background: linear-gradient(180deg, color-mix(in srgb, var(--seg-active-bg) 84%, #ffffff), var(--seg-active-bg)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px rgba(0, 0, 0, .22); }
+.settings-nav-btn[aria-current="true"], .set-seg button[aria-pressed="true"] { background-image: linear-gradient(180deg, rgba(255, 255, 255, .16), transparent 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 10px rgba(0, 0, 0, .18); }
+.switch { background-image: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 60%); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12); }
+.switch-knob { box-shadow: 0 2px 6px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.cta-history { background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .6)); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 12px 26px rgba(22, 20, 15, .09); }
+.cta-history svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.empty-state .btn-primary svg { width: 17px; height: 17px; flex: 0 0 17px; }
+/* Hauptaktionen: mehrfarbiger Glow, der sanft atmet (liegt hinter der Pille) */
+.cta-main, .dock-btn.measure-btn { box-shadow: 0 10px 26px rgba(22, 20, 15, .26), -10px 4px 24px -2px rgba(255, 107, 94, .42), 10px 4px 24px -2px rgba(160, 107, 255, .42), 0 2px 22px -2px rgba(255, 180, 74, .4); animation: liquidGlow 3.8s ease-in-out infinite; }
+@keyframes liquidGlow {
+  0%, 100% { box-shadow: 0 10px 26px rgba(22, 20, 15, .26), -10px 4px 24px -2px rgba(255, 107, 94, .42), 10px 4px 24px -2px rgba(160, 107, 255, .42), 0 2px 22px -2px rgba(255, 180, 74, .4); }
+  50% { box-shadow: 0 12px 30px rgba(22, 20, 15, .28), -13px 5px 30px 0 rgba(255, 107, 94, .64), 13px 5px 30px 0 rgba(160, 107, 255, .64), 0 3px 28px 0 rgba(255, 180, 74, .58); }
+}
+/* Instrument: Aura, Live-Punkt und ruhiger Sucher leuchten */
+.loupe { background: radial-gradient(120% 85% at 22% 0%, #27231b 0%, #15130f 58%); }
+.loupe::after { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none; background: conic-gradient(from 200deg, var(--glow-a), var(--glow-b), #f2d94e, var(--glow-c), var(--glow-d), var(--glow-e), var(--glow-a)); filter: blur(24px); opacity: .3; animation: loupeGlow 5.6s ease-in-out infinite; }
+@keyframes loupeGlow { 0%, 100% { opacity: .24; transform: scale(.985); } 50% { opacity: .46; transform: scale(1.015); } }
+.loupe.is-steady::after { animation: loupeGlowSteady 2.2s ease-in-out infinite; }
+@keyframes loupeGlowSteady { 0%, 100% { opacity: .42; transform: scale(.99); } 50% { opacity: .72; transform: scale(1.02); } }
+.loupe-live i { position: relative; }
+.loupe-live i:not(.is-off) { box-shadow: 0 0 0 3px rgba(76, 194, 122, .2), 0 0 12px 1px rgba(76, 194, 122, .6); animation: livePulse 2.2s ease-in-out infinite, liveGlow 2.2s ease-in-out infinite; }
+.loupe-live i:not(.is-off)::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid rgba(76, 194, 122, .85); animation: liveRing 2.2s cubic-bezier(.22, .68, .3, 1) infinite; }
+@keyframes liveGlow { 0%, 100% { box-shadow: 0 0 0 3px rgba(76, 194, 122, .2), 0 0 10px 1px rgba(76, 194, 122, .5); } 50% { box-shadow: 0 0 0 4px rgba(76, 194, 122, .12), 0 0 18px 4px rgba(76, 194, 122, .8); } }
+@keyframes liveRing { 0% { transform: scale(.8); opacity: .9; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.loupe-guide { background: linear-gradient(180deg, rgba(244, 241, 233, .13), rgba(244, 241, 233, .05)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.loupe-stage::before { content: ""; position: absolute; inset: -20px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244, 241, 233, .26), rgba(244, 241, 233, .08) 48%, transparent 70%); opacity: 0; transition: opacity .3s ease; }
+.loupe.is-steady .loupe-stage::before { opacity: 1; animation: steadyBreathe 1.9s ease-in-out infinite; }
+@keyframes steadyBreathe { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.03); } }
+.loupe.is-steady .ap-ring-progress { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .85)); }
+.loupe.is-steady .loupe-guide { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 24px rgba(244, 241, 233, .2); }
+/* Ergebnis: Glas auf Farbe und weicher Halo um „Kopieren“ */
+.result-tabs, .result-act-back { -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: inset 0 1px 0 var(--on-10); }
+.result-quality[data-level="good"] .rq-pill { box-shadow: 0 0 0 1px var(--on-16), 0 0 18px var(--on-10); }
+.result-act-copy { position: relative; }
+.result-act-copy::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1.5px solid currentColor; opacity: 0; pointer-events: none; animation: copyHalo 3.8s cubic-bezier(.22, .68, .3, 1) infinite; }
+@keyframes copyHalo { 0% { transform: scale(.96); opacity: 0; } 14% { opacity: .55; } 58% { transform: scale(1.14); opacity: 0; } 100% { transform: scale(1.14); opacity: 0; } }
+/* Karten: Glow in der eigenen Farbe */
+.color-card[aria-selected="true"] { box-shadow: 0 0 0 2.5px var(--c-text), 0 0 0 6.5px var(--paper), 0 26px 46px -20px rgba(0, 0, 0, .5), 0 16px 44px -12px color-mix(in srgb, var(--sw) 72%, transparent); }
+/* Pulsierende Leuchtpunkte */
+.white-chip.is-custom::before { box-shadow: 0 0 0 3px rgba(47, 158, 91, .2), 0 0 12px 1px rgba(47, 158, 91, .55); animation: greenPulse 2.6s ease-in-out infinite; }
+.settings-saved::before { animation: greenPulse 3.2s ease-in-out infinite; }
+@keyframes greenPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(47, 158, 91, .18), 0 0 8px rgba(47, 158, 91, .35); } 50% { box-shadow: 0 0 0 5px rgba(47, 158, 91, .08), 0 0 16px 2px rgba(47, 158, 91, .7); } }
+.app[data-state="result"] .white-chip.is-custom::before { animation: none; }
+/* Feine Bewegungen an Marke und Icons */
+.brand-mark { transition: transform .5s var(--spring), filter .3s ease; }
+.brand:hover .brand-mark { transform: rotate(-14deg); filter: drop-shadow(0 0 8px rgba(255, 120, 90, .5)); }
+.settings-chip svg { transition: transform .5s var(--spring); }
+.settings-chip:hover:not(:disabled) svg { transform: rotate(40deg); }
+.dock-btn .d-icon { transition: transform .4s var(--spring); }
+.dock-btn:hover:not(:disabled) .d-icon { transform: translateY(-1px) scale(1.07); }
+.cta-main svg { transition: transform .45s var(--spring); }
+.cta-main:hover svg { transform: scale(1.1) rotate(-8deg); }
+@media (max-width: 680px) { .lamp-aura i { filter: blur(54px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  .d-ray-warm, .d-ray-color, .d-object, .d-lens-pulse, .loupe-live i, .boot-spin, .measure-btn::after { animation: none !important; }
-  .measure-btn::after { display: none; }
-  .toast, .dock, .dock-btn, .white-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .loupe-brackets, .loupe-guide, .hero { transition-duration: .001ms !important; }
+  .d-ray-warm, .d-ray-color, .d-object, .d-lens-pulse, .loupe-live i, .boot-spin, .measure-btn::after, .lamp-aura i, .hero-eyebrow::before, .cta-main, .measure-btn, .loupe::after, .loupe-live i::after, .loupe-stage::before, .white-chip.is-custom::before, .settings-saved::before, .result-act-copy::after { animation: none !important; }
+  .measure-btn::after, .loupe-live i::after, .result-act-copy::after { display: none; }
+  .toast, .dock, .dock-btn, .white-chip, .cta-main, .cta-history, .color-card, .copy-chip, .cc-copy, .seg-thumb, .btn-primary, .btn-ghost, .btn-quiet, .btn-danger, .result-act, .loupe-brackets, .loupe-guide, .hero, .lamp-aura, .brand-mark, .settings-chip svg, .dock-btn .d-icon, .cta-main svg { transition-duration: .001ms !important; }
 }
 :root[data-reduce-motion="on"] *, :root[data-reduce-motion="on"] *::before, :root[data-reduce-motion="on"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-:root[data-reduce-motion="on"] .d-ray-warm, :root[data-reduce-motion="on"] .d-ray-color, :root[data-reduce-motion="on"] .d-object, :root[data-reduce-motion="on"] .d-lens-pulse, :root[data-reduce-motion="on"] .loupe-live i, :root[data-reduce-motion="on"] .boot-spin, :root[data-reduce-motion="on"] .measure-btn::after { animation: none !important; }
-:root[data-reduce-motion="on"] .measure-btn::after { display: none; }
-:root[data-reduce-motion="on"] .toast, :root[data-reduce-motion="on"] .dock, :root[data-reduce-motion="on"] .dock-btn, :root[data-reduce-motion="on"] .white-chip, :root[data-reduce-motion="on"] .cta-main, :root[data-reduce-motion="on"] .cta-history, :root[data-reduce-motion="on"] .color-card, :root[data-reduce-motion="on"] .copy-chip, :root[data-reduce-motion="on"] .cc-copy, :root[data-reduce-motion="on"] .seg-thumb, :root[data-reduce-motion="on"] .btn-primary, :root[data-reduce-motion="on"] .btn-ghost, :root[data-reduce-motion="on"] .btn-quiet, :root[data-reduce-motion="on"] .btn-danger, :root[data-reduce-motion="on"] .result-act, :root[data-reduce-motion="on"] .hero { transition-duration: .001ms !important; }
+:root[data-reduce-motion="on"] .d-ray-warm, :root[data-reduce-motion="on"] .d-ray-color, :root[data-reduce-motion="on"] .d-object, :root[data-reduce-motion="on"] .d-lens-pulse, :root[data-reduce-motion="on"] .loupe-live i, :root[data-reduce-motion="on"] .boot-spin, :root[data-reduce-motion="on"] .measure-btn::after, :root[data-reduce-motion="on"] .lamp-aura i, :root[data-reduce-motion="on"] .hero-eyebrow::before, :root[data-reduce-motion="on"] .cta-main, :root[data-reduce-motion="on"] .measure-btn, :root[data-reduce-motion="on"] .loupe::after, :root[data-reduce-motion="on"] .loupe-live i::after, :root[data-reduce-motion="on"] .loupe-stage::before, :root[data-reduce-motion="on"] .white-chip.is-custom::before, :root[data-reduce-motion="on"] .settings-saved::before, :root[data-reduce-motion="on"] .result-act-copy::after { animation: none !important; }
+:root[data-reduce-motion="on"] .measure-btn::after, :root[data-reduce-motion="on"] .loupe-live i::after, :root[data-reduce-motion="on"] .result-act-copy::after { display: none; }
+:root[data-reduce-motion="on"] .toast, :root[data-reduce-motion="on"] .dock, :root[data-reduce-motion="on"] .dock-btn, :root[data-reduce-motion="on"] .white-chip, :root[data-reduce-motion="on"] .cta-main, :root[data-reduce-motion="on"] .cta-history, :root[data-reduce-motion="on"] .color-card, :root[data-reduce-motion="on"] .copy-chip, :root[data-reduce-motion="on"] .cc-copy, :root[data-reduce-motion="on"] .seg-thumb, :root[data-reduce-motion="on"] .btn-primary, :root[data-reduce-motion="on"] .btn-ghost, :root[data-reduce-motion="on"] .btn-quiet, :root[data-reduce-motion="on"] .btn-danger, :root[data-reduce-motion="on"] .result-act, :root[data-reduce-motion="on"] .hero, :root[data-reduce-motion="on"] .lamp-aura, :root[data-reduce-motion="on"] .brand-mark, :root[data-reduce-motion="on"] .settings-chip svg, :root[data-reduce-motion="on"] .dock-btn .d-icon, :root[data-reduce-motion="on"] .cta-main svg { transition-duration: .001ms !important; }
 :root[data-reduce-motion="on"] .switch-knob, :root[data-reduce-motion="on"] .set-seg button, :root[data-reduce-motion="on"] .settings-nav-btn, :root[data-reduce-motion="on"] .loupe-brackets, :root[data-reduce-motion="on"] .loupe-guide { transition-duration: .001ms !important; }
 </style>
 </head>
@@ -1010,6 +1115,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 <div class="app" id="app" data-state="boot">
   <!-- Lampe: weiß im Messen, einmal schwarz für den Dunkelwert -->
   <div class="lamp" id="lamp" aria-hidden="true"></div>
+  <!-- Farbwolken: nur auf der Startansicht, die Lampe bleibt beim Messen rein weiß -->
+  <div class="lamp-aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <!-- Startansicht -->
   <main class="ready-view" id="readyView">
@@ -1020,14 +1127,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         <p class="hero-lead">Halte das Objekt vor die Kamera. Der Bildschirm leuchtet es an, die Kamera liest die Mitte – alles bleibt auf deinem Gerät.</p>
         <div class="hero-cta">
           <button type="button" class="cta-main" id="heroMeasureBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
             <span>Farbe messen</span><kbd>Space</kbd>
           </button>
-          <button type="button" class="cta-history" id="heroHistoryBtn">Verlauf <span class="count" id="heroCount">0</span></button>
+          <button type="button" class="cta-history" id="heroHistoryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="12" height="14.8" rx="3.4" fill="currentColor" fill-opacity=".12"/><path d="M4.4 7.4v9a3 3 0 0 0 3 3h8.2"/><circle cx="14.2" cy="8.6" r="1.7" fill="currentColor" stroke="none"/></svg>Verlauf <span class="count" id="heroCount">0</span></button>
         </div>
         <ul class="hero-tips" id="heroTips">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></svg><span>Bildschirmhelligkeit mindestens halb aufdrehen.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.8h5.2L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.2"/></svg><span><b>Nahaufnahme?</b> Rückkamera wählen – dunkle Bilder werden automatisch aufgehellt.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg><span>Bildschirmhelligkeit mindestens halb aufdrehen.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.6A2.6 2.6 0 0 1 6.6 6h1.6l1.2-1.8h5.2L15.8 6h1.6A2.6 2.6 0 0 1 20 8.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 16.4z" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12.4" r="3.1"/><circle cx="12" cy="12.4" r="1.2" fill="currentColor" stroke="none"/></svg><span><b>Nahaufnahme?</b> Rückkamera wählen – dunkle Bilder werden automatisch aufgehellt.</span></li>
         </ul>
       </div>
       <aside class="loupe" id="aperture" aria-hidden="true">
@@ -1052,7 +1159,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <span class="loupe-dot"></span>
         </div>
         <p class="loupe-guide" id="apertureGuide">
-          <svg class="lg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12H5M19 12h2.6"/></svg>
+          <svg class="lg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
           <span id="apertureCaption">Kamera startet …</span>
         </p>
         <div class="loupe-readout" id="loupeReadout">
@@ -1081,11 +1188,11 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
       </div>
       <div class="result-actions">
         <button type="button" class="result-act result-act-copy" id="resultCopyBtn" title="Farbe kopieren">
-          <span class="ra-ic" id="resultCopyIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="8.6" width="11" height="11" rx="3"/><path d="M15.6 8.6V7a2.6 2.6 0 0 0-2.6-2.6H7A2.6 2.6 0 0 0 4.4 7v6A2.6 2.6 0 0 0 7 15.6h1.6"/></svg></span>
+          <span class="ra-ic" id="resultCopyIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.8" y="8.8" width="11" height="11" rx="3.6" fill="currentColor" fill-opacity=".14"/><path d="M15.8 8.8V7.2a2.8 2.8 0 0 0-2.8-2.8H7.2a2.8 2.8 0 0 0-2.8 2.8v5.8a2.8 2.8 0 0 0 2.8 2.8h1.6"/><circle cx="14.3" cy="14.3" r="2" fill="currentColor" stroke="none"/></svg></span>
           <span id="resultCopyLabel">Kopieren</span><kbd id="kbdCopy">⌘C</kbd>
         </button>
         <button type="button" class="result-act result-act-back" id="resultBackBtn" title="Zurück zur Kamera (Esc)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5.4M11.2 5.8 5 12l6.2 6.2"/></svg>
           <span>Zurück</span>
         </button>
       </div>
@@ -1100,7 +1207,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <!-- Kopfzeile -->
   <header class="topbar" id="topbar">
     <button type="button" class="brand" id="brandBtn" aria-label="ColorTag · zur Startansicht" title="Zur Startansicht">
-      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="3.1" fill="currentColor" stroke="none"/><path d="M12 3.2v3.5M20.8 12h-3.5M12 20.8v-3.5M3.2 12h3.5"/></svg>
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="currentColor" fill-opacity=".1"/><path d="M12 3.3 9.1 10.4M19.5 7.7 12 8.7M19.5 16.3 14.9 10.4M12 20.7 14.9 13.7M4.5 16.3 12 15.3M4.5 7.7 9.1 13.7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
       <span>ColorTag</span>
     </button>
     <div class="top-actions">
@@ -1113,7 +1220,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         <span class="white-short" id="whiteShort" aria-hidden="true">Standard</span>
       </button>
       <button type="button" class="settings-chip" id="settingsBtn" aria-label="Einstellungen" aria-haspopup="dialog" aria-expanded="false" title="Einstellungen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 8.92a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12" r="2.9" fill="currentColor" stroke="none"/><path d="M12 3.6v2.7M18.4 15.8l-2.3-1.4M5.6 15.8l2.3-1.4"/></svg>
       </button>
     </div>
   </header>
@@ -1121,7 +1228,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <!-- Boot -->
   <div class="boot" id="boot" aria-hidden="true">
     <div class="boot-inner">
-      <svg class="boot-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="6" fill="currentColor" stroke="none"/><path d="M24 6v7M42 24h-7M24 42v-7M6 24h7"/></svg>
+      <svg class="boot-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17.4" fill="currentColor" fill-opacity=".08"/><path d="M24 6.6 18.2 20.8M39 15.4 24 17.4M39 32.6 29.8 20.8M24 41.4 29.8 27.4M9 32.6 24 30.6M9 15.4 18.2 27.4"/><circle cx="24" cy="24" r="5" fill="currentColor" stroke="none"/></svg>
       <p class="boot-name">ColorTag</p>
       <p class="boot-status"><i class="boot-spin"></i>Kamera wird vorbereitet …</p>
     </div>
@@ -1150,7 +1257,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
             <button type="button" id="segList" role="tab" aria-selected="false" data-history-mode="list">Liste</button>
           </div>
           <button type="button" class="icon-btn" id="histCloseBtn" aria-label="Verlauf schließen" title="Zurück (Esc)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
           </button>
         </div>
       </header>
@@ -1168,7 +1275,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <h2 class="help-title" id="helpTitle">Wie die App Farbe sieht</h2>
         </div>
         <button type="button" class="icon-btn" id="helpCloseBtn" aria-label="Hilfe schließen" title="Zurück (Esc)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
         </button>
       </div>
       <p class="help-lead">Der Bildschirm ist die Lampe, die Kamera ist der Sensor. Der Kreis zeigt den Ausschnitt, den sie liest. Weiß, dann kurz schwarz – so entsteht die Farbe.</p>
@@ -1236,11 +1343,11 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         <div class="help-step"><span class="n">03</span><h3>Rechnen</h3><p>Die App zieht den dunklen Wert vom hellen ab und rechnet das Ergebnis in sRGB, RGB und OKLCH um.</p></div>
       </div>
       <div class="help-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11.5" rx="2.6"/><path d="M8.5 20h7M12 16.5V20"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="11.6" rx="3" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="10.6" r="2.3" fill="currentColor" stroke="none"/><path d="M8.2 20h7.6M12 16.4V20"/></svg>
         <p><b>Bleibt das Bild im Dunkeln hell?</b> Dann leuchtet das Objekt selbst, etwa ein Handydisplay. Die App misst dieses Eigenlicht und notiert den Wert als <b>„from a screen“</b>. Über den <b>Weiß-Knopf oben rechts</b> (Taste <b>W</b>) gleichst du auf weißes Papier ab, mit <b>Shift+W</b> kehrst du zum Standardweiß zurück.</p>
       </div>
       <div class="help-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/></svg>
         <p><b>Rückkamera:</b> Sie sieht den Bildschirm nicht. Wenn du sie nah an ein Objekt hältst und das Bild dunkel wird, hellt ColorTag es automatisch digital auf – der Farbton bleibt dabei erhalten.</p>
       </div>
       <div class="help-shortcuts">
@@ -1266,14 +1373,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         <div class="settings-head-tools">
           <span class="settings-saved" id="settingsSaved" aria-live="polite">Automatisch gespeichert</span>
           <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Einstellungen schließen" title="Fertig (Esc)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
           </button>
         </div>
       </header>
       <div class="settings-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.2-4.2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" fill="currentColor" fill-opacity=".1"/><circle cx="10.8" cy="10.8" r="1.7" fill="currentColor" stroke="none"/><path d="M20 20l-4.4-4.4"/></svg>
         <input id="settingsSearch" type="search" placeholder="Einstellung suchen …" aria-label="Einstellungen durchsuchen" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button type="button" class="settings-search-clear" id="settingsSearchClear" aria-label="Suche leeren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="settings-search-clear" id="settingsSearchClear" aria-label="Suche leeren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg></button>
       </div>
       <div class="settings-layout">
         <nav class="settings-nav" id="settingsNav" aria-label="Einstellungsbereiche"></nav>
@@ -1302,7 +1409,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <!-- Werkzeugleiste -->
   <nav class="dock" id="dock" aria-label="Werkzeuge">
     <button type="button" class="dock-btn" data-action="history" title="Gespeicherte Farben (D)">
-      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.6" y="3.4" width="12.4" height="15.2" rx="3"/><path d="M4.2 7.2v10.2a3 3 0 0 0 3 3h8.6"/></svg>
+      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="12" height="14.8" rx="3.4" fill="currentColor" fill-opacity=".12"/><path d="M4.4 7.4v9a3 3 0 0 0 3 3h8.2"/><circle cx="14.2" cy="8.6" r="1.7" fill="currentColor" stroke="none"/></svg>
       <span class="d-label">Farben</span><span class="d-count" id="dockCount">0</span>
     </button>
     <button type="button" class="dock-btn" data-action="format" title="Format wechseln (C)">
@@ -1310,11 +1417,11 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
       <span class="d-label">Format</span><kbd>C</kbd>
     </button>
     <button type="button" class="dock-btn measure-btn" data-action="measure" title="Messen (Leertaste)">
-      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg>
+      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
       <span class="d-label">Messen</span><kbd>Space</kbd>
     </button>
     <button type="button" class="dock-btn" data-action="help" title="Wie die App Farbe sieht (?)">
-      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M9.5 9.3a2.55 2.55 0 1 1 3.8 2.25c-.85.5-1.3 1-1.3 2"/><circle cx="12" cy="16.7" r=".95" fill="currentColor" stroke="none"/></svg>
+      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".1"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1-1.5 2"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg>
       <span class="d-label">Hilfe</span><kbd>?</kbd>
     </button>
   </nav>
@@ -1334,7 +1441,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <div class="confirm-layer" id="confirmLayer" hidden>
     <div class="confirm-scrim" id="confirmScrim"></div>
     <div class="confirm-card" id="confirmCard" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-      <div class="confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2a1.8 1.8 0 0 0 1.8 1.7h5.8a1.8 1.8 0 0 0 1.8-1.7L17.5 7M10 11v6M14 11v6"/></svg></div>
+      <div class="confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 7.2h15.2M9.6 7.2V5.1a1.3 1.3 0 0 1 1.3-1.3h2.2a1.3 1.3 0 0 1 1.3 1.3v2.1"/><path d="M6.6 7.2l.8 11.9a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9l.8-11.9" fill="currentColor" fill-opacity=".1"/><path d="M10.2 11v5.6M13.8 11v5.6"/></svg></div>
       <h2 id="confirmTitle">Alle Farben löschen?</h2>
       <p id="confirmText"></p>
       <div class="confirm-actions">
@@ -1460,30 +1567,31 @@ const ColorMath = (() => {
 /* ==========================================================================
    2 · Inline-SVG-Icons, Zustand, DOM-Referenzen
    ========================================================================== */
-const svgIcon = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const svgIcon = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+/* Eigener Icon-Satz „Optik“: runde Linien, weiche Flächen und ein Lichtpunkt. */
 const ICONS = {
-  check: svgIcon('<path d="M4.5 12.6l5 5L19.5 6.8"/>'),
+  check: svgIcon('<path d="M4.8 12.7l4.5 4.5L19.3 6.9"/>'),
   shake: svgIcon('<path d="M3.4 7.6c1.9-1.9 3.8-1.9 5.7 0s3.8 1.9 5.7 0 3.8-1.9 5.7 0M3.4 12c1.9-1.9 3.8-1.9 5.7 0s3.8 1.9 5.7 0 3.8-1.9 5.7 0M3.4 16.4c1.9-1.9 3.8-1.9 5.7 0s3.8 1.9 5.7 0 3.8-1.9 5.7 0"/>'),
-  ellipsis: svgIcon('<circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),
-  object: svgIcon('<circle cx="12" cy="12" r="7.2"/><path d="M8.4 9.2c1.3-1.8 3.8-2.3 5.8-1.3"/>', '0 0 24 24'),
-  screen: svgIcon('<rect x="3.2" y="4.6" width="17.6" height="12" rx="2.8"/><path d="M8.2 20h7.6M12 16.6V20"/>'),
-  trash: svgIcon('<path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2a1.8 1.8 0 0 0 1.8 1.7h5.8a1.8 1.8 0 0 0 1.8-1.7L17.5 7M10 11v6M14 11v6"/>'),
-  copy: svgIcon('<rect x="8.6" y="8.6" width="11" height="11" rx="3"/><path d="M15.6 8.6V7a2.6 2.6 0 0 0-2.6-2.6H7A2.6 2.6 0 0 0 4.4 7v6A2.6 2.6 0 0 0 7 15.6h1.6"/>'),
-  format: svgIcon('<path d="M4 8h14M15 4.5 18.5 8 15 11.5M20 16H6M9 12.5 5.5 16 9 19.5"/>'),
-  empty: svgIcon('<circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3.4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>'),
-  closer: svgIcon('<path d="M20 4 13.5 10.5M20 4h-5.2M20 4v5.2M4 20l6.5-6.5M4 20h5.2M4 20v-5.2"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>'),
+  ellipsis: svgIcon('<circle cx="5.4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.6" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),
+  object: svgIcon('<circle cx="12" cy="12" r="7.4" fill="currentColor" fill-opacity=".12"/><path d="M7.9 9.2c1.4-2.1 4.1-2.7 6.3-1.6"/><circle cx="15.3" cy="14.7" r="1.6" fill="currentColor" stroke="none"/>'),
+  screen: svgIcon('<rect x="3.4" y="4.8" width="17.2" height="11.6" rx="3" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="10.6" r="2.3" fill="currentColor" stroke="none"/><path d="M8.2 20h7.6M12 16.4V20"/>'),
+  trash: svgIcon('<path d="M4.4 7.2h15.2M9.6 7.2V5.1a1.3 1.3 0 0 1 1.3-1.3h2.2a1.3 1.3 0 0 1 1.3 1.3v2.1"/><path d="M6.6 7.2l.8 11.9a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9l.8-11.9" fill="currentColor" fill-opacity=".08"/><path d="M10.2 11v5.6M13.8 11v5.6"/>'),
+  copy: svgIcon('<rect x="8.8" y="8.8" width="11" height="11" rx="3.6" fill="currentColor" fill-opacity=".12"/><path d="M15.8 8.8V7.2a2.8 2.8 0 0 0-2.8-2.8H7.2a2.8 2.8 0 0 0-2.8 2.8v5.8a2.8 2.8 0 0 0 2.8 2.8h1.6"/><circle cx="14.3" cy="14.3" r="2" fill="currentColor" stroke="none"/>'),
+  format: svgIcon('<path d="M4.2 8.6h13.4M14.4 5.4l3.2 3.2-3.2 3.2M19.8 15.4H6.4M9.6 12.2 6.4 15.4l3.2 3.2"/>'),
+  empty: svgIcon('<circle cx="12" cy="12" r="8.2" stroke-dasharray="2.6 3.4"/><circle cx="12" cy="12" r="3.4" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),
+  closer: svgIcon('<path d="M4.6 9.6V5.8a1.2 1.2 0 0 1 1.2-1.2h3.8M14.4 4.6h3.8a1.2 1.2 0 0 1 1.2 1.2v3.8M19.4 14.4v3.8a1.2 1.2 0 0 1-1.2 1.2h-3.8M9.6 19.4H5.8a1.2 1.2 0 0 1-1.2-1.2v-3.8"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>'),
   cameraOff: svgIcon('<path d="M4 4l16 16M9.4 5h5.2l1.6 2.2H19A1.8 1.8 0 0 1 20.8 9v8.2M17.4 18.8H5A1.8 1.8 0 0 1 3.2 17V9A1.8 1.8 0 0 1 5 7.2h1.4"/><path d="M9.8 10.2a3 3 0 0 0 4 4"/>'),
-  retry: svgIcon('<path d="M4.8 10.2a7.6 7.6 0 1 1 1.7 7.6"/><path d="M4.4 4.9v5.3h5.3"/>'),
-  info: svgIcon('<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r=".95" fill="currentColor" stroke="none"/>'),
-  code: svgIcon('<path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.6 5.2l-3.2 13.6"/>'),
-  camera: svgIcon('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/>'),
-  shield: svgIcon('<path d="M12 3.2 19 6v5.3c0 4.3-2.8 7.5-7 9.5-4.2-2-7-5.2-7-9.5V6l7-2.8Z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.5"/>'),
-  close: svgIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
-  target: svgIcon('<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12H5M19 12h2.6"/>'),
-  sun: svgIcon('<circle cx="12" cy="12" r="3.7"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"/>'),
-  keyboard: svgIcon('<rect x="3" y="6.2" width="18" height="11.6" rx="2.6"/><path d="M7 10h.01M10.4 10h.01M13.8 10h.01M17.2 10h.01M7.4 14h.01M10.6 14h.01M13.8 14h.01M16.8 14h.6"/>'),
-  search: svgIcon('<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.2-4.2"/>'),
-  brandMark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="3.1" fill="currentColor" stroke="none"/><path d="M12 3.2v3.5M20.8 12h-3.5M12 20.8v-3.5M3.2 12h3.5"/></svg>'
+  retry: svgIcon('<path d="M4.8 10.2a7.6 7.6 0 1 1 1.7 7.6"/><path d="M4.4 4.9v5.3h5.3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'),
+  info: svgIcon('<circle cx="12" cy="12" r="8.4" fill="currentColor" fill-opacity=".1"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>'),
+  code: svgIcon('<path d="M8.8 7.6 4.4 12l4.4 4.4M15.2 7.6 19.6 12l-4.4 4.4"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/>'),
+  camera: svgIcon('<circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/>'),
+  shield: svgIcon('<path d="M12 3.2 19 6v5.3c0 4.3-2.8 7.5-7 9.5-4.2-2-7-5.2-7-9.5V6l7-2.8Z" fill="currentColor" fill-opacity=".1"/><path d="M8.8 12.1l2.2 2.2 4.3-4.5"/>'),
+  close: svgIcon('<path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/>'),
+  target: svgIcon('<circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/>'),
+  sun: svgIcon('<circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>'),
+  keyboard: svgIcon('<rect x="3" y="6.2" width="18" height="11.6" rx="3" fill="currentColor" fill-opacity=".08"/><path d="M7 10h.01M10.4 10h.01M13.8 10h.01M17.2 10h.01M7.4 14h.01M10.6 14h.01M13.8 14h.01M16.8 14h.6"/>'),
+  search: svgIcon('<circle cx="10.8" cy="10.8" r="6.4" fill="currentColor" fill-opacity=".1"/><circle cx="10.8" cy="10.8" r="1.7" fill="currentColor" stroke="none"/><path d="M20 20l-4.4-4.4"/>'),
+  brandMark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="currentColor" fill-opacity=".1"/><path d="M12 3.3 9.1 10.4M19.5 7.7 12 8.7M19.5 16.3 14.9 10.4M12 20.7 14.9 13.7M4.5 16.3 12 15.3M4.5 7.7 9.1 13.7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>'
 };
 const FORMATS = ['hex', 'rgb', 'oklch'];
 const SOURCE_LABEL = { object: 'from an object', screen: 'from a screen' };
@@ -1746,7 +1854,7 @@ function mapCameraError(err) {
    6 · Messung: 24×24 px Mitte, N Frames, Median pro Kanal, lineares Licht
    ========================================================================== */
 const QUALITY = {
-  motionMax: 7,        // mittlere Abweichung der Frames von der Trendlinie (helle Phase)
+  motionMax: 6,        // mittlere Abweichung der Frames von der Trendlinie (helle Phase)
   darkMotionMax: 11,   // dasselbe in der dunklen Phase; dort regelt die Kamera leichter nach
   dimPeak: 0.17,       // stärkster Kanal der Rohmessung (linear), darunter: zu dunkel
   dimLum: 0.065        // Leuchtdichte der Rohmessung (linear), darunter: zu dunkel
@@ -1754,13 +1862,14 @@ const QUALITY = {
 const QUALITY_INFO = {
   good: { label: 'Gut', tip: 'Ruhig und hell genug – der Wert ist zuverlässig.', icon: 'check' },
   dark: { label: 'Zu dunkel', tip: 'Mehr Licht: Bildschirm heller stellen oder näher ans Objekt gehen.', icon: 'sun' },
+  bright: { label: 'Zu hell', tip: 'Zu viel Licht: Bildschirm etwas dunkler stellen oder ein Stück weiter weg gehen.', icon: 'sun' },
   shaky: { label: 'Verwackelt', tip: 'Ruhig halten und noch einmal messen.', icon: 'shake' }
 };
 const MEASURE = {
   frames: 7,          // N Frames pro Phase (hell und dunkel)
   crop: 24,           // Auswertung nur aus der Bildmitte
-  settleBrightMs: 150,
-  settleDarkMs: 115,
+  settleBrightMs: 120,
+  settleDarkMs: 110,
   stableMs: 700,      // so lange muss die Mitte ruhig sein
   maxAgeMs: 1050,
   tickMs: 65,
@@ -1784,39 +1893,48 @@ const sampler = {
       this.ctx.drawImage(v, sx, sy, sw, sh, 0, 0, MEASURE.crop, MEASURE.crop);
       const img = this.ctx.getImageData(0, 0, MEASURE.crop, MEASURE.crop);
       const data = img.data;
-      let sr = 0, sg = 0, sb = 0, lumSum = 0, lumSq = 0;
       const count = MEASURE.crop * MEASURE.crop;
-      for (let i = 0; i < data.length; i += 4) {
+      const rs = new Uint8Array(count), gs = new Uint8Array(count), bs = new Uint8Array(count);
+      let lumSum = 0, lumSq = 0, clipped = 0;
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
         const r = data[i], g = data[i + 1], b = data[i + 2];
-        sr += r; sg += g; sb += b;
+        rs[p] = r; gs[p] = g; bs[p] = b;
         const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         lumSum += l; lumSq += l * l;
+        if (r >= 252 || g >= 252 || b >= 252) clipped++;
       }
-      const rawR = sr / count, rawG = sg / count, rawB = sb / count;
-      const rawLuma = lumSum / count;
-      const variance = Math.max(0, lumSq / count - rawLuma * rawLuma);
-      const spatialStd = Math.sqrt(variance);
+      // Gestutzter Mittelwert: die hellsten und dunkelsten 12 % der Pixel bleiben
+      // außen vor. Glanzpunkte, Ränder und einzelne Hotpixel stören die Farbe so nicht.
+      rs.sort(); gs.sort(); bs.sort();
+      const cut = Math.max(1, Math.floor(count * 0.12));
+      const span = Math.max(1, count - 2 * cut);
+      let sr = 0, sg = 0, sb = 0;
+      for (let i = cut; i < cut + span; i++) { sr += rs[i]; sg += gs[i]; sb += bs[i]; }
+      const rawR = sr / span, rawG = sg / span, rawB = sb / span;
+      const spatialStd = Math.sqrt(Math.max(0, lumSq / count - (lumSum / count) * (lumSum / count)));
+      const clipFrac = clipped / count;
       const rawLin = [ColorMath.srgbToLinear(rawR), ColorMath.srgbToLinear(rawG), ColorMath.srgbToLinear(rawB)];
       const rawPeak = Math.max(rawLin[0], rawLin[1], rawLin[2]);
+      const rawLuma = 0.2126 * rawR + 0.7152 * rawG + 0.0722 * rawB;
       let gain = 1, r = rawR, g = rawG, b = rawB, luma = rawLuma;
       // Rückkamera: dunkle Nahaufnahmen im linearen Licht aufhellen, damit der
       // Farbton erhalten bleibt. Vorschau, Live-Werte und Mini-Bild nutzen sie mit.
       if (camera.facing === 'environment' && settings.rearBoost && rawPeak > 0) {
         gain = clamp(rearFloor() / rawPeak, 1, REAR_AUTO.maxGain);
         if (gain > 1.001) {
-          let br = 0, bg = 0, bb = 0, bl = 0;
+          r = ColorMath.linearToSrgb(rawLin[0] * gain);
+          g = ColorMath.linearToSrgb(rawLin[1] * gain);
+          b = ColorMath.linearToSrgb(rawLin[2] * gain);
+          luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
           for (let i = 0; i < data.length; i += 4) {
             data[i] = ColorMath.linearToSrgb(ColorMath.srgbToLinear(data[i]) * gain);
             data[i + 1] = ColorMath.linearToSrgb(ColorMath.srgbToLinear(data[i + 1]) * gain);
             data[i + 2] = ColorMath.linearToSrgb(ColorMath.srgbToLinear(data[i + 2]) * gain);
-            br += data[i]; bg += data[i + 1]; bb += data[i + 2];
-            bl += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
           }
           this.ctx.putImageData(img, 0, 0);
-          r = br / count; g = bg / count; b = bb / count; luma = bl / count;
         }
       }
-      return { r, g, b, luma, spatialStd, gain, rawPeak, rawR, rawG, rawB, rawLuma };
+      return { r, g, b, luma, spatialStd, clipFrac, gain, rawPeak, rawR, rawG, rawB, rawLuma };
     } catch (_) { return null; }
   }
 };
@@ -1864,25 +1982,32 @@ function median(values) {
   const mid = Math.floor(a.length / 2);
   return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
 }
-function nextVideoFrame(video, timeoutMs = 160) {
+function nextVideoFrame(video, timeoutMs = 200) {
   return new Promise((resolve) => {
     let settled = false, handle = null, raf1 = 0, raf2 = 0;
-    const finish = () => {
+    const finish = (meta = null) => {
       if (settled) return; settled = true;
       window.clearTimeout(timer);
       if (handle != null && typeof video.cancelVideoFrameCallback === 'function') { try { video.cancelVideoFrameCallback(handle); } catch (_) {} }
       if (raf1) cancelAnimationFrame(raf1); if (raf2) cancelAnimationFrame(raf2);
-      resolve();
+      resolve(meta);
     };
-    const timer = window.setTimeout(finish, timeoutMs);
-    if (typeof video.requestVideoFrameCallback === 'function') handle = video.requestVideoFrameCallback(finish);
-    else { raf1 = requestAnimationFrame(() => { raf2 = requestAnimationFrame(finish); }); }
+    const timer = window.setTimeout(() => finish(null), timeoutMs);
+    if (typeof video.requestVideoFrameCallback === 'function') handle = video.requestVideoFrameCallback((now, meta) => finish(meta || {}));
+    else { raf1 = requestAnimationFrame(() => { raf2 = requestAnimationFrame(() => finish(null)); }); }
   });
 }
 async function capturePhase(frameCount) {
   const frames = [];
-  for (let i = 0; i < frameCount; i++) {
-    await nextVideoFrame(els.video, 160);
+  const target = Math.max(1, Math.round(frameCount));
+  let lastId = null, attempts = 0;
+  // Jedes echte Kamerabild nur einmal zählen – auch bei niedriger Bildrate oder doppelten Rückrufen.
+  while (frames.length < target && attempts < target * 2 + 2) {
+    attempts++;
+    const meta = await nextVideoFrame(els.video, 200);
+    const id = meta ? (meta.presentedFrames != null ? `p${meta.presentedFrames}` : (meta.mediaTime != null ? `t${meta.mediaTime}` : null)) : null;
+    if (id && id === lastId) continue;
+    if (id) lastId = id;
     const s = sampler.sampleNow();
     if (s) frames.push(s);
   }
@@ -1903,8 +2028,10 @@ async function capturePhase(frameCount) {
     for (let i = 0; i < n; i++) sum += Math.abs((frames[i][key] - m) - (icept + slope * i));
     return sum / n;
   };
-  const rgb = [Math.round(mr), Math.round(mg), Math.round(mb)];
+  // Ungerundet weitergeben: Gerade im dunklen Bereich zählt jede Stufe.
+  const rgb = [mr, mg, mb];
   rgb.motion = Math.max(jitter('rawR', mr), jitter('rawG', mg), jitter('rawB', mb));
+  rgb.clipFrac = frames.reduce((a, f) => a + (f.clipFrac || 0), 0) / frames.length;
   return rgb;
 }
 
@@ -1920,20 +2047,26 @@ function colorSignal(bright, dark) {
     const dPeak = Math.max(dLin[0], dLin[1], dLin[2]);
     const diffPeak = Math.max(diff[0], diff[1], diff[2]);
     const screenLed = diffPeak > Math.max(REAR_AUTO.minSignal, dPeak * 0.25);
-    return { rawLin: screenLed ? diff : dLin.slice(), diff, rear: true, isScreen: false, source: 'object' };
+    return { rawLin: screenLed ? diff : dLin.slice(), diff, usedDiff: screenLed, rear: true, isScreen: false, source: 'object' };
   }
   const darkLum = ColorMath.linearLuminance(dLin);
   const darkMax = Math.max(dLin[0], dLin[1], dLin[2]);
   const darkMin = Math.min(dLin[0], dLin[1], dLin[2]);
   const darkAvg = (dLin[0] + dLin[1] + dLin[2]) / 3;
   const isScreen = darkLum > MEASURE.screenLum || (darkMax > MEASURE.screenMax && darkAvg > MEASURE.screenAvg) || (darkMax > 0.90 && (darkAvg - darkMin) > 0.55);
-  return { rawLin: isScreen ? dLin.slice() : diff, diff, rear: false, isScreen, source: isScreen ? 'screen' : 'object' };
+  return { rawLin: isScreen ? dLin.slice() : diff, diff, usedDiff: !isScreen, rear: false, isScreen, source: isScreen ? 'screen' : 'object' };
+}
+function frameClipped(frame) {
+  const lin = frame.map(ColorMath.srgbToLinear);
+  return Math.max(lin[0], lin[1], lin[2]) >= 0.972 || (frame.clipFrac || 0) > 0.3;
 }
 function analyzeColor(bright, dark, gains) {
   const sig = colorSignal(bright, dark);
   const rawLin = sig.rawLin;
   const rawPeak = Math.max(rawLin[0], rawLin[1], rawLin[2]);
-  let eff = rawLin.map((v, i) => clamp(v * gains[i], 0, 1));
+  // Weißabgleich vor dem Begrenzen rechnen, damit ein Übersteuern auffällt.
+  const balanced = rawLin.map((v, i) => v * gains[i]);
+  let eff = balanced.map((v) => clamp(v, 0, 1));
   // Rückkamera: zu dunkle Ergebnisse im linearen Licht anheben. Der Faktor
   // ist für alle Kanäle gleich, dadurch bleibt der Farbton erhalten.
   let autoGain = 1;
@@ -1950,18 +2083,45 @@ function analyzeColor(bright, dark, gains) {
   if (maxC < MEASURE.nothingMax || lum < MEASURE.nothingLum) error = 'nothing';
   else if (maxC < MEASURE.closerMax || lum < MEASURE.closerLum) error = 'closer';
   if (sig.rear && rawPeak < REAR_AUTO.minSignal) error = 'nothing';
-  // Messqualität für das Ergebnis: verwackelt, zu dunkel oder gut.
+  // Messqualität für das Ergebnis: verwackelt, zu dunkel, überstrahlt oder gut.
   let quality = null;
   if (!error) {
     const rawLum = ColorMath.linearLuminance(rawLin);
+    // Rückkamera-Aufhellung mitrechnen: Eine dunkle, absichtlich aufgehellte
+    // Nahaufnahme ist nicht „zu dunkel“.
+    const boosted = sig.rear && settings.rearBoost && autoGain > 1;
+    const judgedPeak = boosted ? Math.max(balanced[0], balanced[1], balanced[2]) * autoGain : rawPeak;
+    const judgedLum = boosted ? lum : rawLum;
+    // Sehr gesättigte Farben (z. B. reines Blau) haben wenig Leuchtdichte, sind
+    // aber hell genug: Die Leuchtdichte zählt nur, solange auch der stärkste Kanal klein ist.
+    const dim = judgedPeak < QUALITY.dimPeak || (judgedLum < QUALITY.dimLum && judgedPeak < QUALITY.dimPeak * 2.5);
+    // Überstrahlung an der Quelle prüfen: beim Zurückwerfen das helle Bild,
+    // bei Bildschirmen und Umgebungslicht das dunkle Bild.
+    const clipped = frameClipped(sig.usedDiff ? bright : dark);
+    // Auch ein kräftiger Weißabgleich kann Kanäle über den Anzeigebereich heben.
+    const overdriven = Math.max(balanced[0], balanced[1], balanced[2]) > 1.06;
     if ((bright.motion || 0) > QUALITY.motionMax || (dark.motion || 0) > QUALITY.darkMotionMax) quality = 'shaky';
-    else if (rawPeak < QUALITY.dimPeak || rawLum < QUALITY.dimLum) quality = 'dark';
+    else if (dim) quality = 'dark';
+    else if (clipped || overdriven) quality = 'bright';
     else quality = 'good';
   }
   return {
     error, source: sig.source, isScreen: sig.isScreen, rawLin, diff: sig.diff, bright, dark, quality,
     rgb: error ? null : eff.map(ColorMath.linearToSrgb), effective: eff, autoGain
   };
+}
+// Weißabgleich-Faktoren begrenzen: Der stärkste Kanal darf höchstens maxRatio-mal
+// so groß sein wie der schwächste. So bleibt ein schlechter Abgleich harmlos.
+function limitGainRatio(gains, maxRatio, lo, hi) {
+  const logs = gains.map((g) => Math.log(clamp(g, lo, hi)));
+  const mean = (logs[0] + logs[1] + logs[2]) / 3;
+  const half = Math.log(maxRatio) / 2;
+  return logs.map((l) => clamp(Math.exp(mean + clamp(l - mean, -half, half)), lo, hi));
+}
+const CALIB_MOTION_FACTOR = 1.6;
+function calibrationQualityError(bright, dark) {
+  if ((bright.motion || 0) > QUALITY.motionMax * CALIB_MOTION_FACTOR || (dark.motion || 0) > QUALITY.darkMotionMax * CALIB_MOTION_FACTOR) return { error: 'shaky' };
+  return null;
 }
 // Kalibrierung: Weißpapier wird mit Verstärkung 1 gemessen; Kehrwert je Kanal.
 // Die Rückkamera braucht im Dunkeln deutlich größere Faktoren als die Frontkamera.
@@ -1973,13 +2133,22 @@ function analyzeCalibration(bright, dark) {
     const low = Math.min(rawLin[0], rawLin[1], rawLin[2]);
     if (peak < REAR_AUTO.minSignal) return { error: 'nothing' };
     if (low < REAR_AUTO.minCalibration || peak < REAR_AUTO.minCalibrationPeak) return { error: 'closer' };
-    const gains = rawLin.map((v) => clamp(1 / Math.max(v, REAR_AUTO.minCalibration), 0.25, REAR_AUTO.maxCalibrationGain));
+    const q = calibrationQualityError(bright, dark);
+    if (q) return q;
+    if (frameClipped(sig.usedDiff ? bright : dark)) return { error: 'bright' };
+    const raw = rawLin.map((v) => 1 / Math.max(v, REAR_AUTO.minCalibration));
+    const gains = limitGainRatio(raw, 16, 0.5, REAR_AUTO.maxCalibrationGain);
     return { gains, rawLin, source: 'object' };
   }
   const base = analyzeColor(bright, dark, [1, 1, 1]);
   if (base.error) return { error: base.error };
   if (Math.min(base.rawLin[0], base.rawLin[1], base.rawLin[2]) < 0.025) return { error: 'closer' };
-  const gains = base.rawLin.map((v) => clamp(1 / Math.max(v, 0.03), 0.25, 8));
+  const q = calibrationQualityError(bright, dark);
+  if (q) return q;
+  if (frameClipped(sig.usedDiff ? bright : dark)) return { error: 'bright' };
+  const raw = base.rawLin.map((v) => 1 / Math.max(v, 0.03));
+  // Höchstens 4× Unterschied zwischen den Kanälen – schützt vor einem falschen Weiß.
+  const gains = limitGainRatio(raw, 4, 0.5, 4);
   return { gains, rawLin: base.rawLin, source: base.source };
 }
 function activeWhiteKey() { return cameraFacing === 'environment' ? 'environment' : 'user'; }
@@ -2078,7 +2247,7 @@ function loadHistoryData() {
       const r = Number(e.r), g = Number(e.g), b = Number(e.b), ts = Number(e.ts), n = Number(e.n);
       if (![r, g, b, ts, n].every(Number.isFinite)) return;
       const entry = { id: typeof e.id === 'string' ? e.id : `h-${n}-${ts}-${i}`, n: Math.max(1, Math.floor(n)), r: clamp(Math.round(r), 0, 255), g: clamp(Math.round(g), 0, 255), b: clamp(Math.round(b), 0, 255), source: e.source === 'screen' ? 'screen' : 'object', ts };
-      if (e.quality === 'good' || e.quality === 'dark' || e.quality === 'shaky') entry.quality = e.quality;
+      if (e.quality === 'good' || e.quality === 'dark' || e.quality === 'shaky' || e.quality === 'bright') entry.quality = e.quality;
       const thumb = cleanThumb(e.thumb);
       if (thumb) entry.thumb = thumb;
       list.push(entry);
@@ -2238,13 +2407,21 @@ function updateChrome() {
   els.app.classList.toggle('overlay-open', !!state.overlay);
   updateWhiteBadge();
 }
+let wizardExitToken = 0;
 function syncWizardVisibility(opts = {}) {
   const show = !!(state.wizard && !state.busy && state.mode === 'ready' && !state.overlay && !state.confirmOpen);
   els.app.classList.toggle('wizard-open', show);
-  if (!show) { els.wizardLayer.hidden = true; return; }
+  if (!show) {
+    if (!els.wizardLayer.classList.contains('is-closing')) { wizardExitToken += 1; els.wizardLayer.hidden = true; }
+    return;
+  }
+  const wasClosing = els.wizardLayer.classList.contains('is-closing');
+  wizardExitToken += 1;
+  els.wizardLayer.classList.remove('is-closing');
   const wasHidden = els.wizardLayer.hidden;
+  if (wasClosing) els.wizardCard.getAnimations().forEach((a) => a.cancel());
   els.wizardLayer.hidden = false;
-  if (wasHidden && opts.animate !== false && !prefersReduced()) {
+  if ((wasHidden || wasClosing) && opts.animate !== false && !prefersReduced()) {
     els.wizardCard.getAnimations().forEach((a) => a.cancel());
     els.wizardCard.animate([
       { opacity: 0, transform: 'translateY(24px) scale(.95)' },
@@ -2256,6 +2433,8 @@ function syncWizardVisibility(opts = {}) {
 const WIZARD_ERRORS = {
   nothing: { title: 'Nothing came back', text: 'Da war fast kein Licht. Halte ein helles, weißes Papier vor die Kamera.' },
   closer: { title: 'A little closer', text: 'Das Signal ist noch schwach. Halte das Papier näher an die Kamera.' },
+  shaky: { title: 'Verwackelt', text: 'Halte das Papier ruhig vor die Kamera und versuche es noch einmal.' },
+  bright: { title: 'Zu hell', text: 'Das Papier wird überstrahlt. Stelle den Bildschirm etwas dunkler oder halte das Papier weiter weg.' },
   noframes: { title: 'Kein Kamerabild', text: 'Die Kamera hat gerade kein Bild geliefert. Versuche es noch einmal.' }
 };
 function renderWizard(opts = {}) {
@@ -2319,7 +2498,24 @@ function closeWizard(mark = true) {
   if (!state.wizard || state.busy) return;
   const wasCalibrating = state.wizard === 'calibrate';
   state.wizard = null; state.wizardError = null;
-  syncWizardVisibility({ animate: false });
+  els.app.classList.remove('wizard-open');
+  if (!els.wizardLayer.hidden && !prefersReduced()) {
+    const token = ++wizardExitToken;
+    els.wizardCard.getAnimations().forEach((a) => a.cancel());
+    els.wizardLayer.classList.add('is-closing');
+    const anim = els.wizardCard.animate([
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+      { opacity: 0, transform: 'translateY(14px) scale(.97)' }
+    ], { duration: 200, easing: 'cubic-bezier(.4, 0, .9, .45)', fill: 'forwards' });
+    anim.finished.then(() => {
+      if (token !== wizardExitToken) return;
+      anim.cancel();
+      els.wizardLayer.hidden = true;
+      els.wizardLayer.classList.remove('is-closing');
+    }).catch(() => {});
+  } else {
+    syncWizardVisibility({ animate: false });
+  }
   resetStability();
   if (mark) Store.set(STORE.onboarded, true);
   state.armedAt = performance.now() + (wasCalibrating ? 480 : 720);
@@ -2417,8 +2613,11 @@ function approxColorName(r, g, b) {
     return 'Schwarz';
   }
   if (L < 0.16 && C < 0.08) return 'Anthrazit';
-  const bands = [[14, 'Rosé'], [44, 'Rot'], [72, 'Orange'], [100, 'Bernstein'], [124, 'Gelb'], [140, 'Lindgrün'], [176, 'Grün'], [204, 'Minzgrün'], [236, 'Türkis'], [266, 'Blau'], [294, 'Indigo'], [322, 'Violett'], [342, 'Magenta'], [360.1, 'Rosé']];
   const hue = h < 0 ? h + 360 : h;
+  // Braun ist dunkles, gedämpftes Orange oder Gelb (OKLCH-Farbton 40° bis 100°).
+  if (hue >= 40 && hue < 100 && L >= 0.22 && L <= 0.62 && C < 0.15) return L < 0.4 ? 'Dunkelbraun' : 'Braun';
+  // Farbton-Bänder nach OKLCH: Gelb liegt bei etwa 110°, Rot bei 29°, Blau bei 264°.
+  const bands = [[18, 'Rosé'], [46, 'Rot'], [70, 'Orange'], [98, 'Bernstein'], [126, 'Gelb'], [148, 'Lindgrün'], [178, 'Grün'], [202, 'Minzgrün'], [234, 'Türkis'], [266, 'Blau'], [294, 'Indigo'], [322, 'Violett'], [342, 'Magenta'], [360.1, 'Rosé']];
   let name = 'Rot';
   for (const [end, label] of bands) { if (hue < end) { name = label; break; } }
   if (L >= 0.88) return `Zartes ${name}`;
@@ -2921,6 +3120,13 @@ function renderSettingsContent(opts = {}) {
   els.settingsContent.innerHTML = html;
   els.settingsContent.scrollTop = opts.keepScroll ? oldScroll : 0;
   syncSettingsNav();
+  if (opts.animate && !prefersReduced()) {
+    els.settingsContent.getAnimations().forEach((a) => a.cancel());
+    els.settingsContent.animate([
+      { opacity: 0, transform: 'translateY(9px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
 }
 function renderSettings() {
   renderSettingsNav();
@@ -3086,6 +3292,11 @@ function scrollSelectedCard(smooth = true) {
   const target = scroller.scrollLeft + (er.left - sr.left) - (scroller.clientWidth - el.clientWidth) / 2;
   try { scroller.scrollTo({ left: Math.max(0, target), behavior: smooth && !prefersReduced() ? 'smooth' : 'auto' }); } catch (_) { scroller.scrollLeft = Math.max(0, target); }
 }
+function updateCardsFade() {
+  const sc = $('.cards-scroller', els.historyBody);
+  const more = !!sc && sc.scrollWidth - sc.scrollLeft - sc.clientWidth > 6;
+  els.historyPanel.classList.toggle('is-more-right', more);
+}
 function renderHistory(opts = {}) {
   const mode = state.historyMode;
   els.historyPanel.dataset.mode = mode;
@@ -3097,9 +3308,10 @@ function renderHistory(opts = {}) {
   const savedLeft = opts.leftOverride != null ? opts.leftOverride : (oldCards ? oldCards.scrollLeft : 0);
   if (!history.length) {
     state.selectedHistoryId = null;
-    els.historyBody.innerHTML = `<div class="empty-state"><div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div><h3>Noch keine Farben</h3><p>Halte ein Objekt vor die Kamera. Jede Messung landet automatisch hier – neueste zuerst.</p><button type="button" class="btn-primary" data-history-action="empty-measure">Erste Farbe messen</button></div>`;
+    els.historyBody.innerHTML = `<div class="empty-state"><div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div><h3>Noch keine Farben</h3><p>Halte ein Objekt vor die Kamera. Jede Messung landet automatisch hier – neueste zuerst.</p><button type="button" class="btn-primary" data-history-action="empty-measure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>Erste Farbe messen</button></div>`;
     els.historyHint.textContent = 'Bis zu 5.000 Farben bleiben auf diesem Gerät.';
     els.clearAllBtn.disabled = true;
+    els.historyPanel.classList.remove('is-more-right');
     requestAnimationFrame(updateSegThumb);
     return;
   }
@@ -3108,6 +3320,8 @@ function renderHistory(opts = {}) {
   if (mode === 'cards') {
     els.historyBody.innerHTML = `<div class="cards-viewport"><div class="cards-scroller" role="listbox" aria-label="Gespeicherte Farben, neueste zuerst" tabindex="0">${items.map((e) => cardHtml(e, e.id === state.selectedHistoryId)).join('')}</div></div>`;
     els.historyHint.textContent = IS_COARSE ? 'Tippen wählt · Kopie kopiert · Halten öffnet Menü' : '← → wählen · Return kopiert · Entf löscht · Rechtsklick für mehr';
+    const sc = $('.cards-scroller', els.historyBody);
+    if (sc) sc.addEventListener('scroll', updateCardsFade, { passive: true });
   } else {
     const remaining = history.length - items.length;
     els.historyBody.innerHTML = `<div class="list-view" role="list" aria-label="Gespeicherte Farben, neueste zuerst">${items.map(rowHtml).join('')}${remaining > 0 ? `<button type="button" class="btn-quiet load-more" data-history-action="more">Weitere laden <span>· noch ${remaining}</span></button>` : ''}</div>`;
@@ -3121,6 +3335,7 @@ function renderHistory(opts = {}) {
       const sc = $('.cards-scroller', els.historyBody);
       if (sc) { sc.scrollLeft = opts.preserveScroll ? savedLeft : 0; if (opts.scrollSelected !== false) scrollSelectedCard(false); }
     } else if (opts.preserveScroll) els.historyBody.scrollTop = oldList;
+    updateCardsFade();
   });
 }
 function selectHistory(id, opts = {}) {
@@ -3174,6 +3389,7 @@ async function copyHistoryEntry(id, fmt, btn = null) {
   }
   return ok;
 }
+let confirmExitToken = 0;
 function askClearHistory() {
   if (!history.length || state.confirmOpen) return;
   closeContextMenu();
@@ -3182,6 +3398,10 @@ function askClearHistory() {
   els.confirmText.textContent = history.length === 1
     ? 'Die gespeicherte Farbe wird von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.'
     : `Alle ${history.length} gespeicherten Farben werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.`;
+  confirmExitToken += 1;
+  els.confirmLayer.classList.remove('is-closing');
+  els.confirmCard.getAnimations().forEach((a) => a.cancel());
+  els.confirmScrim.getAnimations().forEach((a) => a.cancel());
   els.confirmLayer.hidden = false;
   els.dock.inert = true; els.topbar.inert = true; els.overlayLayer.inert = true;
   if (!prefersReduced()) {
@@ -3195,10 +3415,32 @@ function askClearHistory() {
   requestAnimationFrame(() => els.confirmCancelBtn.focus({ preventScroll: true }));
   announce('Rückfrage: Alle Farben löschen?');
 }
+function hideConfirm(animate = true) {
+  const token = ++confirmExitToken;
+  els.confirmCard.getAnimations().forEach((a) => a.cancel());
+  els.confirmScrim.getAnimations().forEach((a) => a.cancel());
+  if (!animate || prefersReduced() || els.confirmLayer.hidden) {
+    els.confirmLayer.hidden = true;
+    els.confirmLayer.classList.remove('is-closing');
+    return;
+  }
+  els.confirmLayer.classList.add('is-closing');
+  const cardAnim = els.confirmCard.animate([
+    { opacity: 1, transform: 'translateY(0) scale(1)' },
+    { opacity: 0, transform: 'translateY(12px) scale(.96)' }
+  ], { duration: 170, easing: 'cubic-bezier(.4, 0, .9, .45)', fill: 'forwards' });
+  els.confirmScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' });
+  cardAnim.finished.then(() => {
+    if (token !== confirmExitToken) return;
+    cardAnim.cancel();
+    els.confirmScrim.getAnimations().forEach((a) => a.cancel());
+    els.confirmLayer.hidden = true;
+    els.confirmLayer.classList.remove('is-closing');
+  }).catch(() => {});
+}
 function closeConfirm() {
   if (!state.confirmOpen) return;
   state.confirmOpen = false;
-  els.confirmLayer.hidden = true;
   els.dock.inert = false; els.topbar.inert = false; els.overlayLayer.inert = false;
   if (state.overlay === 'settings') {
     const p = state.confirmReturnFocus;
@@ -3207,6 +3449,7 @@ function closeConfirm() {
   } else if (state.overlay === 'history') focusOverlayTarget();
   else { const b = dockBtn('history') || dockBtn('measure'); if (b) b.focus({ preventScroll: true }); }
   state.confirmReturnFocus = null;
+  hideConfirm(true);
 }
 function confirmClearHistory() {
   history = [];
@@ -3214,16 +3457,30 @@ function confirmClearHistory() {
   persistHistory();
   state.confirmOpen = false;
   state.confirmReturnFocus = null;
-  els.confirmLayer.hidden = true;
   els.dock.inert = false; els.topbar.inert = false; els.overlayLayer.inert = false;
   if (state.overlay === 'history') { renderHistory({ scrollSelected: false }); updateChrome(); focusOverlayTarget(); }
   else if (state.overlay === 'settings') { updateChrome(); renderSettingsContent({ keepScroll: true }); focusOverlayTarget(); }
   updateChrome();
+  hideConfirm(true);
   showToast('Verlauf gelöscht', null, { icon: 'trash', duration: 1700 });
   announce('Alle Farben wurden gelöscht.');
 }
 
 /* Overlays öffnen, wechseln und schließen */
+let overlayExitToken = 0;
+function activeOverlayPanel(kind) {
+  return kind === 'history' ? els.historyPanel : kind === 'help' ? els.helpPanel : els.settingsPanel;
+}
+function cancelOverlayMotion() {
+  overlayExitToken += 1;
+  els.overlayLayer.classList.remove('is-closing');
+  [els.historyPanel, els.helpPanel, els.settingsPanel, els.overlayScrim].forEach((node) => node.getAnimations().forEach((a) => a.cancel()));
+}
+function hideOverlayPanels() {
+  els.overlayLayer.hidden = true;
+  els.overlayLayer.classList.remove('is-closing');
+  els.historyPanel.hidden = true; els.helpPanel.hidden = true; els.settingsPanel.hidden = true;
+}
 function animatePanelIn(panel) {
   if (prefersReduced()) return;
   panel.getAnimations().forEach((a) => a.cancel());
@@ -3248,6 +3505,7 @@ function openOverlay(kind, mode = 'cards') {
   closeContextMenu(); hideNotice(true);
   const firstOpen = !state.overlay;
   if (firstOpen) state.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  cancelOverlayMotion();
   els.overlayLayer.hidden = false;
   state.overlay = kind;
   els.historyPanel.hidden = kind !== 'history';
@@ -3276,10 +3534,9 @@ function openOverlay(kind, mode = 'cards') {
 function closeOverlay(immediate = false) {
   if (!state.overlay) return;
   const was = state.overlay;
+  const panel = activeOverlayPanel(was);
   state.overlay = null;
   closeContextMenu();
-  els.overlayLayer.hidden = true;
-  els.historyPanel.hidden = true; els.helpPanel.hidden = true; els.settingsPanel.hidden = true;
   resetStability(); state.armedAt = performance.now() + 380;
   updateChrome();
   const p = state.previousFocus;
@@ -3288,6 +3545,19 @@ function closeOverlay(immediate = false) {
     else if (was === 'settings' && els.settingsBtn) els.settingsBtn.focus({ preventScroll: true });
     else { const b = dockBtn(was === 'help' ? 'help' : 'history') || dockBtn('measure'); if (b) b.focus({ preventScroll: true }); }
   }
+  const token = ++overlayExitToken;
+  if (immediate || prefersReduced() || els.overlayLayer.hidden) { hideOverlayPanels(); return; }
+  els.overlayLayer.classList.add('is-closing');
+  const panelAnim = panel.animate([
+    { opacity: 1, transform: 'translateY(0) scale(1)' },
+    { opacity: 0, transform: 'translateY(14px) scale(.982)' }
+  ], { duration: 190, easing: 'cubic-bezier(.4, 0, .9, .45)', fill: 'forwards' });
+  const scrimAnim = els.overlayScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, easing: 'ease-out', fill: 'forwards' });
+  panelAnim.finished.then(() => {
+    if (token !== overlayExitToken || state.overlay) return;
+    panelAnim.cancel(); scrimAnim.cancel();
+    hideOverlayPanels();
+  }).catch(() => {});
 }
 function toggleHistory() {
   if (state.busy || state.transitioning || state.confirmOpen) return;
@@ -3302,16 +3572,26 @@ function switchHistoryMode(mode) {
   state.historyMode = mode; state.renderLimit = mode === 'cards' ? 60 : 80;
   closeContextMenu();
   renderHistory({ scrollSelected: true });
+  if (!prefersReduced()) {
+    els.historyBody.getAnimations().forEach((a) => a.cancel());
+    els.historyBody.animate([
+      { opacity: 0, transform: 'translateY(9px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
   updateChrome();
   requestAnimationFrame(focusOverlayTarget);
   announce(mode === 'cards' ? 'Kartenansicht.' : 'Listenansicht.');
 }
 
 /* Kontextmenü: Rechtsklick oder Langdruck */
+let menuExitToken = 0;
 function openContextMenu(id, x, y, anchor = null) {
   const e = historyEntryById(id);
   if (!e) return;
   state.menuOpen = true; state.menuEntryId = id;
+  menuExitToken += 1;
+  els.contextMenu.classList.remove('is-closing');
   els.contextMenu.innerHTML = `
     <button type="button" role="menuitem" data-menu-action="copy" data-menu-fmt="hex">HEX kopieren</button>
     <button type="button" role="menuitem" data-menu-action="copy" data-menu-fmt="rgb">RGB kopieren</button>
@@ -3337,8 +3617,22 @@ function openContextMenu(id, x, y, anchor = null) {
 }
 function closeContextMenu() {
   if (!state.menuOpen && els.contextMenu.hidden) return;
+  const wasOpen = state.menuOpen;
   state.menuOpen = false; state.menuEntryId = null;
-  els.contextMenu.hidden = true;
+  const token = ++menuExitToken;
+  els.contextMenu.getAnimations().forEach((a) => a.cancel());
+  if (!wasOpen || els.contextMenu.hidden || prefersReduced()) { els.contextMenu.hidden = true; els.contextMenu.classList.remove('is-closing'); return; }
+  els.contextMenu.classList.add('is-closing');
+  const anim = els.contextMenu.animate([
+    { opacity: 1, transform: 'scale(1)' },
+    { opacity: 0, transform: 'scale(.96) translateY(-3px)' }
+  ], { duration: 140, easing: 'cubic-bezier(.4, 0, .9, .45)', fill: 'forwards' });
+  anim.finished.then(() => {
+    if (token !== menuExitToken) return;
+    anim.cancel();
+    els.contextMenu.hidden = true;
+    els.contextMenu.classList.remove('is-closing');
+  }).catch(() => {});
 }
 let suppressClickUntil = 0;
 const longPress = { timer: 0, x: 0, y: 0, id: null, fired: false };
@@ -3599,7 +3893,7 @@ function bindEvents() {
     if (!b) return;
     state.settingsSection = b.dataset.settingsNav;
     if (state.settingsQuery) { state.settingsQuery = ''; els.settingsSearch.value = ''; els.settingsSearchClear.hidden = true; }
-    renderSettingsContent();
+    renderSettingsContent({ animate: true });
     const sec = SETTINGS_SECTIONS.find((s) => s.id === state.settingsSection);
     if (sec) announce(sec.title + ' geöffnet.');
   });
@@ -3858,6 +4152,7 @@ function init() {
   els.formatGlyph.textContent = FORMATS[state.formatIndex].toUpperCase();
   els.clearAllBtn.disabled = history.length === 0;
   bindEvents();
+  window.addEventListener('resize', updateCardsFade);
   syncDockHeight();
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(syncDockHeight).observe(els.dock); } catch (_) {} }
   requestAnimationFrame(liveLoop);
