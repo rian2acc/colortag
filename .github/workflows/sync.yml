@@ -1,0 +1,28 @@
+name: sync-colortag
+on:
+  push:
+    paths:
+      - '.github/workflows/sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch, verify and commit index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/ct.zip "https://tmpfiles.org/dl/1797881016.35481cabab5305fb/wCAQk26bLCc4/colortag-sync.zip"
+          unzip -p /tmp/ct.zip index.html > /tmp/index.html
+          echo "d1e345166eebcdc864159ab483c064ab6120c9639d4089fc9e3b7d4fb2263c7b  /tmp/index.html" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/sync.yml
+          cp /tmp/index.html index.html
+          git add index.html
+          git commit -m "ColorTag: Farberkennung optimiert (gestutzter Mittelwert, Ueberstrahlungsschutz, Weissabgleich, Farbnamen)"
+          git push origin HEAD:main
