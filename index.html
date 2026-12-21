@@ -646,7 +646,7 @@ svg { display: block; }
     <div class="top-actions">
       <div class="cam-switch" id="camSwitch" role="group" aria-label="Kamera">
         <button type="button" class="cam-btn" id="camFront" data-facing="user" aria-pressed="true" aria-label="Frontkamera" title="Frontkamera verwenden">Front</button>
-        <button type="button" class="cam-btn" id="camBack" data-facing="environment" aria-pressed="false" aria-label="Rückkamera" title="Rückkamera verwenden">Rück</button>
+        <button type="button" class="cam-btn" id="camBack" data-facing="environment" aria-pressed="false" aria-label="Rückkamera" title="Rückkamera verwenden · dunkle Nahaufnahmen werden automatisch aufgehellt">Rück</button>
       </div>
       <span class="glass-chip white-badge" id="whiteBadge">Standardweiß</span>
       <button type="button" class="gear-btn" id="gearBtn" aria-label="Kalibrierung öffnen" title="Kalibrierung · Weiß setzen" aria-expanded="false">
@@ -774,6 +774,10 @@ svg { display: block; }
       <div class="help-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11.5" rx="2.6"/><path d="M8.5 20h7M12 16.5V20"/></svg>
         <p><b>Bleibt das Bild im Dunkeln hell?</b> Dann leuchtet das Objekt selbst, etwa ein Handydisplay. Die App misst dieses Eigenlicht und notiert den Wert als <b>„from a screen“</b>. Mit <b>W</b> kalibrierst du auf weißes Papier, mit <b>Shift+W</b> kehrst du zum Standardweiß zurück.</p>
+      </div>
+      <div class="help-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12H6M18 12h2.6"/></svg>
+        <p><b>Rückkamera:</b> Sie sieht den Bildschirm nicht. Wenn du sie nah an ein Objekt hältst und das Bild dunkel wird, hellt ColorTag es automatisch digital auf – der Farbton bleibt dabei erhalten.</p>
       </div>
     </section>
   </div>
@@ -990,6 +994,12 @@ const FORMATS = ['hex', 'rgb', 'oklch'];
 const SOURCE_LABEL = { object: 'from an object', screen: 'from a screen' };
 const MAX_HISTORY = 5000;
 const STANDARD_WHITE = Object.freeze({ r: 1, g: 1, b: 1, calibratedAt: null });
+/* Rückkamera-Aufhellung: dunkle Umgebungsbilder werden im linearen Licht
+   angehoben, bis der stärkste Kanal den Zielwert erreicht (höchstens 48×). */
+const REAR_AUTO = Object.freeze({
+  floor: 0.18, maxGain: 48, minSignal: 0.0013,
+  minCalibration: 0.003, minCalibrationPeak: 0.0039, maxCalibrationGain: 256
+});
 const els = {
   app: $('#app'), lamp: $('#lamp'), readyView: $('#readyView'), hero: $('.hero'),
   aperture: $('#aperture'), aperturePulse: $('#aperturePulse'), apertureCaption: $('#apertureCaption'), stabilityRing: $('#stabilityRing'), livePreview: $('#livePreview'),
@@ -1016,7 +1026,7 @@ const state = {
 };
 let history = [];
 let historyCounter = 0;
-let whiteRef = { ...STANDARD_WHITE };
+let whiteRefs = { user: { ...STANDARD_WHITE }, environment: { ...STANDARD_WHITE } };
 let cameraFacing = 'user';
 
 /* ==========================================================================
@@ -1256,7 +1266,8 @@ const sampler = {
       const sw = Math.min(MEASURE.crop, v.videoWidth), sh = Math.min(MEASURE.crop, v.videoHeight);
       const sx = Math.floor((v.videoWidth - sw) / 2), sy = Math.floor((v.videoHeight - sh) / 2);
       this.ctx.drawImage(v, sx, sy, sw, sh, 0, 0, MEASURE.crop, MEASURE.crop);
-      const data = this.ctx.getImageData(0, 0, MEASURE.crop, MEASURE.crop).data;
+      const img = this.ctx.getImageData(0, 0, MEASURE.crop, MEASURE.crop);
+      const data = img.data;
       let sr = 0, sg = 0, sb = 0, lumSum = 0, lumSq = 0;
       const count = MEASURE.crop * MEASURE.crop;
       for (let i = 0; i < data.length; i += 4) {
@@ -1265,10 +1276,32 @@ const sampler = {
         const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         lumSum += l; lumSq += l * l;
       }
-      const meanLum = lumSum / count;
-      const variance = Math.max(0, lumSq / count - meanLum * meanLum);
-      return { r: sr / count, g: sg / count, b: sb / count, luma: meanLum, spatialStd: Math.sqrt(variance) };
-        } catch (_) { return null; }
+      const rawR = sr / count, rawG = sg / count, rawB = sb / count;
+      const rawLuma = lumSum / count;
+      const variance = Math.max(0, lumSq / count - rawLuma * rawLuma);
+      const spatialStd = Math.sqrt(variance);
+      const rawLin = [ColorMath.srgbToLinear(rawR), ColorMath.srgbToLinear(rawG), ColorMath.srgbToLinear(rawB)];
+      const rawPeak = Math.max(rawLin[0], rawLin[1], rawLin[2]);
+      let gain = 1, r = rawR, g = rawG, b = rawB, luma = rawLuma;
+      // Rückkamera: dunkle Nahaufnahmen im linearen Licht aufhellen, damit der
+      // Farbton erhalten bleibt. Vorschau, Live-Werte und Mini-Bild nutzen sie mit.
+      if (camera.facing === 'environment' && rawPeak > 0) {
+        gain = clamp(REAR_AUTO.floor / rawPeak, 1, REAR_AUTO.maxGain);
+        if (gain > 1.001) {
+          let br = 0, bg = 0, bb = 0, bl = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            data[i] = ColorMath.linearToSrgb(ColorMath.srgbToLinear(data[i]) * gain);
+            data[i + 1] = ColorMath.linearToSrgb(ColorMath.srgbToLinear(data[i + 1]) * gain);
+            data[i + 2] = ColorMath.linearToSrgb(ColorMath.srgbToLinear(data[i + 2]) * gain);
+            br += data[i]; bg += data[i + 1]; bb += data[i + 2];
+            bl += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+          }
+          this.ctx.putImageData(img, 0, 0);
+          r = br / count; g = bg / count; b = bb / count; luma = bl / count;
+        }
+      }
+      return { r, g, b, luma, spatialStd, gain, rawPeak, rawR, rawG, rawB, rawLuma };
+    } catch (_) { return null; }
   }
 };
 
@@ -1338,51 +1371,97 @@ async function capturePhase(frameCount) {
     if (s) frames.push(s);
   }
   if (!frames.length) return null;
-  return [
-    Math.round(median(frames.map((f) => f.r))),
-    Math.round(median(frames.map((f) => f.g))),
-    Math.round(median(frames.map((f) => f.b)))
-  ];
+  const med = (key) => Math.round(median(frames.map((f) => f[key])));
+  return [med('rawR'), med('rawG'), med('rawB')];
 }
 
-/* Differenzbildung im linearen Licht. Leuchtet das Objekt im Dunkelbild
-   weiter (Display), wird sein Eigenlicht gemessen und als "screen" markiert. */
-function analyzeColor(bright, dark, gains) {
+/* Signalquelle im linearen Licht: Die Frontkamera misst das vom Bildschirm
+   zurückgeworfene Licht (Hell minus Dunkel). Die Rückkamera sieht den
+   Bildschirm nicht; dort zählt das Umgebungslicht im Dunkelbild. Nur wenn der
+   Bildschirm dort deutlich Licht beisteuert, wird auch die Differenz genutzt. */
+function colorSignal(bright, dark) {
   const bLin = bright.map(ColorMath.srgbToLinear);
   const dLin = dark.map(ColorMath.srgbToLinear);
   const diff = [Math.max(0, bLin[0] - dLin[0]), Math.max(0, bLin[1] - dLin[1]), Math.max(0, bLin[2] - dLin[2])];
+  if (camera.facing === 'environment') {
+    const dPeak = Math.max(dLin[0], dLin[1], dLin[2]);
+    const diffPeak = Math.max(diff[0], diff[1], diff[2]);
+    const screenLed = diffPeak > Math.max(REAR_AUTO.minSignal, dPeak * 0.25);
+    return { rawLin: screenLed ? diff : dLin.slice(), diff, rear: true, isScreen: false, source: 'object' };
+  }
   const darkLum = ColorMath.linearLuminance(dLin);
   const darkMax = Math.max(dLin[0], dLin[1], dLin[2]);
   const darkMin = Math.min(dLin[0], dLin[1], dLin[2]);
   const darkAvg = (dLin[0] + dLin[1] + dLin[2]) / 3;
   const isScreen = darkLum > MEASURE.screenLum || (darkMax > MEASURE.screenMax && darkAvg > MEASURE.screenAvg) || (darkMax > 0.90 && (darkAvg - darkMin) > 0.55);
-  const rawLin = isScreen ? dLin.slice() : diff;
-  const eff = rawLin.map((v, i) => clamp(v * gains[i], 0, 1));
+  return { rawLin: isScreen ? dLin.slice() : diff, diff, rear: false, isScreen, source: isScreen ? 'screen' : 'object' };
+}
+function analyzeColor(bright, dark, gains) {
+  const sig = colorSignal(bright, dark);
+  const rawLin = sig.rawLin;
+  const rawPeak = Math.max(rawLin[0], rawLin[1], rawLin[2]);
+  let eff = rawLin.map((v, i) => clamp(v * gains[i], 0, 1));
+  // Rückkamera: zu dunkle Ergebnisse im linearen Licht anheben. Der Faktor
+  // ist für alle Kanäle gleich, dadurch bleibt der Farbton erhalten.
+  let autoGain = 1;
+  if (sig.rear) {
+    const peak = Math.max(eff[0], eff[1], eff[2]);
+    if (peak > 0) {
+      autoGain = clamp(REAR_AUTO.floor / peak, 1, REAR_AUTO.maxGain);
+      if (autoGain > 1) eff = eff.map((v) => clamp(v * autoGain, 0, 1));
+    }
+  }
   const maxC = Math.max(eff[0], eff[1], eff[2]);
   const lum = ColorMath.linearLuminance(eff);
   let error = null;
   if (maxC < MEASURE.nothingMax || lum < MEASURE.nothingLum) error = 'nothing';
   else if (maxC < MEASURE.closerMax || lum < MEASURE.closerLum) error = 'closer';
+  if (sig.rear && rawPeak < REAR_AUTO.minSignal) error = 'nothing';
   return {
-    error, source: isScreen ? 'screen' : 'object', isScreen, rawLin, diff, bright, dark,
-    rgb: error ? null : eff.map(ColorMath.linearToSrgb), effective: eff
+    error, source: sig.source, isScreen: sig.isScreen, rawLin, diff: sig.diff, bright, dark,
+    rgb: error ? null : eff.map(ColorMath.linearToSrgb), effective: eff, autoGain
   };
 }
 // Kalibrierung: Weißpapier wird mit Verstärkung 1 gemessen; Kehrwert je Kanal.
+// Die Rückkamera braucht im Dunkeln deutlich größere Faktoren als die Frontkamera.
 function analyzeCalibration(bright, dark) {
+  const sig = colorSignal(bright, dark);
+  if (sig.rear) {
+    const rawLin = sig.rawLin;
+    const peak = Math.max(rawLin[0], rawLin[1], rawLin[2]);
+    const low = Math.min(rawLin[0], rawLin[1], rawLin[2]);
+    if (peak < REAR_AUTO.minSignal) return { error: 'nothing' };
+    if (low < REAR_AUTO.minCalibration || peak < REAR_AUTO.minCalibrationPeak) return { error: 'closer' };
+    const gains = rawLin.map((v) => clamp(1 / Math.max(v, REAR_AUTO.minCalibration), 0.25, REAR_AUTO.maxCalibrationGain));
+    return { gains, rawLin, source: 'object' };
+  }
   const base = analyzeColor(bright, dark, [1, 1, 1]);
   if (base.error) return { error: base.error };
   if (Math.min(base.rawLin[0], base.rawLin[1], base.rawLin[2]) < 0.025) return { error: 'closer' };
   const gains = base.rawLin.map((v) => clamp(1 / Math.max(v, 0.03), 0.25, 8));
   return { gains, rawLin: base.rawLin, source: base.source };
 }
-function currentGains() { return [whiteRef.r, whiteRef.g, whiteRef.b]; }
-function hasCustomWhite() { return whiteRef.calibratedAt != null; }
+function activeWhiteKey() { return cameraFacing === 'environment' ? 'environment' : 'user'; }
+function activeWhiteRef() { return whiteRefs[activeWhiteKey()]; }
+function persistWhiteRefs() { Store.set(STORE.white, { user: { ...whiteRefs.user }, environment: { ...whiteRefs.environment } }); }
+function currentGains() { const w = activeWhiteRef(); return [w.r, w.g, w.b]; }
+function hasCustomWhite() { return activeWhiteRef().calibratedAt != null; }
 function loadWhiteReference() {
+  const blank = () => ({ ...STANDARD_WHITE });
+  const read = (raw, maxGain) => {
+    if (!raw || !['r', 'g', 'b'].every((k) => Number.isFinite(raw[k]) && raw[k] >= 0.2 && raw[k] <= maxGain)) return null;
+    return { r: raw.r, g: raw.g, b: raw.b, calibratedAt: Number.isFinite(raw.calibratedAt) ? raw.calibratedAt : null };
+  };
+  whiteRefs = { user: blank(), environment: blank() };
   const raw = Store.get(STORE.white, null);
-  if (raw && ['r', 'g', 'b'].every((k) => Number.isFinite(raw[k]) && raw[k] >= 0.2 && raw[k] <= 10)) {
-    whiteRef = { r: raw.r, g: raw.g, b: raw.b, calibratedAt: raw.calibratedAt || Date.now() };
-  } else whiteRef = { ...STANDARD_WHITE };
+  if (!raw || typeof raw !== 'object') return;
+  if (raw.user || raw.environment) {
+    whiteRefs.user = read(raw.user, 8) || blank();
+    whiteRefs.environment = read(raw.environment, REAR_AUTO.maxCalibrationGain) || blank();
+  } else {
+    // Alte Ablage mit einem gemeinsamen Weiß: als Frontkamera-Weiß übernehmen.
+    whiteRefs.user = read(raw, 8) || blank();
+  }
 }
 function loadCameraFacing() {
   cameraFacing = Store.get(STORE.camera, 'user') === 'environment' ? 'environment' : 'user';
@@ -1391,6 +1470,11 @@ function updateCameraSwitch() {
   const front = cameraFacing === 'user';
   if (els.camFront) els.camFront.setAttribute('aria-pressed', front ? 'true' : 'false');
   if (els.camBack) els.camBack.setAttribute('aria-pressed', front ? 'false' : 'true');
+}
+function cameraActiveAnnouncement() {
+  return cameraFacing === 'environment'
+    ? 'Rückkamera aktiv. Dunkle Nahaufnahmen werden automatisch aufgehellt.'
+    : 'Frontkamera aktiv.';
 }
 async function switchCamera(mode) {
   if (mode !== 'user' && mode !== 'environment') return;
@@ -1414,12 +1498,13 @@ async function switchCamera(mode) {
     setSensorIdle(); resetStability();
     state.armedAt = performance.now() + 650;
     updateChrome();
+    if (state.wizard) renderWizard({ animate: false });
     if (cameraFacing !== mode) {
       const msg = mode === 'environment' ? 'Rückkamera nicht verfügbar' : 'Frontkamera nicht verfügbar';
       showToast(msg, null, { icon: 'camera', duration: 1900 });
-      announce(msg + (cameraFacing === 'environment' ? '. Rückkamera aktiv.' : '. Frontkamera aktiv.'));
+      announce(msg + '. ' + cameraActiveAnnouncement());
     } else {
-      announce(cameraFacing === 'environment' ? 'Rückkamera aktiv.' : 'Frontkamera aktiv.');
+      announce(cameraActiveAnnouncement());
     }
     return;
   }
@@ -1437,8 +1522,8 @@ async function switchCamera(mode) {
   announce(msg + '. Kamera bleibt aktiv.');
 }
 function saveCalibration(gains) {
-  whiteRef = { r: gains[0], g: gains[1], b: gains[2], calibratedAt: Date.now() };
-  Store.set(STORE.white, whiteRef);
+  whiteRefs[activeWhiteKey()] = { r: gains[0], g: gains[1], b: gains[2], calibratedAt: Date.now() };
+  persistWhiteRefs();
   updateWhiteBadge();
   updateChrome();
 }
@@ -1501,18 +1586,20 @@ function canAccumulate(ts) {
     state.mode === 'ready' && !state.overlay && ts >= state.armedAt && (state.wizard === null || state.wizard === 'calibrate');
 }
 function processStability(s, ts) {
-  if (s.luma < 10 || s.spatialStd > MEASURE.spatialStdMax) {
+  if (s.luma < 10 || s.rawPeak < REAR_AUTO.minSignal || s.spatialStd > MEASURE.spatialStdMax) {
     if (stability.buf.length || stability.progress > 0) { stability.buf.length = 0; stability.progress = 0; updateStabilityUI(0); }
     return;
   }
+  // Stabilität aus den Rohwerten prüfen; die Aufhellung würde Rauschen sonst verstärken.
+  const r = s.rawR, g = s.rawG, b = s.rawB, luma = s.rawLuma;
   const buf = stability.buf;
   if (buf.length) {
     const n = buf.length; let mr = 0, mg = 0, mb = 0, ml = 0;
     for (const f of buf) { mr += f.r; mg += f.g; mb += f.b; ml += f.luma; }
     mr /= n; mg /= n; mb /= n; ml /= n;
-    if (Math.abs(s.luma - ml) > 3.6 || Math.abs(s.r - mr) > 5.2 || Math.abs(s.g - mg) > 5.2 || Math.abs(s.b - mb) > 5.2) buf.length = 0;
+    if (Math.abs(luma - ml) > 3.6 || Math.abs(r - mr) > 5.2 || Math.abs(g - mg) > 5.2 || Math.abs(b - mb) > 5.2) buf.length = 0;
   }
-  buf.push({ t: ts, luma: s.luma, r: s.r, g: s.g, b: s.b });
+  buf.push({ t: ts, luma, r, g, b });
   while (buf.length > 2 && ts - buf[0].t > MEASURE.maxAgeMs) buf.shift();
   let progress = 0;
   if (buf.length >= 3) {
@@ -1557,11 +1644,13 @@ function setWizardRing(value, labelHtml) {
 }
 function updateWhiteBadge() {
   const custom = hasCustomWhite();
+  const w = activeWhiteRef();
+  const cam = cameraFacing === 'environment' ? 'Rückkamera' : 'Frontkamera';
   els.whiteBadge.textContent = custom ? 'Eigenes Weiß' : 'Standardweiß';
   els.whiteBadge.classList.toggle('is-custom', custom);
   els.whiteBadge.title = custom
-    ? `Eigenes Weiß · Faktor R ×${whiteRef.r.toFixed(2)} · G ×${whiteRef.g.toFixed(2)} · B ×${whiteRef.b.toFixed(2)}`
-    : 'Standardweiß · fester Faktor ×1 für alle Kanäle';
+    ? `Eigenes Weiß (${cam}) · Faktor R ×${w.r.toFixed(2)} · G ×${w.g.toFixed(2)} · B ×${w.b.toFixed(2)}`
+    : `Standardweiß (${cam}) · fester Faktor ×1 für alle Kanäle`;
 }
 function dockBtn(action) { return els.dockBtns.find((b) => b.dataset.action === action); }
 function setDockDisabled(action, disabled) {
@@ -1617,7 +1706,7 @@ const WIZARD_ERRORS = {
 function renderWizard(opts = {}) {
   if (!state.wizard) return;
   let step = '', title = '', text = '', actions = '', ringVal = 0, ringLabel = '', errHtml = '';
-  const g = whiteRef;
+  const g = activeWhiteRef();
   if (state.wizard === 'intro') {
     step = 'Einrichtung · Schritt 1 von 3';
     title = 'Auf Weiß kalibrieren?';
@@ -1988,8 +2077,8 @@ function resetWhiteReference() {
     syncWizardVisibility({ animate: false });
     Store.set(STORE.onboarded, true);
   }
-  whiteRef = { ...STANDARD_WHITE };
-  Store.set(STORE.white, whiteRef);
+  whiteRefs[activeWhiteKey()] = { ...STANDARD_WHITE };
+  persistWhiteRefs();
   resetStability(); state.armedAt = performance.now() + 500;
   updateWhiteBadge(); updateChrome();
   showToast('Standardweiß aktiv', null, { icon: 'retry', duration: 1700 });
