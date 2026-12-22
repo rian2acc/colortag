@@ -261,6 +261,7 @@ svg { display: block; }
 .app[data-state="boot"] .ready-view,
 .app[data-state="measuring"] .ready-view,
 .app[data-state="result"] .ready-view,
+.app[data-state="live"] .ready-view,
 .app[data-state="fatal"] .ready-view { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.972) translateY(6px); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); align-items: center; gap: clamp(28px, 5vw, 80px); width: 100%; max-width: 1140px; margin: auto; transition: opacity .28s ease; }
 .hero-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
@@ -278,6 +279,7 @@ svg { display: block; }
 .cta-history { display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--hair-ink-strong); background: rgba(255, 255, 255, .65); font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: transform .35s var(--spring), background .2s ease; }
 .cta-history:hover { background: #fff; transform: translateY(-1px); }
 .cta-history:active { transform: scale(.97); }
+.cta-live:disabled { opacity: .45; pointer-events: none; }
 .cta-history .count { font-family: var(--mono); font-size: 11px; font-weight: 650; padding: 2px 7px; border-radius: 999px; background: rgba(22, 20, 15, .08); }
 .hero-tips { list-style: none; margin: 30px 0 0; padding: 18px 0 0; border-top: 1px solid var(--hair-ink); display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 44ch; }
 .hero-tips li { display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
@@ -439,7 +441,7 @@ svg { display: block; }
 /* ---------- Kopfzeile ---------- */
 .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + var(--safe-top)) calc(clamp(14px, 2.4vw, 30px) + var(--safe-right)) 0 calc(clamp(14px, 2.4vw, 30px) + var(--safe-left)); color: var(--ink); pointer-events: none; }
 .app[data-state="result"] .topbar { color: var(--on-color); }
-.app[data-state="boot"] .topbar, .app[data-state="measuring"] .topbar, .app[data-state="fatal"] .topbar, .app.is-leaving .topbar, .app.overlay-open .topbar, .app.wizard-open .topbar, .app.is-leaving .dock { opacity: 0; pointer-events: none; }
+.app[data-state="boot"] .topbar, .app[data-state="measuring"] .topbar, .app[data-state="live"] .topbar, .app[data-state="fatal"] .topbar, .app.is-leaving .topbar, .app.overlay-open .topbar, .app.wizard-open .topbar, .app.is-leaving .dock { opacity: 0; pointer-events: none; }
 .brand { pointer-events: auto; display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px 8px 8px; margin-left: -6px; border-radius: 999px; font-family: var(--serif); font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: inherit; transition: opacity .2s ease; }
 .brand:hover { opacity: .78; }
 .brand-mark { width: 24px; height: 24px; flex: 0 0 24px; }
@@ -745,7 +747,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .wizard-actions .btn-primary, .wizard-actions .btn-ghost, .wizard-actions .btn-quiet { min-height: 38px; padding: 8px 15px; font-size: 12.5px; }
 /* ---------- Werkzeugleiste ---------- */
 .dock { position: absolute; left: 50%; bottom: calc(14px + var(--safe-bottom)); z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right)); padding: 6px; border-radius: 29px; background: var(--chrome-bg); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%); color: var(--dock-text); transition: transform .5s var(--spring), opacity .25s ease; }
-.app[data-state="boot"] .dock, .app[data-state="fatal"] .dock, .app[data-state="measuring"] .dock, .app.is-leaving .dock, .app.wizard-open .dock, .app.overlay-open .dock { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(16px) scale(.97); }
+.app[data-state="boot"] .dock, .app[data-state="fatal"] .dock, .app[data-state="measuring"] .dock, .app[data-state="live"] .dock, .app.is-leaving .dock, .app.wizard-open .dock, .app.overlay-open .dock { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(16px) scale(.97); }
 .dock-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 17px 0 14px; border-radius: 23px; font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap; color: inherit; transition: transform .35s var(--spring), background .2s ease, opacity .2s ease, color .2s ease; }
 .d-icon { width: 20px; height: 20px; flex: 0 0 20px; }
 .dock-btn .d-label { line-height: 1; }
@@ -878,6 +880,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-cta { margin-top: 16px; gap: 9px; width: 100%; max-width: 400px; }
   .cta-main { flex: 1 1 100%; justify-content: center; }
   .cta-history { flex: 1 1 100%; justify-content: center; height: 46px; }
+  .hero-cta .cta-live, .hero-cta .cta-history { flex: 1 1 calc(50% - 5px); min-width: 0; padding: 0 10px; }
   .hero-tips { margin-top: 15px; padding-top: 12px; gap: 7px; }
   .hero-tips li { font-size: 12px; }
   .dock { width: calc(100vw - 20px - var(--safe-left) - var(--safe-right)); max-width: 460px; display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr; gap: 2px; padding: 5px; border-radius: 27px; }
@@ -1014,6 +1017,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-cta { margin-top: 10px; }
   .cta-main, .cta-history { height: 44px; }
   .cta-history { flex: 0 1 auto; }
+  .hero-cta .cta-live, .hero-cta .cta-history { flex: 0 1 auto; }
   .hero-tips { display: none; }
   .result-view { padding-top: calc(56px + var(--safe-top)); padding-bottom: calc(78px + var(--safe-bottom)); }
   .result-proof { margin-bottom: 5px; }
@@ -1135,7 +1139,83 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 }
 :root[data-shortcuts="off"] .cta-main kbd,
 :root[data-shortcuts="off"] .dock-btn kbd,
-:root[data-shortcuts="off"] .result-act kbd { display: none; }
+:root[data-shortcuts="off"] .result-act kbd,
+:root[data-shortcuts="off"] .live-apply kbd { display: none; }
+/* ---------- Live-Modus: Kamera-Vollbild, Zoom und Messpunkt in der Mitte ---------- */
+.app[data-state="live"] { background: #0b0b0c; }
+.app[data-state="live"] .lamp { background: #000; }
+.app[data-state="live"] .camera-feed { left: 0; bottom: 0; width: 100%; height: 100%; opacity: 1; object-fit: cover; z-index: 1; background: #0b0b0c; transform: scale(var(--live-zoom, 1)) scaleX(var(--live-mirror, 1)); transform-origin: 50% 50%; will-change: transform; }
+.live-layer { position: absolute; inset: 0; z-index: 6; overflow: hidden; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+.live-layer::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .46) 0%, rgba(0, 0, 0, 0) 19%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, .66) 100%); }
+.live-hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left)); pointer-events: none; }
+.live-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.live-top-tools { display: flex; align-items: center; gap: 8px; }
+.live-btn { pointer-events: auto; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: rgba(18, 17, 14, .52); border: 1px solid rgba(255, 255, 255, .17); color: #fff; box-shadow: 0 10px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .13); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); transition: transform .35s var(--spring), background .2s ease, opacity .2s ease; }
+.live-btn svg { width: 20px; height: 20px; }
+.live-btn:hover:not(:disabled) { background: rgba(32, 30, 26, .66); }
+.live-btn:active:not(:disabled) { transform: scale(.93); }
+.live-btn:disabled { opacity: .4; }
+.live-btn[aria-pressed="true"] { background: #ffd60a; color: #16140f; border-color: transparent; box-shadow: 0 0 22px rgba(255, 180, 74, .5), 0 10px 24px rgba(0, 0, 0, .3); }
+.live-btn[aria-pressed="true"] svg path { fill: currentColor; }
+.live-pill { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 10px; border-radius: 999px; background: rgba(18, 17, 14, .48); border: 1px solid rgba(255, 255, 255, .15); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); font-family: var(--mono); font-size: 9.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .9); pointer-events: none; }
+.live-pill i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 0 3px rgba(76, 194, 122, .22), 0 0 10px rgba(76, 194, 122, .75); animation: livePulse 2.2s ease-in-out infinite; }
+.live-reticle { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; pointer-events: none; }
+.live-reticle svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
+.live-reticle circle { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.7; }
+.live-reticle path { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.9; stroke-linecap: round; }
+.live-dot { position: relative; width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(0, 0, 0, .45), 0 3px 10px rgba(0, 0, 0, .5); transition: background-color .16s linear; }
+.live-bottom { display: flex; justify-content: center; }
+.live-panel { pointer-events: auto; width: min(100%, 440px); display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 28px; background: rgba(18, 17, 14, .64); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 22px 50px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); color: #fff; }
+.live-readout { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 2px 4px 0; }
+.live-swatch { width: 50px; height: 50px; flex: 0 0 50px; border-radius: 16px; background: #3a3730; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 6px 16px rgba(0, 0, 0, .35); transition: background-color .16s linear; }
+.live-readout-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.live-name { font-family: var(--serif); font-style: italic; font-size: 17px; font-weight: 400; line-height: 1.15; letter-spacing: -.01em; color: rgba(255, 255, 255, .86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-code { font-family: var(--mono); font-size: clamp(19px, 5.2vw, 24px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-code[data-format="rgb"], .live-code[data-format="oklch"] { font-size: clamp(13px, 3.7vw, 17px); letter-spacing: -.01em; }
+.live-zoom-row { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+.live-zoom-btn { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .13); color: #fff; transition: background .2s ease, transform .35s var(--spring), opacity .2s ease; }
+.live-zoom-btn svg { width: 17px; height: 17px; }
+.live-zoom-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .19); }
+.live-zoom-btn:active:not(:disabled) { transform: scale(.92); }
+.live-zoom-btn:disabled { opacity: .35; }
+.live-zoom-range { flex: 1 1 auto; min-width: 0; height: 34px; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.live-zoom-range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff 0 var(--zoom-fill, 0%), rgba(255, 255, 255, .24) var(--zoom-fill, 0%) 100%); }
+.live-zoom-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(0, 0, 0, .12); }
+.live-zoom-range::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .24); }
+.live-zoom-range::-moz-range-progress { height: 4px; border-radius: 4px; background: #fff; }
+.live-zoom-range::-moz-range-thumb { width: 21px; height: 21px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+.live-zoom-range:disabled { opacity: .45; }
+.live-zoom-val { flex: 0 0 auto; min-width: 44px; text-align: right; font-family: var(--mono); font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .9); }
+.live-apply { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; border-radius: 999px; background: #fff; color: #16140f; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; box-shadow: 0 10px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .6); transition: transform .35s var(--spring), opacity .2s ease; }
+.live-apply svg { width: 19px; height: 19px; flex: 0 0 19px; }
+.live-apply kbd { margin-left: 2px; padding: 2px 6px; border-radius: 6px; background: rgba(22, 20, 15, .08); font-family: var(--mono); font-size: 9px; font-weight: 650; color: rgba(22, 20, 15, .62); }
+.live-apply:hover:not(:disabled) { transform: translateY(-1px); }
+.live-apply:active:not(:disabled) { transform: scale(.97); }
+.live-apply:disabled { opacity: .45; pointer-events: none; }
+.app[data-state="live"] .live-top { animation: liveHudIn .5s cubic-bezier(.22, 1.18, .36, 1) both; }
+.app[data-state="live"] .live-bottom { animation: liveHudUp .58s cubic-bezier(.22, 1.18, .36, 1) both .06s; }
+.app[data-state="live"] .live-reticle { animation: liveRetIn .5s cubic-bezier(.22, 1.18, .36, 1) both .04s; }
+@keyframes liveHudIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes liveHudUp { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes liveRetIn { from { opacity: 0; transform: scale(.62) rotate(-16deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+@media (hover: none) { .live-apply kbd { display: none; } }
+@media (max-width: 680px) { .live-zoom-range { height: 38px; } }
+@media (max-height: 580px) and (orientation: landscape) {
+  .live-layer::before { background: linear-gradient(90deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .5) 100%); }
+  .live-hud { padding-top: calc(8px + var(--safe-top)); padding-bottom: calc(10px + var(--safe-bottom)); }
+  .live-btn { width: 42px; height: 42px; }
+  .live-panel { flex-direction: row; align-items: center; width: auto; max-width: min(100%, 780px); gap: 12px; padding: 9px 11px; border-radius: 24px; }
+  .live-readout { flex: 0 1 auto; min-width: 0; padding: 0; gap: 10px; }
+  .live-swatch { width: 42px; height: 42px; flex-basis: 42px; border-radius: 14px; }
+  .live-name { font-size: 14px; }
+  .live-code { font-size: 18px; }
+  .live-code[data-format="rgb"], .live-code[data-format="oklch"] { font-size: 13px; }
+  .live-zoom-row { flex: 1 1 150px; padding: 0; }
+  .live-apply { flex: 0 0 auto; width: auto; height: 44px; padding: 0 20px; font-size: 13px; }
+  .live-apply kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .live-dot, .live-swatch, .live-btn, .live-zoom-btn, .live-apply { transition-duration: .001ms !important; } }
+:root[data-reduce-motion="on"] .live-dot, :root[data-reduce-motion="on"] .live-swatch, :root[data-reduce-motion="on"] .live-btn, :root[data-reduce-motion="on"] .live-zoom-btn, :root[data-reduce-motion="on"] .live-apply { transition-duration: .001ms !important; }
 /* ==========================================================================
    Liquid Glass & Glow: Farbwolken, Glasflächen, weiche Lichtimpulse
    ========================================================================== */
@@ -1251,6 +1331,10 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <button type="button" class="cta-main" id="heroMeasureBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
             <span>Farbe messen</span><kbd>Space</kbd>
+          </button>
+          <button type="button" class="cta-history cta-live" id="heroLiveBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.8a2.6 2.6 0 0 1 2.6-2.6h1.5l1.2-1.8h5l1.2 1.8h1.5a2.6 2.6 0 0 1 2.6 2.6v7.4a2.6 2.6 0 0 1-2.6 2.6H6.8a2.6 2.6 0 0 1-2.6-2.6z" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12.5" r="3.1"/><circle cx="12" cy="12.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <span>Live-Modus</span>
           </button>
           <button type="button" class="cta-history" id="heroHistoryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="12" height="14.8" rx="3.4" fill="currentColor" fill-opacity=".12"/><path d="M4.4 7.4v9a3 3 0 0 0 3 3h8.2"/><circle cx="14.2" cy="8.6" r="1.7" fill="currentColor" stroke="none"/></svg>Verlauf <span class="count" id="heroCount">0</span></button>
         </div>
@@ -1394,6 +1478,55 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
       </div>
     </div>
   </div>
+
+  <!-- Live-Modus: Kamera-Vollbild mit Zoom und Messpunkt in der Mitte -->
+  <section class="live-layer" id="liveLayer" role="group" aria-label="Live-Modus" tabindex="-1" hidden>
+    <div class="live-hud">
+      <div class="live-top">
+        <button type="button" class="live-btn" id="liveCloseBtn" aria-label="Live-Modus schließen" title="Zurück (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
+        </button>
+        <span class="live-pill" aria-hidden="true"><i></i>Live</span>
+        <div class="live-top-tools">
+          <button type="button" class="live-btn" id="liveFlashBtn" aria-pressed="false" aria-label="Blitz einschalten" title="Blitz einschalten" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 2.9 5.6 13.1h5.2l-1 8 8.2-10.4h-5.4l.6-7.8Z"/></svg>
+          </button>
+          <button type="button" class="live-btn" id="liveFlipBtn" aria-label="Kamera tauschen" title="Kamera tauschen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10.4A7.4 7.4 0 0 1 18 8.6"/><path d="M18.4 4.4v4.4h-4.4"/><path d="M19 13.6A7.4 7.4 0 0 1 6 15.4"/><path d="M5.6 19.6v-4.4h4.4"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="live-bottom">
+        <div class="live-panel">
+          <div class="live-readout">
+            <span class="live-swatch" id="liveSwatch" aria-hidden="true"></span>
+            <span class="live-readout-text">
+              <span class="live-name" id="liveName"></span>
+              <span class="live-code" id="liveCode" data-format="hex">—</span>
+            </span>
+          </div>
+          <div class="live-zoom-row">
+            <button type="button" class="live-zoom-btn" id="liveZoomOut" aria-label="Verkleinern" title="Verkleinern (−)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 12h13"/></svg>
+            </button>
+            <input type="range" class="live-zoom-range" id="liveZoomRange" min="1" max="5" step="0.1" value="1" aria-label="Zoom">
+            <button type="button" class="live-zoom-btn" id="liveZoomIn" aria-label="Vergrößern" title="Vergrößern (+)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 12h13M12 5.5v13"/></svg>
+            </button>
+            <span class="live-zoom-val" id="liveZoomVal" aria-hidden="true">1,0×</span>
+          </div>
+          <button type="button" class="live-apply" id="liveApplyBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
+            <span>Farbe übernehmen</span><kbd>Space</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="live-reticle" aria-hidden="true">
+      <svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="22"/><path d="M34 3v6M34 59v6M3 34h6M59 34h6"/></svg>
+      <span class="live-dot" id="liveDot"></span>
+    </div>
+  </section>
 
   <!-- Verlauf und Hilfe -->
   <div class="overlay-layer" id="overlayLayer" hidden>
@@ -1796,7 +1929,9 @@ const els = {
   confirmLayer: $('#confirmLayer'), confirmScrim: $('#confirmScrim'), confirmCard: $('#confirmCard'), confirmText: $('#confirmText'), confirmCancelBtn: $('#confirmCancelBtn'), confirmDeleteBtn: $('#confirmDeleteBtn'),
   fatalScreen: $('#fatalScreen'), fatalInner: $('#fatalInner'), video: $('#camera'), announcer: $('#announcer'), metaTheme: $('#metaTheme'),
   captureHud: $('#scanLayer'), capturePreview: $('#capturePreview'), resultTabThumb: $('#resultTabThumb'),
-  scanLayer: $('#scanLayer'), scanKicker: $('#scanKicker'), scanPhase: $('#scanPhase'), scanSteps: $('#scanSteps')
+  scanLayer: $('#scanLayer'), scanKicker: $('#scanKicker'), scanPhase: $('#scanPhase'), scanSteps: $('#scanSteps'),
+  heroLiveBtn: $('#heroLiveBtn'), liveLayer: $('#liveLayer'), liveCloseBtn: $('#liveCloseBtn'), liveFlipBtn: $('#liveFlipBtn'), liveFlashBtn: $('#liveFlashBtn'), liveApplyBtn: $('#liveApplyBtn'),
+  liveDot: $('#liveDot'), liveSwatch: $('#liveSwatch'), liveName: $('#liveName'), liveCode: $('#liveCode'), liveZoomRange: $('#liveZoomRange'), liveZoomIn: $('#liveZoomIn'), liveZoomOut: $('#liveZoomOut'), liveZoomVal: $('#liveZoomVal')
 };
 const metaThemeDefault = els.metaTheme ? els.metaTheme.content : '#ffffff';
 const state = {
@@ -2148,11 +2283,14 @@ const sampler = {
     this.canvas.width = MEASURE.crop; this.canvas.height = MEASURE.crop;
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
   },
-  sampleNow() {
+  sampleNow(crop) {
     const v = els.video;
     if (!this.ctx || !v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return null;
     try {
-      const sw = Math.min(MEASURE.crop, v.videoWidth), sh = Math.min(MEASURE.crop, v.videoHeight);
+      // Im Live-Modus schrumpft der Messbereich mit dem Digital-Zoom, damit er
+      // genau unter dem Punkt in der Mitte liegt.
+      const region = clamp(Math.round(crop == null ? MEASURE.crop : crop), 4, MEASURE.crop);
+      const sw = Math.min(region, v.videoWidth), sh = Math.min(region, v.videoHeight);
       const sx = Math.floor((v.videoWidth - sw) / 2), sy = Math.floor((v.videoHeight - sh) / 2);
       this.ctx.drawImage(v, sx, sy, sw, sh, 0, 0, MEASURE.crop, MEASURE.crop);
       const img = this.ctx.getImageData(0, 0, MEASURE.crop, MEASURE.crop);
@@ -2670,9 +2808,11 @@ function liveLoop(ts) {
   requestAnimationFrame(liveLoop);
   if (!camera.ready || ts - stability.lastTick < MEASURE.tickMs) return;
   stability.lastTick = ts;
-  const s = sampler.sampleNow();
+  const liveCrop = state.mode === 'live' && live.active && !live.hw ? Math.max(LIVE_ZOOM.minCrop, Math.round(MEASURE.crop / live.zoom)) : null;
+  const s = sampler.sampleNow(liveCrop);
   if (!s) return;
   if (state.mode === 'ready' || state.mode === 'measuring') preview.draw();
+  if (state.mode === 'live' && live.active) live.tick(s, ts);
   if (state.mode === 'ready' && (ts - stability.painted > 85)) { stability.painted = ts; updateSensorReadout(s); }
   if (canAccumulate(ts)) processStability(s, ts);
   else if (stability.buf.length) { stability.buf.length = 0; if (stability.progress !== 0) { stability.progress = 0; updateStabilityUI(0); } }
@@ -2717,7 +2857,7 @@ function setDockDisabled(action, disabled) {
 }
 function updateChrome() {
   const active = camera.ready && state.mode !== 'boot' && state.mode !== 'fatal' && state.mode !== 'measuring';
-  const blocked = state.busy || state.transitioning || camera.torch.busy || !active;
+  const blocked = state.busy || state.transitioning || camera.torch.busy || !active || state.mode === 'live';
   ['measure', 'format', 'history', 'help'].forEach((a) => setDockDisabled(a, blocked));
   const histBtn = dockBtn('history'), helpBtn = dockBtn('help'), measureBtn = dockBtn('measure');
   if (histBtn) histBtn.classList.toggle('is-on', state.overlay === 'history');
@@ -2739,6 +2879,8 @@ function updateChrome() {
   if (els.resultCopyBtn) els.resultCopyBtn.disabled = state.busy || state.transitioning;
   if (els.resultBackBtn) els.resultBackBtn.disabled = state.transitioning;
   els.app.classList.toggle('overlay-open', !!state.overlay);
+  if (els.heroLiveBtn) els.heroLiveBtn.disabled = state.busy || state.transitioning || camera.torch.busy || !camera.ready || state.mode !== 'ready';
+  syncLiveChrome();
   updateWhiteBadge();
 }
 let wizardExitToken = 0;
@@ -3046,6 +3188,274 @@ function animateCameraFlip() {
 }
 
 /* ==========================================================================
+   8c · Live-Modus: Kamera-Vollbild, Zoom und Messpunkt in der Mitte
+   ========================================================================== */
+const LIVE_ZOOM = { step: 0.5, digital: 5, front: 4, hardwareMax: 8, minCrop: 6 };
+const live = {
+  active: false, rgb: null, last: null, zoom: 1, max: LIVE_ZOOM.digital,
+  hw: false, hwMin: 1, hwMax: 1, hwBase: 1, hwPending: null, hwBusy: false,
+  paintAt: 0, wheelAt: 0, pointers: new Map(), pinch: null,
+  // Zoom-Bereich der Kamera lesen: echten Hardware-Zoom nutzen, wenn es ihn gibt,
+  // sonst digital über die Anzeige (bis 5×, Frontkamera bis 4×).
+  readZoomCaps() {
+    this.hwBusy = false; this.hwPending = null; this.hw = false;
+    this.max = cameraFacing === 'environment' ? LIVE_ZOOM.digital : LIVE_ZOOM.front;
+    const caps = camera.caps || camera.readCaps();
+    const z = caps && caps.zoom;
+    if (z && Number.isFinite(z.min) && Number.isFinite(z.max) && z.max > z.min * 1.05) {
+      let cur = NaN;
+      try {
+        const st = camera.track && typeof camera.track.getSettings === 'function' ? camera.track.getSettings() : null;
+        if (st && Number.isFinite(st.zoom)) cur = st.zoom;
+      } catch (_) { cur = NaN; }
+      const base = clamp(Number.isFinite(cur) ? cur : z.min, z.min, z.max);
+      const factor = z.max / base;
+      if (factor > 1.05) {
+        this.hw = true; this.hwMin = z.min; this.hwMax = z.max; this.hwBase = base;
+        this.max = Math.max(2, Math.min(LIVE_ZOOM.hardwareMax, Math.floor(factor * 10) / 10));
+      }
+    }
+  },
+  setMirror() {
+    els.app.style.setProperty('--live-mirror', cameraFacing === 'user' ? '-1' : '1');
+  },
+  onCameraChange() {
+    this.setMirror();
+    if (!this.active) return;
+    this.readZoomCaps();
+    this.zoom = 1;
+    this.applyZoom(1);
+  },
+  // Hardware-Zoom nacheinander anwenden; nur der jeweils letzte Wert zählt.
+  pushHardware(val) {
+    this.hwPending = val;
+    if (this.hwBusy) return;
+    const track = camera.track;
+    if (!track || typeof track.applyConstraints !== 'function') { this.hw = false; return; }
+    this.hwBusy = true;
+    (async () => {
+      while (this.hwPending != null) {
+        const v = this.hwPending; this.hwPending = null;
+        const adv = { zoom: v };
+        if (camera.torch.on) adv.torch = true;
+        try { await track.applyConstraints({ advanced: [adv] }); }
+        catch (_) {
+          this.hwPending = null;
+          if (this.active) { this.hw = false; els.app.style.setProperty('--live-zoom', String(this.zoom)); this.syncRange(); }
+          break;
+        }
+      }
+      this.hwBusy = false;
+    })();
+  },
+  applyZoom(v) {
+    const z = clamp(Math.round(v * 10) / 10, 1, this.max);
+    this.zoom = z;
+    if (this.hw) {
+      els.app.style.setProperty('--live-zoom', '1');
+      this.pushHardware(clamp(this.hwBase * z, this.hwMin, this.hwMax));
+    } else {
+      els.app.style.setProperty('--live-zoom', String(z));
+    }
+    this.syncRange();
+  },
+  setZoom(v, opts = {}) {
+    if (!this.active) return;
+    const z = clamp(Math.round(v * 10) / 10, 1, this.max);
+    if (Math.abs(z - this.zoom) < 0.049) { this.syncRange(); return; }
+    this.applyZoom(z);
+    if (!opts.quiet) haptic(4);
+  },
+  step(d) { this.setZoom(this.zoom + d); },
+  syncRange() {
+    const z = this.zoom;
+    if (els.liveZoomRange) {
+      els.liveZoomRange.max = String(this.max);
+      els.liveZoomRange.value = String(z);
+      const pct = this.max > 1 ? ((z - 1) / (this.max - 1)) * 100 : 0;
+      els.liveZoomRange.style.setProperty('--zoom-fill', pct.toFixed(1) + '%');
+      els.liveZoomRange.setAttribute('aria-valuetext', `${z.toFixed(1).replace('.', ',')} fach`);
+    }
+    if (els.liveZoomVal) els.liveZoomVal.textContent = `${z.toFixed(1).replace('.', ',')}×`;
+    syncLiveChrome();
+  },
+  // Farbton unter dem Punkt: Rohwert der Bildmitte mit dem aktiven Weißabgleich.
+  compute(s) {
+    const g = currentGains();
+    return [
+      ColorMath.linearToSrgb(clamp(ColorMath.srgbToLinear(s.rawR) * g[0], 0, 1)),
+      ColorMath.linearToSrgb(clamp(ColorMath.srgbToLinear(s.rawG) * g[1], 0, 1)),
+      ColorMath.linearToSrgb(clamp(ColorMath.srgbToLinear(s.rawB) * g[2], 0, 1))
+    ];
+  },
+  tick(s, ts) {
+    if (!this.active) return;
+    this.last = s;
+    this.rgb = this.compute(s);
+    if (ts - this.paintAt >= 90) this.paint();
+  },
+  paint(force) {
+    if (!this.active || !this.rgb) return;
+    const now = performance.now();
+    if (!force && now - this.paintAt < 80) return;
+    this.paintAt = now;
+    const rgb = this.rgb;
+    const hex = ColorMath.hexFromRgb(rgb[0], rgb[1], rgb[2]);
+    const fmt = FORMATS[state.formatIndex];
+    if (els.liveDot) els.liveDot.style.backgroundColor = hex;
+    if (els.liveSwatch) els.liveSwatch.style.backgroundColor = hex;
+    if (els.liveCode) { els.liveCode.textContent = ColorMath.formatColor(rgb, fmt); els.liveCode.dataset.format = fmt; }
+    if (els.liveName) { els.liveName.textContent = approxColorName(rgb[0], rgb[1], rgb[2]); els.liveName.hidden = !settings.showColorName; }
+    if (els.liveApplyBtn) els.liveApplyBtn.disabled = false;
+  },
+  abort() {
+    if (!this.active) return;
+    this.active = false; this.hwPending = null; this.hwBusy = false;
+    this.hw = false; this.zoom = 1; this.rgb = null; this.last = null;
+    this.pointers.clear(); this.pinch = null;
+    els.app.style.removeProperty('--live-zoom'); els.app.style.removeProperty('--live-mirror');
+    els.liveLayer.hidden = true; els.liveLayer.inert = true;
+    els.dock.inert = false; els.topbar.inert = false; els.readyView.inert = false;
+  }
+};
+function syncLiveChrome() {
+  if (!els.liveLayer) return;
+  const rear = cameraFacing === 'environment';
+  const blocked = state.busy || state.transitioning || camera.torch.busy || !camera.ready;
+  if (els.liveFlipBtn) els.liveFlipBtn.disabled = blocked;
+  if (els.liveFlashBtn) {
+    const unavailable = rear && camera.ready && !camera.torch.supported;
+    els.liveFlashBtn.hidden = !rear;
+    els.liveFlashBtn.classList.toggle('is-unavailable', unavailable);
+    els.liveFlashBtn.setAttribute('aria-pressed', rear && camera.torch.on ? 'true' : 'false');
+    els.liveFlashBtn.disabled = blocked || unavailable;
+    const label = unavailable ? 'Blitz nicht verfügbar' : (camera.torch.on ? 'Blitz ausschalten' : 'Blitz einschalten');
+    els.liveFlashBtn.title = label; els.liveFlashBtn.setAttribute('aria-label', label);
+  }
+  if (els.liveApplyBtn) els.liveApplyBtn.disabled = !live.active || !live.rgb || blocked;
+  if (els.liveZoomIn) els.liveZoomIn.disabled = blocked || live.zoom >= live.max - 0.01;
+  if (els.liveZoomOut) els.liveZoomOut.disabled = blocked || live.zoom <= 1.01;
+  if (els.liveZoomRange) els.liveZoomRange.disabled = blocked;
+}
+async function enterLive() {
+  if (!camera.ready || camera.torch.busy || state.busy || state.transitioning || state.confirmOpen) return;
+  if (state.overlay) closeOverlay(true);
+  if (state.wizard) closeWizard();
+  if (state.mode === 'result') await leaveResult({ fast: true });
+  if (state.mode !== 'ready' || !camera.ready || state.busy || state.transitioning) return;
+  hideNotice(true); closeContextMenu(); hideToast(); resetStability();
+  state.armedAt = Infinity;
+  state.mode = 'live'; els.app.dataset.state = 'live';
+  live.active = true; live.rgb = null; live.last = null; live.paintAt = 0; live.pinch = null;
+  live.pointers.clear();
+  els.liveLayer.hidden = false; els.liveLayer.inert = false;
+  els.dock.inert = true; els.topbar.inert = true; els.readyView.inert = true;
+  if (els.liveDot) els.liveDot.style.backgroundColor = '';
+  if (els.liveSwatch) els.liveSwatch.style.backgroundColor = '';
+  if (els.liveCode) { els.liveCode.textContent = '—'; els.liveCode.dataset.format = FORMATS[state.formatIndex]; }
+  if (els.liveName) { els.liveName.textContent = ''; els.liveName.hidden = !settings.showColorName; }
+  live.setMirror();
+  live.readZoomCaps();
+  live.zoom = 1;
+  live.applyZoom(1);
+  setTheme('#0b0b0c');
+  updateChrome();
+  haptic(8);
+  announce('Live-Modus. Richte den Punkt in der Mitte auf die Farbe. Mit zwei Fingern oder dem Regler zoomst du.');
+  try { els.liveLayer.focus({ preventScroll: true }); } catch (_) {}
+}
+function exitLive(opts = {}) {
+  if (!live.active) return;
+  const wasHw = live.hw, base = live.hwBase, track = camera.track;
+  live.active = false;
+  live.hwPending = null; live.hwBusy = false; live.hw = false; live.zoom = 1; live.rgb = null; live.last = null;
+  live.pointers.clear(); live.pinch = null;
+  els.app.style.removeProperty('--live-zoom'); els.app.style.removeProperty('--live-mirror');
+  els.liveLayer.hidden = true; els.liveLayer.inert = true;
+  els.dock.inert = false; els.topbar.inert = false; els.readyView.inert = false;
+  // Hardware-Zoom zurückstellen; Belichtung, Weiß und Blitz danach wieder festhalten.
+  const restore = () => {
+    if (!camera.ready) return;
+    const locks = () => { try { const p = camera.tryLockControls(); if (p && p.catch) p.catch(() => {}); } catch (_) {} };
+    if (camera.torch.on) {
+      try { const p = camera.applyTorch(true); if (p && p.then) p.then(locks).catch(locks); else locks(); } catch (_) { locks(); }
+    } else locks();
+  };
+  if (wasHw && track && typeof track.applyConstraints === 'function') {
+    try {
+      const p = track.applyConstraints({ advanced: [{ zoom: base }] });
+      if (p && p.then) p.then(restore).catch(() => {}); else restore();
+    } catch (_) { restore(); }
+  } else if (wasHw) restore();
+  if (opts.toResult) return;
+  state.mode = 'ready'; els.app.dataset.state = 'ready';
+  setTheme('#ffffff'); setSensorIdle(); resetStability();
+  state.armedAt = performance.now() + 620;
+  updateChrome(); syncWizardVisibility({ animate: false });
+  if (!opts.silent) announce('Live-Modus beendet.');
+}
+function applyLiveColor() {
+  if (!live.active || !live.rgb || state.busy || state.transitioning || camera.torch.busy) return;
+  const s = live.last || {};
+  const rgb = live.rgb.slice();
+  let quality = 'good';
+  if (s.rawLuma != null && s.rawLuma < 20) quality = 'dark';
+  else if (s.clipFrac > 0.32) quality = 'bright';
+  const res = { rgb, source: 'object', quality, flash: torchActive() };
+  const thumb = settings.saveHistory && settings.saveThumbs ? preview.snapshot() : '';
+  const entry = addHistoryEntry(res, thumb);
+  exitLive({ toResult: true });
+  showResult(entry);
+  announce('Farbe übernommen.');
+}
+function bindLiveGestures() {
+  const layer = els.liveLayer;
+  if (!layer) return;
+  const onWidget = (t) => !!(t && t.closest && t.closest('button, input, a, .live-panel'));
+  layer.addEventListener('pointerdown', (e) => {
+    if (!live.active || onWidget(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    live.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { layer.setPointerCapture(e.pointerId); } catch (_) {}
+    if (live.pointers.size === 2) {
+      const p = Array.from(live.pointers.values());
+      live.pinch = { dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, zoom: live.zoom };
+    }
+  });
+  layer.addEventListener('pointermove', (e) => {
+    if (!live.active || !live.pointers.has(e.pointerId)) return;
+    live.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (live.pointers.size >= 2 && live.pinch) {
+      const p = Array.from(live.pointers.values());
+      const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      live.setZoom(live.pinch.zoom * (dist / live.pinch.dist), { quiet: true });
+    }
+  });
+  const release = (e) => {
+    if (!live.pointers.has(e.pointerId)) return;
+    live.pointers.delete(e.pointerId);
+    if (live.pointers.size < 2) live.pinch = null;
+  };
+  layer.addEventListener('pointerup', release);
+  layer.addEventListener('pointercancel', release);
+  layer.addEventListener('lostpointercapture', release);
+  layer.addEventListener('wheel', (e) => {
+    if (!live.active) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - live.wheelAt < 45) return;
+    live.wheelAt = now;
+    live.setZoom(live.zoom - Math.sign(e.deltaY) * 0.25, { quiet: true });
+  }, { passive: false });
+  // iOS: die Seite nicht mitzoomen, wenn zwei Finger auf dem Sucher liegen.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => layer.addEventListener(type, (e) => { if (live.active) e.preventDefault(); }, { passive: false }));
+  layer.addEventListener('touchmove', (e) => { if (live.active && e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  layer.addEventListener('dblclick', (e) => {
+    if (!live.active || onWidget(e.target)) return;
+    live.setZoom(live.zoom > 1.05 ? 1 : Math.min(2, live.max));
+  });
+}
+
+/* ==========================================================================
    9 · Zwischenablage, Formate, Ergebnisansicht
    ========================================================================== */
 async function copyText(text) {
@@ -3222,6 +3632,7 @@ function setFormatIndex(idx, opts = {}) {
   bump(els.formatGlyph, [{ transform: 'scale(.72) rotate(-10deg)', opacity: .45 }, { transform: 'scale(1.14) rotate(2deg)', opacity: 1, offset: .6 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 }], { duration: 420 });
   const onResult = state.mode === 'result' && !state.overlay && !state.wizard;
   if (state.current) updateResultView(onResult && !!opts.copy);
+  if (live.active) live.paint(true);
   updateChrome();
   if (opts.copy && onResult) copyCurrent({ auto: false });
   else if (opts.toast) showToast(`Format: ${FORMATS[state.formatIndex].toUpperCase()}`, null, { icon: 'format', duration: 1300 });
@@ -3311,6 +3722,7 @@ async function leaveResult(opts = {}) {
    ========================================================================== */
 async function requestMeasure() {
   if (!camera.ready || camera.torch.busy || state.busy || state.transitioning) return;
+  if (state.mode === 'live') return;
   if (state.confirmOpen) return;
   if (state.overlay) closeOverlay(true);
   if (state.wizard === 'calibrate') { state.armedAt = Infinity; runCapture('calibrate'); return; }
@@ -3478,6 +3890,8 @@ function applySettings() {
   if (els.heroTips) els.heroTips.hidden = !settings.showTips;
   if (els.resultName) els.resultName.hidden = !settings.showColorName;
   if (els.loupeReadout) els.loupeReadout.hidden = !settings.liveReadout;
+  if (els.liveName) els.liveName.hidden = !settings.showColorName;
+  if (live.active) live.paint(true);
   updateCameraSwitch();
   if (camera.ready && state.mode === 'ready') updateStabilityUI(stability.progress);
 }
@@ -4067,6 +4481,7 @@ function focusOverlayTarget() {
 }
 function openOverlay(kind, mode = 'cards') {
   if (state.busy || state.transitioning || state.confirmOpen) return;
+  if (state.mode === 'live') return;
   if (state.wizard) closeWizard();
   closeContextMenu(); hideNotice(true);
   const firstOpen = !state.overlay;
@@ -4292,6 +4707,7 @@ function fatalContent(kind, err) {
   };
 }
 function showFatal(kind, err) {
+  live.abort();
   camera.stop();
   els.captureHud.classList.remove('is-on'); preview.reset();
   state.mode = 'fatal'; state.busy = false; state.transitioning = false;
@@ -4330,6 +4746,7 @@ function showFatal(kind, err) {
   announce(`${c.title}. ${c.lead}`);
 }
 async function initCamera() {
+  live.abort();
   els.fatalScreen.hidden = true;
   els.overlayLayer.hidden = true; els.historyPanel.hidden = true; els.helpPanel.hidden = true; els.settingsPanel.hidden = true;
   els.confirmLayer.hidden = true; els.contextMenu.hidden = true; els.wizardLayer.hidden = true;
@@ -4377,6 +4794,7 @@ function handleBack() {
   if (state.overlay) { closeOverlay(); return; }
   if (state.wizard) { closeWizard(); return; }
   if (state.transitioning || state.busy) return;
+  if (state.mode === 'live') { exitLive(); return; }
   if (state.mode === 'result') { leaveResult(); return; }
   if (state.noticeVisible) hideNotice();
 }
@@ -4385,6 +4803,7 @@ async function handleBrand() {
   closeContextMenu(); hideNotice(true);
   if (state.overlay) closeOverlay();
   if (state.wizard) closeWizard();
+  if (state.mode === 'live') { exitLive(); return; }
   if (state.mode === 'result') await leaveResult();
 }
 function handleDockAction(action) {
@@ -4406,9 +4825,23 @@ function bindEvents() {
   if (els.camFront) els.camFront.addEventListener('click', () => switchCamera('user'));
   if (els.camBack) els.camBack.addEventListener('click', () => switchCamera('environment'));
   if (els.flashBtn) els.flashBtn.addEventListener('click', () => toggleRearFlash());
+  // Live-Modus: Kamera-Vollbild, Zoom und Messpunkt
+  if (els.heroLiveBtn) els.heroLiveBtn.addEventListener('click', enterLive);
+  if (els.liveCloseBtn) els.liveCloseBtn.addEventListener('click', () => exitLive());
+  if (els.liveFlipBtn) els.liveFlipBtn.addEventListener('click', async () => {
+    if (!live.active || state.busy || state.transitioning || camera.torch.busy) return;
+    await switchCamera(cameraFacing === 'user' ? 'environment' : 'user');
+    if (live.active) live.onCameraChange();
+  });
+  if (els.liveFlashBtn) els.liveFlashBtn.addEventListener('click', () => toggleRearFlash());
+  if (els.liveApplyBtn) els.liveApplyBtn.addEventListener('click', applyLiveColor);
+  if (els.liveZoomOut) els.liveZoomOut.addEventListener('click', () => live.step(-LIVE_ZOOM.step));
+  if (els.liveZoomIn) els.liveZoomIn.addEventListener('click', () => live.step(LIVE_ZOOM.step));
+  if (els.liveZoomRange) els.liveZoomRange.addEventListener('input', () => live.setZoom(parseFloat(els.liveZoomRange.value), { quiet: true }));
+  bindLiveGestures();
   // Tippen auf die weiße Fläche startet die Messung sofort (wie Leertaste).
   els.readyView.addEventListener('click', (e) => {
-    if (e.target.closest('#heroHistoryBtn')) return;
+    if (e.target.closest('#heroHistoryBtn, #heroLiveBtn')) return;
     if (!e.target.closest('#heroMeasureBtn') && !settings.tapToMeasure) return;
     if (state.mode === 'ready' && !state.busy && !state.transitioning && !state.confirmOpen) requestMeasure();
   });
@@ -4673,6 +5106,15 @@ function onKeyDown(e) {
   }
   // Tastenkürzel lassen sich in den Einstellungen abschalten; Esc und Strg/Cmd+C bleiben.
   if (!settings.shortcuts) return;
+  // Live-Modus: Leertaste übernimmt die Farbe, +/− zoomt, 0 setzt den Zoom zurück, C wechselt das Format.
+  if (state.mode === 'live') {
+    if (key === ' ' || key === 'Spacebar' || e.code === 'Space') { e.preventDefault(); applyLiveColor(); return; }
+    if (key === '+' || key === '=' || key === 'ArrowUp') { e.preventDefault(); live.step(LIVE_ZOOM.step); return; }
+    if (key === '-' || key === '_' || key === 'ArrowDown') { e.preventDefault(); live.step(-LIVE_ZOOM.step); return; }
+    if (key === '0') { e.preventDefault(); live.setZoom(1); return; }
+    if (key === 'c' || key === 'C') { e.preventDefault(); cycleFormat(); return; }
+    return;
+  }
   // Leertaste: sofort messen (bzw. Weiß messen im Kalibrierschritt)
   if (key === ' ' || key === 'Spacebar' || e.code === 'Space') { e.preventDefault(); requestMeasure(); return; }
   // ? : Erklärdiagramm
