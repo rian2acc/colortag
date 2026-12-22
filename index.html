@@ -1647,7 +1647,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         </div>
       </div>
       <div class="live-bottom">
-        <span class="live-frozen-chip" id="liveFrozenChip" hidden><i aria-hidden="true"></i>Eingefroren · Stelle antippen</span>
+        <span class="live-frozen-chip" id="liveFrozenChip" hidden><i aria-hidden="true"></i>Eingefroren · Antippen oder ziehen</span>
         <div class="live-panel">
           <div class="live-readout">
             <span class="live-swatch" id="liveSwatch" aria-hidden="true"></span>
@@ -3382,7 +3382,7 @@ const live = {
   hw: false, hwMin: 1, hwMax: 1, hwBase: 1, hwPending: null, hwBusy: false,
   paintAt: 0, wheelAt: 0, pointers: new Map(), pinch: null,
   thumbCanvas: null, thumbCtx: null,
-  frozen: false, fw: 0, fh: 0, kx: 1, fBase: 1, point: null, pin: null, view: null, tap: null,
+  frozen: false, fw: 0, fh: 0, kx: 1, fBase: 1, point: null, pin: null, view: null, tap: null, drag: null,
   // Zoom-Bereich der Kamera lesen: echten Hardware-Zoom nutzen, wenn es ihn gibt,
   // sonst digital über die Anzeige (bis 5×, Frontkamera bis 4×).
   readZoomCaps() {
@@ -3550,7 +3550,8 @@ const live = {
     } catch (_) { return ''; }
   },
   /* Standbild: friert das aktuelle Kamerabild als Canvas ein. Der Messpunkt
-     liegt zuerst in der Mitte und wandert mit jedem Tipp auf die neue Stelle. */
+     liegt zuerst in der Mitte, springt bei jedem Tipp an die neue Stelle und
+     folgt beim Ziehen dem Finger. */
   freeze() {
     if (this.frozen || !this.active) return false;
     const v = els.video, c = els.liveFreeze;
@@ -3576,7 +3577,7 @@ const live = {
     return true;
   },
   clearFreeze() {
-    this.frozen = false; this.point = null; this.pin = null; this.view = null; this.fBase = 1; this.tap = null;
+    this.frozen = false; this.point = null; this.pin = null; this.view = null; this.fBase = 1; this.tap = null; this.drag = null;
     if (els.liveFreeze) {
       els.liveFreeze.classList.remove('is-on');
       try { els.liveFreeze.width = 0; els.liveFreeze.height = 0; } catch (_) {}
@@ -3619,8 +3620,9 @@ const live = {
     const r = els.liveReticle;
     if (r) { r.style.left = `${this.pin.x.toFixed(1)}px`; r.style.top = `${this.pin.y.toFixed(1)}px`; }
   },
-  // Tipp auf das Standbild: Bildpunkt unter dem Finger wird zum Messpunkt.
-  setPointFromTap(clientX, clientY) {
+  // Tipp oder Zug auf das Standbild: Bildpunkt unter dem Finger wird zum Messpunkt.
+  // Das Bild selbst bleibt dabei stehen; nur der Sucher wandert mit dem Finger.
+  setPointFromTap(clientX, clientY, opts = {}) {
     if (!this.frozen || !this.point || !this.view) return;
     const rect = els.app.getBoundingClientRect();
     const sx = clamp(clientX - rect.left, 0, rect.width || 1), sy = clamp(clientY - rect.top, 0, rect.height || 1);
@@ -3630,8 +3632,13 @@ const live = {
     this.point = { x: clamp(x, 1, this.fw - 1), y: clamp(y, 1, this.fh - 1) };
     this.pin = { x: sx, y: sy };
     this.layoutFrozenView();
-    this.refreshFrozen();
-    haptic(5);
+    if (opts.drag) {
+      // Beim Ziehen höchstens alle 50 ms neu messen; die Live-Schleife misst ohnehin weiter.
+      if (performance.now() - this.paintAt >= 50) this.refreshFrozen();
+    } else {
+      this.refreshFrozen();
+      haptic(5);
+    }
   },
   // Messbereich im Standbild: gleiche Größe wie im Live-Bild bei diesem Zoom.
   sampleBox() {
@@ -3817,7 +3824,7 @@ function toggleLiveFreeze() {
   }
   if (!live.freeze()) { showToast('Kein Kamerabild', null, { icon: 'cameraOff', duration: 1500 }); return; }
   haptic(8);
-  announce('Bild eingefroren. Tippe auf eine Stelle im Bild, um dort zu messen.');
+  announce('Bild eingefroren. Tippe auf eine Stelle im Bild oder zieh den Finger, um den Messpunkt zu verschieben.');
 }
 function bindLiveGestures() {
   const layer = els.liveLayer;
@@ -3828,7 +3835,7 @@ function bindLiveGestures() {
     live.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { layer.setPointerCapture(e.pointerId); } catch (_) {}
     if (live.pointers.size === 1) live.tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
-    else live.tap = null;
+    else { live.tap = null; live.drag = null; }
     if (live.pointers.size === 2) {
       const p = Array.from(live.pointers.values());
       live.pinch = { dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, zoom: live.zoom };
@@ -3837,7 +3844,14 @@ function bindLiveGestures() {
   layer.addEventListener('pointermove', (e) => {
     if (!live.active || !live.pointers.has(e.pointerId)) return;
     live.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (live.tap && live.tap.id === e.pointerId && !live.tap.moved && Math.hypot(e.clientX - live.tap.x, e.clientY - live.tap.y) > 12) live.tap.moved = true;
+    if (live.tap && live.tap.id === e.pointerId) {
+      const dist = Math.hypot(e.clientX - live.tap.x, e.clientY - live.tap.y);
+      if (live.frozen) {
+        // Eingefroren: Ziehen verschiebt den Messpunkt, er folgt dem Finger.
+        if (!live.tap.moved && dist > 6) { live.tap.moved = true; live.drag = e.pointerId; haptic(5); }
+        if (live.drag === e.pointerId) live.setPointFromTap(e.clientX, e.clientY, { drag: true });
+      } else if (!live.tap.moved && dist > 12) live.tap.moved = true;
+    }
     if (live.pointers.size >= 2 && live.pinch) {
       const p = Array.from(live.pointers.values());
       const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
@@ -3850,6 +3864,7 @@ function bindLiveGestures() {
       // Tipp ins eingefrorene Bild: Messpunkt an die angetippte Stelle setzen.
       if (e.type === 'pointerup' && !tap.moved && live.active && live.frozen && performance.now() - tap.t < 600) live.setPointFromTap(e.clientX, e.clientY);
     }
+    if (live.drag === e.pointerId) { live.drag = null; if (live.frozen) live.refreshFrozen(); }
     if (!live.pointers.has(e.pointerId)) return;
     live.pointers.delete(e.pointerId);
     if (live.pointers.size < 2) live.pinch = null;
