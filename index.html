@@ -1263,7 +1263,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .live-dot { position: relative; width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(0, 0, 0, .45), 0 3px 10px rgba(0, 0, 0, .5); transition: background-color .16s linear; }
 .live-top-left { display: flex; align-items: center; gap: 8px; }
 .live-bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.live-freeze { display: none; position: absolute; z-index: 1; pointer-events: none; background: #0b0b0c; transform: scale(var(--live-zoom, 1)) scaleX(var(--live-mirror, 1)); transform-origin: 50% 50%; will-change: transform; }
+.live-freeze { display: none; position: absolute; z-index: 1; pointer-events: none; background: #0b0b0c; will-change: transform; }
 .live-freeze.is-on { display: block; }
 #liveFreezeBtn[aria-pressed="true"] { background: #fff; color: #16140f; border-color: transparent; box-shadow: 0 0 22px rgba(255, 255, 255, .42), 0 10px 24px rgba(0, 0, 0, .3); }
 .live-frozen-chip { pointer-events: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: rgba(18, 17, 14, .62); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 24px rgba(0, 0, 0, .28); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; }
@@ -3382,7 +3382,7 @@ const live = {
   hw: false, hwMin: 1, hwMax: 1, hwBase: 1, hwPending: null, hwBusy: false,
   paintAt: 0, wheelAt: 0, pointers: new Map(), pinch: null,
   thumbCanvas: null, thumbCtx: null,
-  frozen: false, fw: 0, fh: 0, kx: 1, fBase: 1, point: null, tap: null,
+  frozen: false, fw: 0, fh: 0, kx: 1, fBase: 1, point: null, pin: null, view: null, tap: null,
   // Zoom-Bereich der Kamera lesen: echten Hardware-Zoom nutzen, wenn es ihn gibt,
   // sonst digital über die Anzeige (bis 5×, Frontkamera bis 4×).
   readZoomCaps() {
@@ -3448,7 +3448,7 @@ const live = {
     } else {
       els.app.style.setProperty('--live-zoom', String(z));
     }
-    this.placeReticle();
+    if (this.frozen) this.layoutFrozenView();
     this.syncRange();
   },
   setZoom(v, opts = {}) {
@@ -3567,21 +3567,22 @@ const live = {
     this.fBase = this.hw ? this.zoom : 1;
     if (this.hw) { this.zoom = 1; els.app.style.setProperty('--live-zoom', '1'); }
     this.point = { x: fw / 2, y: fh / 2 };
+    this.pin = { x: (els.app.clientWidth || window.innerWidth || 1) / 2, y: (els.app.clientHeight || window.innerHeight || 1) / 2 };
     this.frozen = true;
-    this.layoutFreeze();
+    this.layoutFrozenView();
     c.classList.add('is-on');
-    this.placeReticle();
     this.syncRange();
     this.refreshFrozen();
     return true;
   },
   clearFreeze() {
-    this.frozen = false; this.point = null; this.fBase = 1; this.tap = null;
+    this.frozen = false; this.point = null; this.pin = null; this.view = null; this.fBase = 1; this.tap = null;
     if (els.liveFreeze) {
       els.liveFreeze.classList.remove('is-on');
       try { els.liveFreeze.width = 0; els.liveFreeze.height = 0; } catch (_) {}
     }
-    this.placeReticle();
+    const r = els.liveReticle;
+    if (r) { r.style.left = ''; r.style.top = ''; }
   },
   unfreeze() {
     if (!this.frozen) return;
@@ -3590,44 +3591,45 @@ const live = {
     if (wasHw && this.active) { this.zoom = clamp(total, 1, this.max); this.applyZoom(this.zoom); }
     else this.syncRange();
   },
-  // Standbild bildschirmfüllend wie die Kamera (object-fit: cover) anordnen.
-  layoutFreeze() {
+  /* Standbild anzeigen: bildschirmfüllend wie die Kamera (object-fit: cover) und so
+     verschoben, dass der Messpunkt beim Zoomen an seiner Bildschirmstelle bleibt.
+     Der Bildrand bremst die Verschiebung, damit keine Lücke entsteht. */
+  layoutFrozenView() {
     const c = els.liveFreeze;
-    if (!c || !this.frozen) return;
+    if (!c || !this.frozen || !this.point || !this.pin) return;
     const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
     const cov = Math.max(W / this.fw, H / this.fh);
     const dw = this.fw * cov, dh = this.fh * cov;
-    c.style.left = `${((W - dw) / 2).toFixed(2)}px`;
-    c.style.top = `${((H - dh) / 2).toFixed(2)}px`;
-    c.style.width = `${dw.toFixed(2)}px`;
-    c.style.height = `${dh.toFixed(2)}px`;
-  },
-  // Sucher auf den Messpunkt setzen (ohne Standbild: Bildmitte).
-  placeReticle() {
+    const L = (W - dw) / 2, T = (H - dh) / 2;
+    const z = Math.max(1, this.cssZoom());
+    const m = cameraFacing === 'user' ? -1 : 1;
+    const ux = this.point.x * cov, uy = this.point.y * cov;
+    // Wunsch: Punkt bleibt an seiner Stelle (pin). Die Grenzen halten das Bild lückenlos.
+    let tx = this.pin.x - L - m * z * ux;
+    let ty = this.pin.y - T - z * uy;
+    tx = m === 1 ? clamp(tx, W - L - z * dw, -L) : clamp(tx, W - L, z * dw - L);
+    ty = clamp(ty, H - T - z * dh, -T);
+    c.style.left = `${L.toFixed(2)}px`; c.style.top = `${T.toFixed(2)}px`;
+    c.style.width = `${dw.toFixed(2)}px`; c.style.height = `${dh.toFixed(2)}px`;
+    c.style.transformOrigin = '0 0';
+    c.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${z}) scaleX(${m})`;
+    // Tatsächliche Bildschirmstelle des Punkts merken; der Sucher sitzt dort.
+    this.pin = { x: clamp(L + tx + m * z * ux, 0, W), y: clamp(T + ty + z * uy, 0, H) };
+    this.view = { L, T, tx, ty, z, m, cov };
     const r = els.liveReticle;
-    if (!r) return;
-    if (!this.frozen || !this.point) { r.style.left = ''; r.style.top = ''; return; }
-    const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
-    const cov = Math.max(W / this.fw, H / this.fh);
-    const z = this.cssZoom();
-    const mirror = cameraFacing === 'user' ? -1 : 1;
-    const dx = mirror * (this.point.x - this.fw / 2) * cov * z;
-    const dy = (this.point.y - this.fh / 2) * cov * z;
-    r.style.left = `calc(50% + ${dx.toFixed(1)}px)`;
-    r.style.top = `calc(50% + ${dy.toFixed(1)}px)`;
+    if (r) { r.style.left = `${this.pin.x.toFixed(1)}px`; r.style.top = `${this.pin.y.toFixed(1)}px`; }
   },
   // Tipp auf das Standbild: Bildpunkt unter dem Finger wird zum Messpunkt.
   setPointFromTap(clientX, clientY) {
-    if (!this.frozen || !this.point) return;
+    if (!this.frozen || !this.point || !this.view) return;
     const rect = els.app.getBoundingClientRect();
-    const W = rect.width || 1, H = rect.height || 1;
-    const cov = Math.max(W / this.fw, H / this.fh);
-    const z = this.cssZoom();
-    const mirror = cameraFacing === 'user' ? -1 : 1;
-    const x = this.fw / 2 + mirror * (clientX - rect.left - W / 2) / (cov * z);
-    const y = this.fh / 2 + (clientY - rect.top - H / 2) / (cov * z);
+    const sx = clamp(clientX - rect.left, 0, rect.width || 1), sy = clamp(clientY - rect.top, 0, rect.height || 1);
+    const v = this.view;
+    const x = v.m * (sx - v.L - v.tx) / (v.z * v.cov);
+    const y = (sy - v.T - v.ty) / (v.z * v.cov);
     this.point = { x: clamp(x, 1, this.fw - 1), y: clamp(y, 1, this.fh - 1) };
-    this.placeReticle();
+    this.pin = { x: sx, y: sy };
+    this.layoutFrozenView();
     this.refreshFrozen();
     haptic(5);
   },
@@ -5710,7 +5712,7 @@ function init() {
   els.clearAllBtn.disabled = history.length === 0;
   bindEvents();
   window.addEventListener('resize', updateCardsFade);
-  window.addEventListener('resize', () => { if (live.active && live.frozen) { live.layoutFreeze(); live.placeReticle(); } });
+  window.addEventListener('resize', () => { if (live.active && live.frozen) live.layoutFrozenView(); });
   syncDockHeight();
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(syncDockHeight).observe(els.dock); } catch (_) {} }
   requestAnimationFrame(liveLoop);
