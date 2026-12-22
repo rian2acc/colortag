@@ -1261,7 +1261,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .live-reticle circle { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.7; }
 .live-reticle path { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.9; stroke-linecap: round; }
 .live-dot { position: relative; width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(0, 0, 0, .45), 0 3px 10px rgba(0, 0, 0, .5); transition: background-color .16s linear; }
-.live-bottom { display: flex; justify-content: center; }
+.live-top-left { display: flex; align-items: center; gap: 8px; }
+.live-bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.live-freeze { display: none; position: absolute; z-index: 1; pointer-events: none; background: #0b0b0c; transform: scale(var(--live-zoom, 1)) scaleX(var(--live-mirror, 1)); transform-origin: 50% 50%; will-change: transform; }
+.live-freeze.is-on { display: block; }
+#liveFreezeBtn[aria-pressed="true"] { background: #fff; color: #16140f; border-color: transparent; box-shadow: 0 0 22px rgba(255, 255, 255, .42), 0 10px 24px rgba(0, 0, 0, .3); }
+.live-frozen-chip { pointer-events: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: rgba(18, 17, 14, .62); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 24px rgba(0, 0, 0, .28); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); font-family: var(--mono); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.live-frozen-chip[hidden] { display: none; }
+.live-frozen-chip i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, .9); }
 .live-panel { pointer-events: auto; width: min(100%, 440px); display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 28px; background: rgba(18, 17, 14, .64); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 22px 50px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); color: #fff; }
 .live-readout { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 2px 4px 0; }
 .live-swatch { width: 50px; height: 50px; flex: 0 0 50px; border-radius: 16px; background: #3a3730; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 6px 16px rgba(0, 0, 0, .35); transition: background-color .16s linear; }
@@ -1297,7 +1304,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 @keyframes liveRetIn { from { opacity: 0; transform: scale(.62) rotate(-16deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
 @media (hover: none) { .live-apply kbd { display: none; } }
 @media (max-width: 680px) { .live-zoom-range { height: 38px; } }
-@media (max-width: 360px) { .live-top-tools { gap: 6px; } .live-btn { width: 42px; height: 42px; } .live-mode { padding: 0 8px; letter-spacing: .06em; } }
+@media (max-width: 360px) { .live-top-tools, .live-top-left { gap: 6px; } .live-btn { width: 42px; height: 42px; } .live-mode { padding: 0 8px; letter-spacing: .06em; } }
 @media (max-height: 580px) and (orientation: landscape) {
   .live-layer::before { background: linear-gradient(90deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .5) 100%); }
   .live-hud { padding-top: calc(8px + var(--safe-top)); padding-bottom: calc(10px + var(--safe-bottom)); }
@@ -1618,9 +1625,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <section class="live-layer" id="liveLayer" role="group" aria-label="Live-Modus" tabindex="-1" hidden>
     <div class="live-hud">
       <div class="live-top">
-        <button type="button" class="live-btn" id="liveCloseBtn" aria-label="Live-Modus schließen · zum Startmenü" title="Zum Startmenü (Esc)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
-        </button>
+        <div class="live-top-left">
+          <button type="button" class="live-btn" id="liveCloseBtn" aria-label="Live-Modus schließen · zum Startmenü" title="Zum Startmenü (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
+          </button>
+          <button type="button" class="live-btn" id="liveFreezeBtn" aria-pressed="false" aria-label="Bild einfrieren" title="Bild einfrieren (F)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M9 6.4v11.2M15 6.4v11.2"/></svg>
+          </button>
+        </div>
         <div class="live-modes" id="liveModes" role="group" aria-label="Modus wechseln">
           <button type="button" class="live-mode" id="liveModeMeasure" aria-pressed="false" title="Zum Messen-Modus wechseln">Messen</button>
           <button type="button" class="live-mode" id="liveModeLive" aria-pressed="true" title="Live-Modus ist aktiv"><i aria-hidden="true"></i>Live</button>
@@ -1635,6 +1647,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         </div>
       </div>
       <div class="live-bottom">
+        <span class="live-frozen-chip" id="liveFrozenChip" hidden><i aria-hidden="true"></i>Eingefroren · Stelle antippen</span>
         <div class="live-panel">
           <div class="live-readout">
             <span class="live-swatch" id="liveSwatch" aria-hidden="true"></span>
@@ -1770,7 +1783,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
       </div>
       <div class="help-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="2.2" fill="currentColor" fill-opacity=".1"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="2.2" fill="currentColor" fill-opacity=".1"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="2.2" fill="currentColor" fill-opacity=".1"/><circle cx="16.7" cy="16.7" r="3.7" fill="currentColor" fill-opacity=".14"/><circle cx="16.7" cy="16.7" r="1.4" fill="currentColor" stroke="none"/></svg>
-        <p><b>Zwei Modi:</b> <b>Messen</b> hält das Objekt vor die leuchtende Fläche – die Messung startet, sobald es ruhig ist. <b>Live-Modus</b> zeigt die Kamera im Vollbild mit Zoom und Messpunkt in der Mitte; die Farbe übernimmst du dort mit einem Tipp. Über <b>Menü</b> oben links wechselst du jederzeit.</p>
+        <p><b>Zwei Modi:</b> <b>Messen</b> hält das Objekt vor die leuchtende Fläche – die Messung startet, sobald es ruhig ist. <b>Live-Modus</b> zeigt die Kamera im Vollbild mit Zoom und Messpunkt in der Mitte; die Farbe übernimmst du dort mit einem Tipp. Mit <b>Einfrieren</b> hältst du das Bild an und tippst die Stelle an, die gemessen werden soll. Über <b>Menü</b> oben links wechselst du jederzeit.</p>
       </div>
       <div class="help-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="11.6" rx="3" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="10.6" r="2.3" fill="currentColor" stroke="none"/><path d="M8.2 20h7.6M12 16.4V20"/></svg>
@@ -1892,6 +1905,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 
   <!-- Kamerabild: bleibt verborgen; der kleine Mittelausschnitt erscheint als Live-Vorschau und Mini-Bild -->
   <video id="camera" class="camera-feed" playsinline autoplay muted aria-hidden="true" tabindex="-1"></video>
+  <!-- Eingefrorenes Live-Bild: Standbild aus der Kamera, auf dem der Messpunkt frei gesetzt wird -->
+  <canvas class="live-freeze" id="liveFreeze" aria-hidden="true"></canvas>
   <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
 </div>
 <script>
@@ -2078,6 +2093,7 @@ const els = {
   captureHud: $('#scanLayer'), capturePreview: $('#capturePreview'), resultTabThumb: $('#resultTabThumb'),
   scanLayer: $('#scanLayer'), scanKicker: $('#scanKicker'), scanPhase: $('#scanPhase'), scanSteps: $('#scanSteps'),
   liveLayer: $('#liveLayer'), liveCloseBtn: $('#liveCloseBtn'), liveFlipBtn: $('#liveFlipBtn'), liveFlashBtn: $('#liveFlashBtn'), liveApplyBtn: $('#liveApplyBtn'), liveModeMeasure: $('#liveModeMeasure'), liveModeLive: $('#liveModeLive'),
+  liveReticle: $('.live-reticle'), liveFreezeBtn: $('#liveFreezeBtn'), liveFrozenChip: $('#liveFrozenChip'), liveFreeze: $('#liveFreeze'),
   liveDot: $('#liveDot'), liveSwatch: $('#liveSwatch'), liveName: $('#liveName'), liveCode: $('#liveCode'), liveZoomRange: $('#liveZoomRange'), liveZoomIn: $('#liveZoomIn'), liveZoomOut: $('#liveZoomOut'), liveZoomVal: $('#liveZoomVal')
 };
 const metaThemeDefault = els.metaTheme ? els.metaTheme.content : '#ffffff';
@@ -2430,16 +2446,26 @@ const sampler = {
     this.canvas.width = MEASURE.crop; this.canvas.height = MEASURE.crop;
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
   },
-  sampleNow(crop) {
+  sampleNow(crop, box) {
     const v = els.video;
-    if (!this.ctx || !v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return null;
+    const frozen = box && box.canvas && box.canvas.width && box.canvas.height ? box : null;
+    if (!this.ctx || (!frozen && (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight))) return null;
     try {
       // Im Live-Modus schrumpft der Messbereich mit dem Digital-Zoom, damit er
-      // genau unter dem Punkt in der Mitte liegt.
-      const region = clamp(Math.round(crop == null ? MEASURE.crop : crop), 4, MEASURE.crop);
-      const sw = Math.min(region, v.videoWidth), sh = Math.min(region, v.videoHeight);
-      const sx = Math.floor((v.videoWidth - sw) / 2), sy = Math.floor((v.videoHeight - sh) / 2);
-      this.ctx.drawImage(v, sx, sy, sw, sh, 0, 0, MEASURE.crop, MEASURE.crop);
+      // genau unter dem Punkt in der Mitte liegt. Im eingefrorenen Bild (box)
+      // liegt der Messbereich um den frei gewählten Punkt.
+      let src = v, sw, sh, sx, sy;
+      if (frozen) {
+        src = frozen.canvas;
+        sw = sh = clamp(Math.round(frozen.size), 4, Math.min(src.width, src.height));
+        sx = clamp(Math.round(frozen.x - sw / 2), 0, src.width - sw);
+        sy = clamp(Math.round(frozen.y - sh / 2), 0, src.height - sh);
+      } else {
+        const region = clamp(Math.round(crop == null ? MEASURE.crop : crop), 4, MEASURE.crop);
+        sw = Math.min(region, v.videoWidth); sh = Math.min(region, v.videoHeight);
+        sx = Math.floor((v.videoWidth - sw) / 2); sy = Math.floor((v.videoHeight - sh) / 2);
+      }
+      this.ctx.drawImage(src, sx, sy, sw, sh, 0, 0, MEASURE.crop, MEASURE.crop);
       const img = this.ctx.getImageData(0, 0, MEASURE.crop, MEASURE.crop);
       const data = img.data;
       const count = MEASURE.crop * MEASURE.crop;
@@ -2956,7 +2982,8 @@ function liveLoop(ts) {
   if (!camera.ready || ts - stability.lastTick < MEASURE.tickMs) return;
   stability.lastTick = ts;
   const liveCrop = state.mode === 'live' && live.active && !live.hw ? Math.max(LIVE_ZOOM.minCrop, Math.round(MEASURE.crop / live.zoom)) : null;
-  const s = sampler.sampleNow(liveCrop);
+  const frozenBox = state.mode === 'live' && live.active && live.frozen ? live.sampleBox() : null;
+  const s = sampler.sampleNow(liveCrop, frozenBox);
   if (!s) return;
   if (state.mode === 'ready' || state.mode === 'measuring') preview.draw();
   if (state.mode === 'live' && live.active) live.tick(s, ts);
@@ -3348,11 +3375,14 @@ function animateCameraFlip() {
 const LIVE_ZOOM = { step: 0.5, digital: 5, front: 4, hardwareMax: 8, minCrop: 6 };
 // Mini-Bild im Live-Modus: 64 px groß, Ausschnitt so groß wie der Sucherbereich um den Punkt.
 const LIVE_THUMB = Object.freeze({ size: 64, screenPx: 92, quality: 0.62, maxChars: 22000 });
+// Eingefrorenes Bild: höchstens 3,2 Megapixel, damit der Speicher auf dem Handy klein bleibt.
+const LIVE_FREEZE = Object.freeze({ maxPixels: 3200000 });
 const live = {
   active: false, rgb: null, last: null, zoom: 1, max: LIVE_ZOOM.digital,
   hw: false, hwMin: 1, hwMax: 1, hwBase: 1, hwPending: null, hwBusy: false,
   paintAt: 0, wheelAt: 0, pointers: new Map(), pinch: null,
   thumbCanvas: null, thumbCtx: null,
+  frozen: false, fw: 0, fh: 0, kx: 1, fBase: 1, point: null, tap: null,
   // Zoom-Bereich der Kamera lesen: echten Hardware-Zoom nutzen, wenn es ihn gibt,
   // sonst digital über die Anzeige (bis 5×, Frontkamera bis 4×).
   readZoomCaps() {
@@ -3380,6 +3410,7 @@ const live = {
   onCameraChange() {
     this.setMirror();
     if (!this.active) return;
+    if (this.frozen) this.clearFreeze();
     this.readZoomCaps();
     this.zoom = 1;
     this.applyZoom(1);
@@ -3409,12 +3440,15 @@ const live = {
   applyZoom(v) {
     const z = clamp(Math.round(v * 10) / 10, 1, this.max);
     this.zoom = z;
-    if (this.hw) {
+    // Im eingefrorenen Bild zoomt immer die Anzeige; der Hardware-Zoom der Kamera
+    // steckt dort schon im Standbild.
+    if (this.hw && !this.frozen) {
       els.app.style.setProperty('--live-zoom', '1');
       this.pushHardware(clamp(this.hwBase * z, this.hwMin, this.hwMax));
     } else {
       els.app.style.setProperty('--live-zoom', String(z));
     }
+    this.placeReticle();
     this.syncRange();
   },
   setZoom(v, opts = {}) {
@@ -3465,13 +3499,14 @@ const live = {
     if (els.liveCode) { els.liveCode.textContent = ColorMath.formatColor(rgb, fmt); els.liveCode.dataset.format = fmt; }
     if (els.liveName) { els.liveName.textContent = approxColorName(rgb[0], rgb[1], rgb[2]); els.liveName.hidden = !settings.showColorName; }
     if (els.liveApplyBtn) els.liveApplyBtn.disabled = false;
+    if (els.liveFreezeBtn && live.rgb) els.liveFreezeBtn.disabled = state.busy || state.transitioning || camera.torch.busy || !camera.ready;
   },
+  cssZoom() { return parseFloat(els.app.style.getPropertyValue('--live-zoom')) || 1; },
   // Mini-Bild für Ergebnis und Verlauf: ein frischer Ausschnitt aus dem
-  // Kamerabild rund um den Messpunkt (Bildmitte). Der Ausschnitt entspricht
-  // dem Sucherbereich um den Punkt und folgt dem Zoom.
+  // Kamerabild rund um den Messpunkt. Ohne Standbild ist das die Bildmitte,
+  // mit Standbild der frei gewählte Punkt. Der Ausschnitt entspricht dem
+  // Sucherbereich um den Punkt und folgt dem Zoom.
   snapshot() {
-    const v = els.video;
-    if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return '';
     if (!this.thumbCanvas) {
       this.thumbCanvas = document.createElement('canvas');
       this.thumbCanvas.width = LIVE_THUMB.size; this.thumbCanvas.height = LIVE_THUMB.size;
@@ -3479,18 +3514,30 @@ const live = {
     }
     const c = this.thumbCanvas, ctx = this.thumbCtx;
     if (!ctx) return '';
-    try {
+    const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
+    const zoom = this.cssZoom();
+    let src = null, side = 0, sx = 0, sy = 0;
+    if (this.frozen && this.point && els.liveFreeze && els.liveFreeze.width) {
+      const cov = Math.max(W / this.fw, H / this.fh);
+      side = clamp(Math.round(LIVE_THUMB.screenPx / (cov * zoom)), 8, Math.min(this.fw, this.fh));
+      sx = clamp(Math.round(this.point.x - side / 2), 0, this.fw - side);
+      sy = clamp(Math.round(this.point.y - side / 2), 0, this.fh - side);
+      src = els.liveFreeze;
+    } else {
+      const v = els.video;
+      if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return '';
       const vw = v.videoWidth, vh = v.videoHeight;
-      const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
-      const zoom = parseFloat(els.app.style.getPropertyValue('--live-zoom')) || 1;
       // object-fit: cover füllt den Bildschirm; der Digital-Zoom vergrößert um die Mitte.
       const scale = Math.max(W / vw, H / vh) * zoom;
-      const side = clamp(Math.round(LIVE_THUMB.screenPx / scale), 8, Math.min(vw, vh));
-      const sx = clamp(Math.round((vw - side) / 2), 0, vw - side);
-      const sy = clamp(Math.round((vh - side) / 2), 0, vh - side);
+      side = clamp(Math.round(LIVE_THUMB.screenPx / scale), 8, Math.min(vw, vh));
+      sx = clamp(Math.round((vw - side) / 2), 0, vw - side);
+      sy = clamp(Math.round((vh - side) / 2), 0, vh - side);
+      src = v;
+    }
+    try {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(v, sx, sy, side, side, 0, 0, c.width, c.height);
+      ctx.drawImage(src, sx, sy, side, side, 0, 0, c.width, c.height);
       // Kamera lieferte kein Bild (Pixel bleiben durchsichtig)? Dann nichts speichern.
       try {
         const px = ctx.getImageData(0, 0, c.width, c.height).data;
@@ -3502,9 +3549,105 @@ const live = {
       return url.length <= LIVE_THUMB.maxChars ? url : c.toDataURL('image/jpeg', 0.42);
     } catch (_) { return ''; }
   },
+  /* Standbild: friert das aktuelle Kamerabild als Canvas ein. Der Messpunkt
+     liegt zuerst in der Mitte und wandert mit jedem Tipp auf die neue Stelle. */
+  freeze() {
+    if (this.frozen || !this.active) return false;
+    const v = els.video, c = els.liveFreeze;
+    if (!v || !c || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return false;
+    const vw = v.videoWidth, vh = v.videoHeight;
+    const k = Math.min(1, Math.sqrt(LIVE_FREEZE.maxPixels / (vw * vh)));
+    const fw = Math.max(2, Math.round(vw * k)), fh = Math.max(2, Math.round(vh * k));
+    c.width = fw; c.height = fh;
+    const ctx = c.getContext('2d');
+    if (!ctx) return false;
+    try { ctx.drawImage(v, 0, 0, fw, fh); } catch (_) { return false; }
+    this.fw = fw; this.fh = fh; this.kx = fw / vw;
+    // Ein aktiver Hardware-Zoom steckt schon im Standbild; digital kommt obendrauf.
+    this.fBase = this.hw ? this.zoom : 1;
+    if (this.hw) { this.zoom = 1; els.app.style.setProperty('--live-zoom', '1'); }
+    this.point = { x: fw / 2, y: fh / 2 };
+    this.frozen = true;
+    this.layoutFreeze();
+    c.classList.add('is-on');
+    this.placeReticle();
+    this.syncRange();
+    this.refreshFrozen();
+    return true;
+  },
+  clearFreeze() {
+    this.frozen = false; this.point = null; this.fBase = 1; this.tap = null;
+    if (els.liveFreeze) {
+      els.liveFreeze.classList.remove('is-on');
+      try { els.liveFreeze.width = 0; els.liveFreeze.height = 0; } catch (_) {}
+    }
+    this.placeReticle();
+  },
+  unfreeze() {
+    if (!this.frozen) return;
+    const wasHw = this.hw, total = this.fBase * this.zoom;
+    this.clearFreeze();
+    if (wasHw && this.active) { this.zoom = clamp(total, 1, this.max); this.applyZoom(this.zoom); }
+    else this.syncRange();
+  },
+  // Standbild bildschirmfüllend wie die Kamera (object-fit: cover) anordnen.
+  layoutFreeze() {
+    const c = els.liveFreeze;
+    if (!c || !this.frozen) return;
+    const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
+    const cov = Math.max(W / this.fw, H / this.fh);
+    const dw = this.fw * cov, dh = this.fh * cov;
+    c.style.left = `${((W - dw) / 2).toFixed(2)}px`;
+    c.style.top = `${((H - dh) / 2).toFixed(2)}px`;
+    c.style.width = `${dw.toFixed(2)}px`;
+    c.style.height = `${dh.toFixed(2)}px`;
+  },
+  // Sucher auf den Messpunkt setzen (ohne Standbild: Bildmitte).
+  placeReticle() {
+    const r = els.liveReticle;
+    if (!r) return;
+    if (!this.frozen || !this.point) { r.style.left = ''; r.style.top = ''; return; }
+    const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
+    const cov = Math.max(W / this.fw, H / this.fh);
+    const z = this.cssZoom();
+    const mirror = cameraFacing === 'user' ? -1 : 1;
+    const dx = mirror * (this.point.x - this.fw / 2) * cov * z;
+    const dy = (this.point.y - this.fh / 2) * cov * z;
+    r.style.left = `calc(50% + ${dx.toFixed(1)}px)`;
+    r.style.top = `calc(50% + ${dy.toFixed(1)}px)`;
+  },
+  // Tipp auf das Standbild: Bildpunkt unter dem Finger wird zum Messpunkt.
+  setPointFromTap(clientX, clientY) {
+    if (!this.frozen || !this.point) return;
+    const rect = els.app.getBoundingClientRect();
+    const W = rect.width || 1, H = rect.height || 1;
+    const cov = Math.max(W / this.fw, H / this.fh);
+    const z = this.cssZoom();
+    const mirror = cameraFacing === 'user' ? -1 : 1;
+    const x = this.fw / 2 + mirror * (clientX - rect.left - W / 2) / (cov * z);
+    const y = this.fh / 2 + (clientY - rect.top - H / 2) / (cov * z);
+    this.point = { x: clamp(x, 1, this.fw - 1), y: clamp(y, 1, this.fh - 1) };
+    this.placeReticle();
+    this.refreshFrozen();
+    haptic(5);
+  },
+  // Messbereich im Standbild: gleiche Größe wie im Live-Bild bei diesem Zoom.
+  sampleBox() {
+    const z = Math.max(1, this.cssZoom());
+    return { canvas: els.liveFreeze, x: this.point.x, y: this.point.y, size: Math.max(LIVE_ZOOM.minCrop, MEASURE.crop / z) * this.kx };
+  },
+  // Farbe am gewählten Punkt sofort neu lesen.
+  refreshFrozen() {
+    if (!this.frozen) return;
+    const s = sampler.sampleNow(null, this.sampleBox());
+    if (!s) return;
+    this.last = s; this.rgb = this.compute(s);
+    this.paint(true);
+  },
   abort() {
     if (!this.active) return;
     this.active = false; this.hwPending = null; this.hwBusy = false;
+    this.clearFreeze();
     this.hw = false; this.zoom = 1; this.rgb = null; this.last = null;
     this.pointers.clear(); this.pinch = null;
     els.app.style.removeProperty('--live-zoom'); els.app.style.removeProperty('--live-mirror');
@@ -3516,13 +3659,20 @@ function syncLiveChrome() {
   if (!els.liveLayer) return;
   const rear = cameraFacing === 'environment';
   const blocked = state.busy || state.transitioning || camera.torch.busy || !camera.ready;
-  if (els.liveFlipBtn) els.liveFlipBtn.disabled = blocked;
+  if (els.liveFlipBtn) els.liveFlipBtn.disabled = blocked || live.frozen;
+  if (els.liveFreezeBtn) {
+    els.liveFreezeBtn.disabled = blocked || !live.rgb;
+    els.liveFreezeBtn.setAttribute('aria-pressed', live.frozen ? 'true' : 'false');
+    const label = live.frozen ? 'Einfrieren beenden' : 'Bild einfrieren';
+    els.liveFreezeBtn.title = `${label} (F)`; els.liveFreezeBtn.setAttribute('aria-label', label);
+  }
+  if (els.liveFrozenChip) els.liveFrozenChip.hidden = !live.frozen;
   if (els.liveFlashBtn) {
     const unavailable = rear && camera.ready && !camera.torch.supported;
     els.liveFlashBtn.hidden = !rear;
     els.liveFlashBtn.classList.toggle('is-unavailable', unavailable);
     els.liveFlashBtn.setAttribute('aria-pressed', rear && camera.torch.on ? 'true' : 'false');
-    els.liveFlashBtn.disabled = blocked || unavailable;
+    els.liveFlashBtn.disabled = blocked || unavailable || live.frozen;
     const label = unavailable ? 'Blitz nicht verfügbar' : (camera.torch.on ? 'Blitz ausschalten' : 'Blitz einschalten');
     els.liveFlashBtn.title = label; els.liveFlashBtn.setAttribute('aria-label', label);
   }
@@ -3542,7 +3692,7 @@ async function enterLive() {
   state.armedAt = Infinity;
   state.mode = 'live'; els.app.dataset.state = 'live';
   live.active = true; live.rgb = null; live.last = null; live.paintAt = 0; live.pinch = null;
-  live.pointers.clear();
+  live.pointers.clear(); live.clearFreeze();
   els.liveLayer.hidden = false; els.liveLayer.inert = false;
   els.dock.inert = true; els.topbar.inert = true; els.readyView.inert = true; if (els.menuView) els.menuView.inert = true;
   if (els.liveDot) els.liveDot.style.backgroundColor = '';
@@ -3563,6 +3713,7 @@ function exitLive(opts = {}) {
   if (!live.active) return;
   const wasHw = live.hw, base = live.hwBase, track = camera.track;
   live.active = false;
+  live.clearFreeze();
   live.hwPending = null; live.hwBusy = false; live.hw = false; live.zoom = 1; live.rgb = null; live.last = null;
   live.pointers.clear(); live.pinch = null;
   els.app.style.removeProperty('--live-zoom'); els.app.style.removeProperty('--live-mirror');
@@ -3654,6 +3805,18 @@ function applyLiveColor() {
   showResult(entry, 'live');
   announce('Farbe übernommen.');
 }
+function toggleLiveFreeze() {
+  if (!live.active || state.busy || state.transitioning || camera.torch.busy) return;
+  if (live.frozen) {
+    live.unfreeze();
+    haptic(6);
+    announce('Standbild aufgelöst. Der Messpunkt ist wieder in der Mitte.');
+    return;
+  }
+  if (!live.freeze()) { showToast('Kein Kamerabild', null, { icon: 'cameraOff', duration: 1500 }); return; }
+  haptic(8);
+  announce('Bild eingefroren. Tippe auf eine Stelle im Bild, um dort zu messen.');
+}
 function bindLiveGestures() {
   const layer = els.liveLayer;
   if (!layer) return;
@@ -3662,6 +3825,8 @@ function bindLiveGestures() {
     if (!live.active || onWidget(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
     live.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { layer.setPointerCapture(e.pointerId); } catch (_) {}
+    if (live.pointers.size === 1) live.tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+    else live.tap = null;
     if (live.pointers.size === 2) {
       const p = Array.from(live.pointers.values());
       live.pinch = { dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, zoom: live.zoom };
@@ -3670,6 +3835,7 @@ function bindLiveGestures() {
   layer.addEventListener('pointermove', (e) => {
     if (!live.active || !live.pointers.has(e.pointerId)) return;
     live.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (live.tap && live.tap.id === e.pointerId && !live.tap.moved && Math.hypot(e.clientX - live.tap.x, e.clientY - live.tap.y) > 12) live.tap.moved = true;
     if (live.pointers.size >= 2 && live.pinch) {
       const p = Array.from(live.pointers.values());
       const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
@@ -3677,6 +3843,11 @@ function bindLiveGestures() {
     }
   });
   const release = (e) => {
+    if (live.tap && live.tap.id === e.pointerId) {
+      const tap = live.tap; live.tap = null;
+      // Tipp ins eingefrorene Bild: Messpunkt an die angetippte Stelle setzen.
+      if (e.type === 'pointerup' && !tap.moved && live.active && live.frozen && performance.now() - tap.t < 600) live.setPointFromTap(e.clientX, e.clientY);
+    }
     if (!live.pointers.has(e.pointerId)) return;
     live.pointers.delete(e.pointerId);
     if (live.pointers.size < 2) live.pinch = null;
@@ -5098,6 +5269,7 @@ function bindEvents() {
     if (live.active) live.onCameraChange();
   });
   if (els.liveFlashBtn) els.liveFlashBtn.addEventListener('click', () => toggleRearFlash());
+  if (els.liveFreezeBtn) els.liveFreezeBtn.addEventListener('click', toggleLiveFreeze);
   if (els.liveApplyBtn) els.liveApplyBtn.addEventListener('click', applyLiveColor);
   if (els.liveZoomOut) els.liveZoomOut.addEventListener('click', () => live.step(-LIVE_ZOOM.step));
   if (els.liveZoomIn) els.liveZoomIn.addEventListener('click', () => live.step(LIVE_ZOOM.step));
@@ -5370,9 +5542,10 @@ function onKeyDown(e) {
   }
   // Tastenkürzel lassen sich in den Einstellungen abschalten; Esc und Strg/Cmd+C bleiben.
   if (!settings.shortcuts) return;
-  // Live-Modus: Leertaste übernimmt die Farbe, +/− zoomt, 0 setzt den Zoom zurück, C wechselt das Format.
+  // Live-Modus: Leertaste übernimmt die Farbe, F friert das Bild ein, +/− zoomt, 0 setzt den Zoom zurück, C wechselt das Format.
   if (state.mode === 'live') {
     if (key === ' ' || key === 'Spacebar' || e.code === 'Space') { e.preventDefault(); applyLiveColor(); return; }
+    if (key === 'f' || key === 'F') { e.preventDefault(); toggleLiveFreeze(); return; }
     if (key === '+' || key === '=' || key === 'ArrowUp') { e.preventDefault(); live.step(LIVE_ZOOM.step); return; }
     if (key === '-' || key === '_' || key === 'ArrowDown') { e.preventDefault(); live.step(-LIVE_ZOOM.step); return; }
     if (key === '0') { e.preventDefault(); live.setZoom(1); return; }
@@ -5537,6 +5710,7 @@ function init() {
   els.clearAllBtn.disabled = history.length === 0;
   bindEvents();
   window.addEventListener('resize', updateCardsFade);
+  window.addEventListener('resize', () => { if (live.active && live.frozen) { live.layoutFreeze(); live.placeReticle(); } });
   syncDockHeight();
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(syncDockHeight).observe(els.dock); } catch (_) {} }
   requestAnimationFrame(liveLoop);
