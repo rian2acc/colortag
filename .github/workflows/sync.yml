@@ -1,0 +1,24 @@
+name: sync-index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36" -o /tmp/update.zip "https://tmpfiles.org/dl/1797942241.8ce02ec8b04ab276/wiAJk62LErfB/colortag-ui-update.zip"
+          echo "65bc2e1ec8dbcc31c979d43a9cea62ec3915e992aa88dad4e9324c630456273b  /tmp/update.zip" | sha256sum -c -
+          rm -rf /tmp/update && mkdir -p /tmp/update
+          unzip -q /tmp/update.zip index.html -d /tmp/update
+          echo "e3c9fff68af3cb8b4e4510676806ce9f00c4a63421749d5893746e59efcb2bac  /tmp/update/index.html" | sha256sum -c -
+          cp /tmp/update/index.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "already up to date"; else git commit -m "Update index.html: Mini-Bild im Live-Modus"; git push origin HEAD:main; fi
