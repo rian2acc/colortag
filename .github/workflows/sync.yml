@@ -1,0 +1,24 @@
+name: sync-index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36" -o /tmp/update.zip "https://tmpfiles.org/dl/1797943525.f55e540bd0d356ee/wpA2k6BSZbr7/colortag-ui-update.zip"
+          echo "177ac2120fd6f858dfa644029e8ffe1222cbdcb1e52a708d508cae26924315cf  /tmp/update.zip" | sha256sum -c -
+          rm -rf /tmp/update && mkdir -p /tmp/update
+          unzip -q /tmp/update.zip index.html -d /tmp/update
+          echo "7671355fbc1f65eae819f8fa7b2aa9657fa1fd96f156de2062582290a077b93a  /tmp/update/index.html" | sha256sum -c -
+          cp /tmp/update/index.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "already up to date"; else git commit -m "Update index.html: Einfrieren im Live-Modus"; git push origin HEAD:main; fi
