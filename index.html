@@ -262,6 +262,7 @@ svg { display: block; }
 .app[data-state="measuring"] .ready-view,
 .app[data-state="result"] .ready-view,
 .app[data-state="live"] .ready-view,
+.app[data-state="menu"] .ready-view,
 .app[data-state="fatal"] .ready-view { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.972) translateY(6px); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); align-items: center; gap: clamp(28px, 5vw, 80px); width: 100%; max-width: 1140px; margin: auto; transition: opacity .28s ease; }
 .hero-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
@@ -279,12 +280,93 @@ svg { display: block; }
 .cta-history { display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--hair-ink-strong); background: rgba(255, 255, 255, .65); font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: transform .35s var(--spring), background .2s ease; }
 .cta-history:hover { background: #fff; transform: translateY(-1px); }
 .cta-history:active { transform: scale(.97); }
-.cta-live:disabled { opacity: .45; pointer-events: none; }
 .cta-history .count { font-family: var(--mono); font-size: 11px; font-weight: 650; padding: 2px 7px; border-radius: 999px; background: rgba(22, 20, 15, .08); }
 .hero-tips { list-style: none; margin: 30px 0 0; padding: 18px 0 0; border-top: 1px solid var(--hair-ink); display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 44ch; }
 .hero-tips li { display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .hero-tips svg { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 1px; color: var(--ink); opacity: .72; }
 .hero-tips b { font-weight: 600; color: var(--ink); }
+/* ---------- Startmenü: zwei Modi – Messen (Ranhalten) und Live ---------- */
+.menu-view { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-start; padding: calc(84px + var(--safe-top)) calc(clamp(18px, 4vw, 52px) + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(clamp(18px, 4vw, 52px) + var(--safe-left)); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transition: opacity .26s ease, transform .38s var(--spring); }
+.menu-view::-webkit-scrollbar { display: none; }
+.app:not([data-state="menu"]) .menu-view { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.972) translateY(6px); }
+.menu-hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "copy cards" "actions cards"; align-items: center; column-gap: clamp(28px, 5vw, 76px); row-gap: 24px; width: 100%; max-width: 1060px; margin: auto; }
+.menu-copy { grid-area: copy; align-self: end; display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
+.menu-actions { grid-area: actions; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mode-menu { grid-area: cards; display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; }
+.mode-card { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; padding: 16px 18px 17px; border-radius: 28px; text-align: left; color: #f4f1e9; background: radial-gradient(120% 120% at 22% 0%, #2a261e 0%, #15130f 62%); box-shadow: 0 24px 48px -22px rgba(20, 16, 8, .5), 0 8px 18px rgba(20, 16, 8, .16), inset 0 1px 0 rgba(255, 255, 255, .1); transition: transform .35s var(--spring), box-shadow .3s ease; overflow: hidden; }
+.mode-card::before { content: ""; position: absolute; inset: 6px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .07); pointer-events: none; }
+.mode-card::after { content: ""; position: absolute; right: -34px; top: -56px; width: 190px; height: 190px; border-radius: 50%; filter: blur(44px); opacity: .5; pointer-events: none; }
+.mode-card-measure::after { background: radial-gradient(circle, rgba(255, 150, 74, .55), rgba(255, 116, 94, .22) 55%, transparent 72%); }
+.mode-card-live::after { background: radial-gradient(circle, rgba(120, 150, 255, .5), rgba(160, 107, 255, .2) 55%, transparent 72%); }
+.mode-card > * { position: relative; z-index: 1; }
+.mode-card:hover { transform: translateY(-2px); box-shadow: 0 28px 54px -22px rgba(20, 16, 8, .55), 0 12px 24px rgba(20, 16, 8, .18), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.mode-card:active { transform: scale(.985); }
+.mode-card:disabled { opacity: .5; pointer-events: none; }
+.mode-card-top { display: flex; align-items: center; gap: 10px; }
+.mode-ic { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 12px; background: rgba(244, 241, 233, .09); border: 1px solid rgba(244, 241, 233, .12); color: #f4f1e9; }
+.mode-ic svg { width: 20px; height: 20px; }
+.mode-kicker { flex: 1 1 auto; min-width: 0; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: rgba(244, 241, 233, .58); }
+.mode-go { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(244, 241, 233, .08); border: 1px solid rgba(244, 241, 233, .1); color: #f4f1e9; transition: transform .4s var(--spring), background .2s ease; }
+.mode-go svg { width: 16px; height: 16px; }
+.mode-card:hover .mode-go { transform: translateX(3px); background: rgba(244, 241, 233, .16); }
+.mode-title { margin-top: 7px; font-family: var(--serif); font-size: clamp(1.45rem, 2.4vw, 1.72rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.05; color: #faf7f1; }
+.mode-desc { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: rgba(244, 241, 233, .72); max-width: 48ch; text-wrap: pretty; }
+.app.wizard-open .menu-hero { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (max-width: 920px) {
+  .menu-view { padding-top: calc(76px + var(--safe-top)); }
+  .menu-hero { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 470px; }
+  .menu-copy { display: contents; }
+  .menu-hero .hero-eyebrow { order: 1; }
+  .menu-hero .hero-title { order: 2; }
+  .menu-hero .hero-lead { order: 3; }
+  .mode-menu { order: 4; margin-top: 20px; }
+  .menu-actions { order: 5; margin-top: 16px; justify-content: center; }
+}
+@media (max-width: 680px) {
+  .menu-view { padding-top: calc(64px + var(--safe-top)); padding-inline: 16px; }
+  .mode-menu { margin-top: 16px; gap: 10px; }
+  .mode-card { padding: 13px 14px 14px; border-radius: 25px; }
+  .mode-card::before { inset: 5px; border-radius: 20px; }
+  .mode-ic { width: 32px; height: 32px; flex-basis: 32px; border-radius: 11px; }
+  .mode-ic svg { width: 18px; height: 18px; }
+  .mode-go { width: 28px; height: 28px; flex-basis: 28px; }
+  .mode-title { margin-top: 5px; font-size: 1.38rem; }
+  .mode-desc { font-size: 12px; line-height: 1.45; }
+  .menu-actions { width: 100%; max-width: 400px; margin-top: 14px; gap: 9px; }
+  .menu-actions .cta-history { flex: 1 1 calc(50% - 5px); min-width: 0; height: 46px; justify-content: center; padding: 0 10px; }
+}
+@media (max-width: 380px) {
+  .menu-view { padding-top: calc(58px + var(--safe-top)); }
+  .mode-menu { margin-top: 12px; gap: 8px; }
+  .mode-desc { font-size: 11.5px; }
+  .menu-actions { margin-top: 10px; gap: 8px; }
+  .menu-actions .cta-history { height: 42px; }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .menu-view { padding: calc(56px + var(--safe-top)) calc(18px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(18px + var(--safe-left)); }
+  .menu-hero { max-width: 900px; }
+  .menu-hero .hero-lead { margin-top: 6px; }
+  .mode-menu { margin-top: 0; gap: 8px; }
+  .mode-card { padding: 9px 13px 10px; border-radius: 21px; }
+  .mode-card::before { display: none; }
+  .mode-ic { width: 28px; height: 28px; flex-basis: 28px; border-radius: 9px; }
+  .mode-ic svg { width: 16px; height: 16px; }
+  .mode-go { width: 26px; height: 26px; flex-basis: 26px; }
+  .mode-title { margin-top: 3px; font-size: 1.18rem; }
+  .mode-desc { font-size: 11px; line-height: 1.38; }
+  .menu-actions { margin-top: 8px; }
+  .menu-actions .cta-history { height: 38px; font-size: 12px; }
+}
+@media (max-height: 580px) and (orientation: landscape) and (min-width: 640px) {
+  .menu-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); grid-template-areas: "copy cards" "actions cards"; align-items: center; column-gap: 24px; max-width: 780px; }
+  .menu-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
+  .menu-hero .hero-title { text-align: left; }
+  .menu-hero .hero-lead { text-align: left; margin-top: 7px; max-width: 40ch; }
+  .menu-hero .hero-eyebrow { display: none; }
+  .menu-hero { row-gap: 10px; }
+  .menu-actions { justify-content: flex-start; margin-top: 0; }
+  .mode-menu { margin-top: 0; }
+}
 /* Messgerät-Karte: dunkles Instrument auf Papierweiß */
 .loupe { position: relative; justify-self: center; width: min(100%, 452px); padding: 22px 26px 24px; border-radius: 36px; background: #15130f; color: #f4f1e9; box-shadow: 0 36px 72px -26px rgba(20, 16, 8, .55), 0 8px 20px rgba(20, 16, 8, .16), inset 0 1px 0 rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: center; }
 .loupe::before { content: ""; position: absolute; inset: 9px; border-radius: 28px; border: 1px solid rgba(255, 255, 255, .08); pointer-events: none; }
@@ -445,6 +527,11 @@ svg { display: block; }
 .brand { pointer-events: auto; display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px 8px 8px; margin-left: -6px; border-radius: 999px; font-family: var(--serif); font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: inherit; transition: opacity .2s ease; }
 .brand:hover { opacity: .78; }
 .brand-mark { width: 24px; height: 24px; flex: 0 0 24px; }
+.brand-home, .brand-back { display: inline-flex; align-items: center; gap: 7px; }
+.brand-back { display: none; font-size: 15px; }
+.brand-back svg { width: 19px; height: 19px; flex: 0 0 19px; }
+.app:not([data-state="menu"]) .brand-home { display: none; }
+.app:not([data-state="menu"]) .brand-back { display: inline-flex; }
 .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 .cam-switch { display: inline-flex; align-items: center; gap: 2px; height: 42px; padding: 4px; border-radius: 999px; background: var(--chrome-bg); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
 .cam-btn { height: 32px; min-width: 52px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 650; letter-spacing: -.005em; color: var(--dock-text-2); transition: transform .35s var(--spring), opacity .2s ease, color .2s ease; }
@@ -747,7 +834,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .wizard-actions .btn-primary, .wizard-actions .btn-ghost, .wizard-actions .btn-quiet { min-height: 38px; padding: 8px 15px; font-size: 12.5px; }
 /* ---------- Werkzeugleiste ---------- */
 .dock { position: absolute; left: 50%; bottom: calc(14px + var(--safe-bottom)); z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right)); padding: 6px; border-radius: 29px; background: var(--chrome-bg); border: 1px solid var(--chrome-border); box-shadow: var(--chrome-shadow); -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%); color: var(--dock-text); transition: transform .5s var(--spring), opacity .25s ease; }
-.app[data-state="boot"] .dock, .app[data-state="fatal"] .dock, .app[data-state="measuring"] .dock, .app[data-state="live"] .dock, .app.is-leaving .dock, .app.wizard-open .dock, .app.overlay-open .dock { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(16px) scale(.97); }
+.app[data-state="boot"] .dock, .app[data-state="fatal"] .dock, .app[data-state="measuring"] .dock, .app[data-state="live"] .dock, .app[data-state="menu"] .dock, .app.is-leaving .dock, .app.wizard-open .dock, .app.overlay-open .dock { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(16px) scale(.97); }
+.app[data-state="menu"] .dock { visibility: hidden; }
 .dock-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 17px 0 14px; border-radius: 23px; font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap; color: inherit; transition: transform .35s var(--spring), background .2s ease, opacity .2s ease, color .2s ease; }
 .d-icon { width: 20px; height: 20px; flex: 0 0 20px; }
 .dock-btn .d-label { line-height: 1; }
@@ -826,6 +914,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .fatal-foot { margin: 16px 4px 0; font-size: 11.5px; line-height: 1.55; color: var(--c-text-3); }
 /* ---------- Assistent im Fokus ---------- */
 .app.wizard-open .hero { opacity: 0; visibility: hidden; pointer-events: none; }
+.app.wizard-open .menu-hero { opacity: 0; visibility: hidden; pointer-events: none; }
 .wizard-card { animation: none; }
 /* ---------- Tablet & Handy: einspaltige Startansicht ---------- */
 @media (max-width: 920px) {
@@ -877,13 +966,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .loupe-readout { margin-top: 10px; padding-top: 10px; gap: 9px; }
   .result-quality { margin-top: 12px; gap: 6px 8px; flex-direction: column; }
   .rq-tip { font-size: 12px; max-width: 36ch; }
-  .hero-cta { margin-top: 16px; gap: 9px; width: 100%; max-width: 400px; }
+  .hero-cta { margin-top: 16px; gap: 9px; width: 100%; max-width: 400px; flex-wrap: nowrap; }
   .cta-main { flex: 1 1 100%; justify-content: center; }
   .cta-history { flex: 1 1 100%; justify-content: center; height: 46px; }
-  .hero-cta .cta-live, .hero-cta .cta-history { flex: 1 1 calc(50% - 5px); min-width: 0; padding: 0 10px; }
+  .hero-cta .cta-main { flex: 1 1 auto; min-width: 0; }
+  .hero-cta .cta-history { flex: 0 0 auto; min-width: 0; padding: 0 14px; }
   .hero-tips { margin-top: 15px; padding-top: 12px; gap: 7px; }
   .hero-tips li { font-size: 12px; }
-  .dock { width: calc(100vw - 20px - var(--safe-left) - var(--safe-right)); max-width: 460px; display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr; gap: 2px; padding: 5px; border-radius: 27px; }
+  .dock { width: calc(100vw - 20px - var(--safe-left) - var(--safe-right)); max-width: 480px; display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; gap: 2px; padding: 5px; border-radius: 27px; }
   .dock-btn { flex-direction: column; justify-content: center; gap: 4px; height: 56px; padding: 5px 2px 4px; border-radius: 21px; min-width: 0; font-size: 10px; }
   .dock-btn .d-icon { width: 21px; height: 21px; flex-basis: 21px; }
   .dock-btn .d-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 650; letter-spacing: -.005em; }
@@ -961,7 +1051,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 }
 @media (max-width: 420px) {
   .brand { padding: 7px; margin-left: -2px; }
-  .brand > span { display: none; }
+  .brand-home > span, .brand-back > span { display: none; }
 }
 @media (max-width: 380px) {
   .topbar { padding-left: 10px; padding-right: 10px; }
@@ -993,6 +1083,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .top-actions { gap: 5px; }
   .white-chip { width: 38px; padding: 0; justify-content: center; }
   .white-short { display: none; }
+  .hero-cta { flex-wrap: wrap; }
+  .hero-cta .cta-main, .hero-cta .cta-history { flex: 1 1 100%; }
 }
 @media (hover: none) {
   .cta-main kbd { display: none; }
@@ -1017,7 +1109,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .hero-cta { margin-top: 10px; }
   .cta-main, .cta-history { height: 44px; }
   .cta-history { flex: 0 1 auto; }
-  .hero-cta .cta-live, .hero-cta .cta-history { flex: 0 1 auto; }
+  .hero-cta .cta-history { flex: 0 1 auto; }
   .hero-tips { display: none; }
   .result-view { padding-top: calc(56px + var(--safe-top)); padding-bottom: calc(78px + var(--safe-bottom)); }
   .result-proof { margin-bottom: 5px; }
@@ -1109,7 +1201,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .settings-chip svg { width: 17px; height: 17px; }
 }
 @media (max-width: 400px) {
-  .brand > span { display: none; }
+  .brand-home > span, .brand-back > span { display: none; }
   .brand { gap: 0; padding: 8px; margin-left: -2px; }
   .settings-title { font-size: 25px; }
   .set-desc { font-size: 11.5px; }
@@ -1157,8 +1249,13 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 .live-btn:disabled { opacity: .4; }
 .live-btn[aria-pressed="true"] { background: #ffd60a; color: #16140f; border-color: transparent; box-shadow: 0 0 22px rgba(255, 180, 74, .5), 0 10px 24px rgba(0, 0, 0, .3); }
 .live-btn[aria-pressed="true"] svg path { fill: currentColor; }
-.live-pill { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 10px; border-radius: 999px; background: rgba(18, 17, 14, .48); border: 1px solid rgba(255, 255, 255, .15); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); font-family: var(--mono); font-size: 9.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .9); pointer-events: none; }
-.live-pill i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #4cc27a; box-shadow: 0 0 0 3px rgba(76, 194, 122, .22), 0 0 10px rgba(76, 194, 122, .75); animation: livePulse 2.2s ease-in-out infinite; }
+.live-modes { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(18, 17, 14, .52); border: 1px solid rgba(255, 255, 255, .15); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); pointer-events: auto; }
+.live-mode { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; font-family: var(--mono); font-size: 9.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .8); transition: background .2s ease, color .2s ease, opacity .2s ease; }
+.live-mode:hover:not(:disabled) { color: #fff; }
+.live-mode:disabled { opacity: .45; }
+.live-mode[aria-pressed="true"] { background: #fff; color: #16140f; }
+.live-mode i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+.live-mode[aria-pressed="true"] i { background: #2f9e5b; box-shadow: 0 0 0 2px rgba(76, 194, 122, .24), 0 0 8px rgba(76, 194, 122, .8); }
 .live-reticle { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; pointer-events: none; }
 .live-reticle svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
 .live-reticle circle { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.7; }
@@ -1200,6 +1297,7 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 @keyframes liveRetIn { from { opacity: 0; transform: scale(.62) rotate(-16deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
 @media (hover: none) { .live-apply kbd { display: none; } }
 @media (max-width: 680px) { .live-zoom-range { height: 38px; } }
+@media (max-width: 360px) { .live-top-tools { gap: 6px; } .live-btn { width: 42px; height: 42px; } .live-mode { padding: 0 8px; letter-spacing: .06em; } }
 @media (max-height: 580px) and (orientation: landscape) {
   .live-layer::before { background: linear-gradient(90deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .5) 100%); }
   .live-hud { padding-top: calc(8px + var(--safe-top)); padding-bottom: calc(10px + var(--safe-bottom)); }
@@ -1214,14 +1312,14 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   .live-apply { flex: 0 0 auto; width: auto; height: 44px; padding: 0 20px; font-size: 13px; }
   .live-apply kbd { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .live-dot, .live-swatch, .live-btn, .live-zoom-btn, .live-apply { transition-duration: .001ms !important; } }
-:root[data-reduce-motion="on"] .live-dot, :root[data-reduce-motion="on"] .live-swatch, :root[data-reduce-motion="on"] .live-btn, :root[data-reduce-motion="on"] .live-zoom-btn, :root[data-reduce-motion="on"] .live-apply { transition-duration: .001ms !important; }
+@media (prefers-reduced-motion: reduce) { .live-dot, .live-swatch, .live-btn, .live-zoom-btn, .live-apply, .live-mode, .live-modes, .menu-view, .mode-card, .mode-go { transition-duration: .001ms !important; } }
+:root[data-reduce-motion="on"] .live-dot, :root[data-reduce-motion="on"] .live-swatch, :root[data-reduce-motion="on"] .live-btn, :root[data-reduce-motion="on"] .live-zoom-btn, :root[data-reduce-motion="on"] .live-apply, :root[data-reduce-motion="on"] .live-mode, :root[data-reduce-motion="on"] .live-modes, :root[data-reduce-motion="on"] .menu-view, :root[data-reduce-motion="on"] .mode-card, :root[data-reduce-motion="on"] .mode-go { transition-duration: .001ms !important; }
 /* ==========================================================================
    Liquid Glass & Glow: Farbwolken, Glasflächen, weiche Lichtimpulse
    ========================================================================== */
 /* Farbwolken auf der weißen Lampe – nur Startansicht, nie beim Messen */
 .lamp-aura { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 1; transition: opacity .5s ease; }
-.app:not([data-state="ready"]) .lamp-aura { opacity: 0; }
+.app:not([data-state="ready"]):not([data-state="menu"]) .lamp-aura { opacity: 0; }
 .lamp-aura i { position: absolute; display: block; border-radius: 50%; filter: blur(78px); will-change: transform; }
 .lamp-aura i:nth-child(1) { width: 44vmax; height: 44vmax; left: -10vmax; top: -14vmax; background: radial-gradient(circle at 42% 42%, rgba(255, 116, 94, .5), rgba(255, 150, 90, .2) 55%, transparent 72%); animation: auraA 24s ease-in-out infinite alternate; }
 .lamp-aura i:nth-child(2) { width: 40vmax; height: 40vmax; right: -12vmax; top: -8vmax; background: radial-gradient(circle at 50% 50%, rgba(255, 184, 84, .46), rgba(255, 210, 120, .16) 55%, transparent 72%); animation: auraB 28s ease-in-out infinite alternate; }
@@ -1320,7 +1418,42 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <!-- Farbwolken: nur auf der Startansicht, die Lampe bleibt beim Messen rein weiß -->
   <div class="lamp-aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-  <!-- Startansicht -->
+  <!-- Startmenü: Modus wählen – Messen (Ranhalten) oder Live -->
+  <main class="menu-view" id="menuView">
+    <div class="menu-hero">
+      <div class="menu-copy">
+        <p class="hero-eyebrow">Farbatelier · Zwei Modi</p>
+        <h1 class="hero-title">Welche <em>Farbe</em> hat das?</h1>
+        <p class="hero-lead">Wähle deinen Modus: Objekt heranhalten oder Kamera im Vollbild. Alles bleibt auf deinem Gerät.</p>
+      </div>
+      <div class="mode-menu" id="modeMenu" role="group" aria-label="Modus wählen">
+        <button type="button" class="mode-card mode-card-measure" id="modeMeasureBtn">
+          <span class="mode-card-top">
+            <span class="mode-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg></span>
+            <span class="mode-kicker">Modus 1 · Ranhalten</span>
+            <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13.4M12.6 6.2 18.6 12l-6 5.8"/></svg></span>
+          </span>
+          <span class="mode-title">Messen</span>
+          <span class="mode-desc">Objekt nah an den Bildschirm halten. Der Bildschirm leuchtet es an und die Kamera misst die Mitte – automatisch, sobald es ruhig ist.</span>
+        </button>
+        <button type="button" class="mode-card mode-card-live" id="modeLiveBtn">
+          <span class="mode-card-top">
+            <span class="mode-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.8a2.6 2.6 0 0 1 2.6-2.6h1.5l1.2-1.8h5l1.2 1.8h1.5a2.6 2.6 0 0 1 2.6 2.6v7.4a2.6 2.6 0 0 1-2.6 2.6H6.8a2.6 2.6 0 0 1-2.6-2.6z" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12.5" r="3.1"/><circle cx="12" cy="12.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <span class="mode-kicker">Modus 2 · Kamera-Vollbild</span>
+            <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13.4M12.6 6.2 18.6 12l-6 5.8"/></svg></span>
+          </span>
+          <span class="mode-title">Live-Modus</span>
+          <span class="mode-desc">Kamera im Vollbild mit Messpunkt in der Mitte. Zoomen und den Farbwert laufend ablesen, dann mit einem Tipp übernehmen.</span>
+        </button>
+      </div>
+      <div class="menu-actions">
+        <button type="button" class="cta-history" id="menuHistoryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="12" height="14.8" rx="3.4" fill="currentColor" fill-opacity=".12"/><path d="M4.4 7.4v9a3 3 0 0 0 3 3h8.2"/><circle cx="14.2" cy="8.6" r="1.7" fill="currentColor" stroke="none"/></svg>Verlauf <span class="count" id="menuCount">0</span></button>
+        <button type="button" class="cta-history" id="menuHelpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".1"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1-1.5 2"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg>Hilfe</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Startansicht Messen: Objekt heranhalten, Bildschirm leuchtet -->
   <main class="ready-view" id="readyView">
     <div class="hero">
       <div class="hero-copy">
@@ -1331,10 +1464,6 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
           <button type="button" class="cta-main" id="heroMeasureBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
             <span>Farbe messen</span><kbd>Space</kbd>
-          </button>
-          <button type="button" class="cta-history cta-live" id="heroLiveBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.8a2.6 2.6 0 0 1 2.6-2.6h1.5l1.2-1.8h5l1.2 1.8h1.5a2.6 2.6 0 0 1 2.6 2.6v7.4a2.6 2.6 0 0 1-2.6 2.6H6.8a2.6 2.6 0 0 1-2.6-2.6z" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="12.5" r="3.1"/><circle cx="12" cy="12.5" r="1.2" fill="currentColor" stroke="none"/></svg>
-            <span>Live-Modus</span>
           </button>
           <button type="button" class="cta-history" id="heroHistoryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="12" height="14.8" rx="3.4" fill="currentColor" fill-opacity=".12"/><path d="M4.4 7.4v9a3 3 0 0 0 3 3h8.2"/><circle cx="14.2" cy="8.6" r="1.7" fill="currentColor" stroke="none"/></svg>Verlauf <span class="count" id="heroCount">0</span></button>
         </div>
@@ -1413,9 +1542,15 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
 
   <!-- Kopfzeile -->
   <header class="topbar" id="topbar">
-    <button type="button" class="brand" id="brandBtn" aria-label="ColorTag · zur Startansicht" title="Zur Startansicht">
-      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="currentColor" fill-opacity=".1"/><path d="M12 3.3 9.1 10.4M19.5 7.7 12 8.7M19.5 16.3 14.9 10.4M12 20.7 14.9 13.7M4.5 16.3 12 15.3M4.5 7.7 9.1 13.7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
-      <span>ColorTag</span>
+    <button type="button" class="brand" id="brandBtn" aria-label="ColorTag · Startmenü" title="Startmenü">
+      <span class="brand-home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.7" fill="currentColor" fill-opacity=".1"/><path d="M12 3.3 9.1 10.4M19.5 7.7 12 8.7M19.5 16.3 14.9 10.4M12 20.7 14.9 13.7M4.5 16.3 12 15.3M4.5 7.7 9.1 13.7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
+        <span>ColorTag</span>
+      </span>
+      <span class="brand-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 5.4 8 12l6.6 6.6"/></svg>
+        <span>Menü</span>
+      </span>
     </button>
     <div class="top-actions">
       <div class="cam-switch" id="camSwitch" role="group" aria-label="Kamera">
@@ -1483,10 +1618,13 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
   <section class="live-layer" id="liveLayer" role="group" aria-label="Live-Modus" tabindex="-1" hidden>
     <div class="live-hud">
       <div class="live-top">
-        <button type="button" class="live-btn" id="liveCloseBtn" aria-label="Live-Modus schließen" title="Zurück (Esc)">
+        <button type="button" class="live-btn" id="liveCloseBtn" aria-label="Live-Modus schließen · zum Startmenü" title="Zum Startmenü (Esc)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg>
         </button>
-        <span class="live-pill" aria-hidden="true"><i></i>Live</span>
+        <div class="live-modes" id="liveModes" role="group" aria-label="Modus wechseln">
+          <button type="button" class="live-mode" id="liveModeMeasure" aria-pressed="false" title="Zum Messen-Modus wechseln">Messen</button>
+          <button type="button" class="live-mode" id="liveModeLive" aria-pressed="true" title="Live-Modus ist aktiv"><i aria-hidden="true"></i>Live</button>
+        </div>
         <div class="live-top-tools">
           <button type="button" class="live-btn" id="liveFlashBtn" aria-pressed="false" aria-label="Blitz einschalten" title="Blitz einschalten" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 2.9 5.6 13.1h5.2l-1 8 8.2-10.4h-5.4l.6-7.8Z"/></svg>
@@ -1631,6 +1769,10 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
         <div class="help-step"><span class="n">03</span><h3>Rechnen</h3><p>Die App zieht den dunklen Wert vom hellen ab und rechnet das Ergebnis in sRGB, RGB und OKLCH um.</p></div>
       </div>
       <div class="help-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="2.2" fill="currentColor" fill-opacity=".1"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="2.2" fill="currentColor" fill-opacity=".1"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="2.2" fill="currentColor" fill-opacity=".1"/><circle cx="16.7" cy="16.7" r="3.7" fill="currentColor" fill-opacity=".14"/><circle cx="16.7" cy="16.7" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <p><b>Zwei Modi:</b> <b>Messen</b> hält das Objekt vor die leuchtende Fläche – die Messung startet, sobald es ruhig ist. <b>Live-Modus</b> zeigt die Kamera im Vollbild mit Zoom und Messpunkt in der Mitte; die Farbe übernimmst du dort mit einem Tipp. Über <b>Menü</b> oben links wechselst du jederzeit.</p>
+      </div>
+      <div class="help-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="11.6" rx="3" fill="currentColor" fill-opacity=".1"/><circle cx="12" cy="10.6" r="2.3" fill="currentColor" stroke="none"/><path d="M8.2 20h7.6M12 16.4V20"/></svg>
         <p><b>Bleibt das Bild im Dunkeln hell?</b> Dann leuchtet das Objekt selbst, etwa ein Handydisplay. Die App misst dieses Eigenlicht und notiert den Wert als <b>„from a screen“</b>. Über den <b>Weiß-Knopf oben rechts</b> (Taste <b>W</b>) gleichst du auf weißes Papier ab, mit <b>Shift+W</b> kehrst du zum Standardweiß zurück.</p>
       </div>
@@ -1694,8 +1836,8 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
     </section>
   </div>
 
-  <!-- Werkzeugleiste -->
-  <nav class="dock" id="dock" aria-label="Werkzeuge">
+  <!-- Werkzeugleiste und Modus-Menü -->
+  <nav class="dock" id="dock" aria-label="Werkzeuge und Modi">
     <button type="button" class="dock-btn" data-action="history" title="Gespeicherte Farben (D)">
       <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.2" y="3.4" width="12" height="14.8" rx="3.4" fill="currentColor" fill-opacity=".12"/><path d="M4.4 7.4v9a3 3 0 0 0 3 3h8.2"/><circle cx="14.2" cy="8.6" r="1.7" fill="currentColor" stroke="none"/></svg>
       <span class="d-label">Farben</span><span class="d-count" id="dockCount">0</span>
@@ -1707,6 +1849,10 @@ kbd.key { display: inline-block; padding: 3px 7px; border-radius: 7px; border: 1
     <button type="button" class="dock-btn measure-btn" data-action="measure" title="Messen (Leertaste)">
       <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.3v3M12 18.7v3M2.3 12h3M18.7 12h3"/></svg>
       <span class="d-label">Messen</span><kbd>Space</kbd>
+    </button>
+    <button type="button" class="dock-btn" data-action="live" id="dockLiveBtn" title="Live-Modus · Kamera-Vollbild mit Zoom">
+      <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.8a2.6 2.6 0 0 1 2.6-2.6h1.5l1.2-1.8h5l1.2 1.8h1.5a2.6 2.6 0 0 1 2.6 2.6v7.4a2.6 2.6 0 0 1-2.6 2.6H6.8a2.6 2.6 0 0 1-2.6-2.6z" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12.5" r="3.1"/><circle cx="12" cy="12.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <span class="d-label">Live</span>
     </button>
     <button type="button" class="dock-btn" data-action="help" title="Wie die App Farbe sieht (?)">
       <svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".1"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1-1.5 2"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg>
@@ -1918,6 +2064,7 @@ const els = {
   resultActions: $('.result-actions'), resultCopyBtn: $('#resultCopyBtn'), resultCopyLabel: $('#resultCopyLabel'), resultCopyIcon: $('#resultCopyIcon'), resultBackBtn: $('#resultBackBtn'),
   resultQuality: $('#resultQuality'), resultQualityIcon: $('#resultQualityIcon'), resultQualityLabel: $('#resultQualityLabel'), resultQualityTip: $('#resultQualityTip'),
   heroMeasureBtn: $('#heroMeasureBtn'), heroHistoryBtn: $('#heroHistoryBtn'), heroCount: $('#heroCount'), heroTips: $('#heroTips'), loupeCam: $('#loupeCam'), loupeReadout: $('#loupeReadout'),
+  menuView: $('#menuView'), modeMeasureBtn: $('#modeMeasureBtn'), modeLiveBtn: $('#modeLiveBtn'), menuHistoryBtn: $('#menuHistoryBtn'), menuHelpBtn: $('#menuHelpBtn'), menuCount: $('#menuCount'),
   topbar: $('#topbar'), brandBtn: $('#brandBtn'), camFront: $('#camFront'), camBack: $('#camBack'), flashBtn: $('#flashBtn'), whiteBadge: $('#whiteBadge'), whiteLabel: $('#whiteLabel'), whiteShort: $('#whiteShort'), settingsBtn: $('#settingsBtn'),
   boot: $('#boot'), overlayLayer: $('#overlayLayer'), overlayScrim: $('#overlayScrim'), historyPanel: $('#historyPanel'), helpPanel: $('#helpPanel'), settingsPanel: $('#settingsPanel'), settingsCloseBtn: $('#settingsCloseBtn'), settingsSaved: $('#settingsSaved'), settingsSearch: $('#settingsSearch'), settingsSearchClear: $('#settingsSearchClear'), settingsNav: $('#settingsNav'), settingsContent: $('#settingsContent'),
   historyCount: $('#historyCount'), segCards: $('#segCards'), segList: $('#segList'), segThumb: $('#segThumb'), histCloseBtn: $('#histCloseBtn'), historyBody: $('#historyBody'), historyHint: $('#historyHint'), clearAllBtn: $('#clearAllBtn'),
@@ -1930,14 +2077,14 @@ const els = {
   fatalScreen: $('#fatalScreen'), fatalInner: $('#fatalInner'), video: $('#camera'), announcer: $('#announcer'), metaTheme: $('#metaTheme'),
   captureHud: $('#scanLayer'), capturePreview: $('#capturePreview'), resultTabThumb: $('#resultTabThumb'),
   scanLayer: $('#scanLayer'), scanKicker: $('#scanKicker'), scanPhase: $('#scanPhase'), scanSteps: $('#scanSteps'),
-  heroLiveBtn: $('#heroLiveBtn'), liveLayer: $('#liveLayer'), liveCloseBtn: $('#liveCloseBtn'), liveFlipBtn: $('#liveFlipBtn'), liveFlashBtn: $('#liveFlashBtn'), liveApplyBtn: $('#liveApplyBtn'),
+  liveLayer: $('#liveLayer'), liveCloseBtn: $('#liveCloseBtn'), liveFlipBtn: $('#liveFlipBtn'), liveFlashBtn: $('#liveFlashBtn'), liveApplyBtn: $('#liveApplyBtn'), liveModeMeasure: $('#liveModeMeasure'), liveModeLive: $('#liveModeLive'),
   liveDot: $('#liveDot'), liveSwatch: $('#liveSwatch'), liveName: $('#liveName'), liveCode: $('#liveCode'), liveZoomRange: $('#liveZoomRange'), liveZoomIn: $('#liveZoomIn'), liveZoomOut: $('#liveZoomOut'), liveZoomVal: $('#liveZoomVal')
 };
 const metaThemeDefault = els.metaTheme ? els.metaTheme.content : '#ffffff';
 const state = {
   mode: 'boot', busy: false, transitioning: false, overlay: null, historyMode: 'cards', confirmOpen: false,
   wizard: null, wizardError: null, menuOpen: false, menuEntryId: null,
-  formatIndex: 0, current: null, selectedHistoryId: null, renderLimit: 80,
+  formatIndex: 0, current: null, resultFrom: 'measure', selectedHistoryId: null, renderLimit: 80,
   armedAt: 0, noticeVisible: false, previousFocus: null,
   settingsSection: 'measure', settingsQuery: '', confirmReturnFocus: null
 };
@@ -2858,7 +3005,7 @@ function setDockDisabled(action, disabled) {
 function updateChrome() {
   const active = camera.ready && state.mode !== 'boot' && state.mode !== 'fatal' && state.mode !== 'measuring';
   const blocked = state.busy || state.transitioning || camera.torch.busy || !active || state.mode === 'live';
-  ['measure', 'format', 'history', 'help'].forEach((a) => setDockDisabled(a, blocked));
+  ['measure', 'format', 'history', 'help', 'live'].forEach((a) => setDockDisabled(a, blocked));
   const histBtn = dockBtn('history'), helpBtn = dockBtn('help'), measureBtn = dockBtn('measure');
   if (histBtn) histBtn.classList.toggle('is-on', state.overlay === 'history');
   if (helpBtn) helpBtn.classList.toggle('is-on', state.overlay === 'help');
@@ -2879,13 +3026,20 @@ function updateChrome() {
   if (els.resultCopyBtn) els.resultCopyBtn.disabled = state.busy || state.transitioning;
   if (els.resultBackBtn) els.resultBackBtn.disabled = state.transitioning;
   els.app.classList.toggle('overlay-open', !!state.overlay);
-  if (els.heroLiveBtn) els.heroLiveBtn.disabled = state.busy || state.transitioning || camera.torch.busy || !camera.ready || state.mode !== 'ready';
+  const menuBlocked = state.busy || state.transitioning || camera.torch.busy || !camera.ready || state.mode !== 'menu';
+  [els.modeMeasureBtn, els.modeLiveBtn, els.menuHistoryBtn, els.menuHelpBtn].forEach((b) => { if (b) b.disabled = menuBlocked; });
+  if (els.menuCount) els.menuCount.textContent = String(history.length);
+  if (els.brandBtn) {
+    const home = state.mode === 'menu';
+    els.brandBtn.setAttribute('aria-label', home ? 'ColorTag · Startmenü' : 'Zum Startmenü');
+    els.brandBtn.title = home ? 'Startmenü' : 'Zum Startmenü';
+  }
   syncLiveChrome();
   updateWhiteBadge();
 }
 let wizardExitToken = 0;
 function syncWizardVisibility(opts = {}) {
-  const show = !!(state.wizard && !state.busy && state.mode === 'ready' && !state.overlay && !state.confirmOpen);
+  const show = !!(state.wizard && !state.busy && (state.mode === 'ready' || state.mode === 'menu') && !state.overlay && !state.confirmOpen);
   els.app.classList.toggle('wizard-open', show);
   if (!show) {
     if (!els.wizardLayer.classList.contains('is-closing')) { wizardExitToken += 1; els.wizardLayer.hidden = true; }
@@ -3015,6 +3169,7 @@ function closeWizard(mark = true) {
 function wizardAction(action) {
   if (state.busy || state.transitioning) return;
   if (action === 'start') {
+    if (state.mode === 'menu' && !enterMeasure({ silent: true })) return;
     state.wizard = 'calibrate'; state.wizardError = null;
     resetStability();
     state.armedAt = performance.now() + 450;
@@ -3315,7 +3470,7 @@ const live = {
     this.pointers.clear(); this.pinch = null;
     els.app.style.removeProperty('--live-zoom'); els.app.style.removeProperty('--live-mirror');
     els.liveLayer.hidden = true; els.liveLayer.inert = true;
-    els.dock.inert = false; els.topbar.inert = false; els.readyView.inert = false;
+    els.dock.inert = false; els.topbar.inert = false; els.readyView.inert = false; if (els.menuView) els.menuView.inert = false;
   }
 };
 function syncLiveChrome() {
@@ -3333,6 +3488,7 @@ function syncLiveChrome() {
     els.liveFlashBtn.title = label; els.liveFlashBtn.setAttribute('aria-label', label);
   }
   if (els.liveApplyBtn) els.liveApplyBtn.disabled = !live.active || !live.rgb || blocked;
+  if (els.liveModeMeasure) els.liveModeMeasure.disabled = blocked;
   if (els.liveZoomIn) els.liveZoomIn.disabled = blocked || live.zoom >= live.max - 0.01;
   if (els.liveZoomOut) els.liveZoomOut.disabled = blocked || live.zoom <= 1.01;
   if (els.liveZoomRange) els.liveZoomRange.disabled = blocked;
@@ -3342,14 +3498,14 @@ async function enterLive() {
   if (state.overlay) closeOverlay(true);
   if (state.wizard) closeWizard();
   if (state.mode === 'result') await leaveResult({ fast: true });
-  if (state.mode !== 'ready' || !camera.ready || state.busy || state.transitioning) return;
+  if ((state.mode !== 'ready' && state.mode !== 'menu') || !camera.ready || state.busy || state.transitioning) return;
   hideNotice(true); closeContextMenu(); hideToast(); resetStability();
   state.armedAt = Infinity;
   state.mode = 'live'; els.app.dataset.state = 'live';
   live.active = true; live.rgb = null; live.last = null; live.paintAt = 0; live.pinch = null;
   live.pointers.clear();
   els.liveLayer.hidden = false; els.liveLayer.inert = false;
-  els.dock.inert = true; els.topbar.inert = true; els.readyView.inert = true;
+  els.dock.inert = true; els.topbar.inert = true; els.readyView.inert = true; if (els.menuView) els.menuView.inert = true;
   if (els.liveDot) els.liveDot.style.backgroundColor = '';
   if (els.liveSwatch) els.liveSwatch.style.backgroundColor = '';
   if (els.liveCode) { els.liveCode.textContent = '—'; els.liveCode.dataset.format = FORMATS[state.formatIndex]; }
@@ -3372,7 +3528,7 @@ function exitLive(opts = {}) {
   live.pointers.clear(); live.pinch = null;
   els.app.style.removeProperty('--live-zoom'); els.app.style.removeProperty('--live-mirror');
   els.liveLayer.hidden = true; els.liveLayer.inert = true;
-  els.dock.inert = false; els.topbar.inert = false; els.readyView.inert = false;
+  els.dock.inert = false; els.topbar.inert = false; els.readyView.inert = false; if (els.menuView) els.menuView.inert = false;
   // Hardware-Zoom zurückstellen; Belichtung, Weiß und Blitz danach wieder festhalten.
   const restore = () => {
     if (!camera.ready) return;
@@ -3390,9 +3546,59 @@ function exitLive(opts = {}) {
   if (opts.toResult) return;
   state.mode = 'ready'; els.app.dataset.state = 'ready';
   setTheme('#ffffff'); setSensorIdle(); resetStability();
-  state.armedAt = performance.now() + 620;
+  state.armedAt = performance.now() + (opts.to === 'menu' ? 600 : 480);
   updateChrome(); syncWizardVisibility({ animate: false });
-  if (!opts.silent) announce('Live-Modus beendet.');
+  if (opts.to === 'menu') { enterMenu({ silent: opts.silent }); return; }
+  if (!opts.silent) announce('Messen-Modus. Halte das Objekt vor die Kamera. Der Bildschirm leuchtet es an.');
+}
+
+/* Modi: Startmenü (Modus wählen), Messen (Ranhalten) und Live-Modus. */
+function animateMenuIn(delay = 0) {
+  if (prefersReduced() || !els.menuView) return;
+  $$('.menu-copy > *', els.menuView).forEach((node, i) => {
+    node.getAnimations().forEach((a) => a.cancel());
+    node.animate([
+      { opacity: 0, transform: `translateY(${13 + i * 3}px) scale(.985)` },
+      { opacity: 1, transform: 'translateY(0) scale(1)' }
+    ], { duration: 620, delay: delay + i * 70, easing: 'cubic-bezier(.22, 1.18, .36, 1)', fill: 'backwards' });
+  });
+  $$('.mode-card', els.menuView).forEach((card, i) => {
+    card.getAnimations().forEach((a) => a.cancel());
+    card.animate([
+      { opacity: 0, transform: `translateY(${20 + i * 6}px) scale(.965) rotate(${i ? 1.1 : -1.1}deg)` },
+      { opacity: 1, transform: 'translateY(0) scale(1) rotate(0deg)' }
+    ], { duration: 700, delay: delay + 150 + i * 90, easing: 'cubic-bezier(.22, 1.18, .36, 1)', fill: 'backwards' });
+  });
+}
+function enterMenu(opts = {}) {
+  if (state.busy || state.transitioning || state.confirmOpen || !camera.ready) return false;
+  if (state.mode !== 'ready' && state.mode !== 'menu') return false;
+  if (state.overlay) closeOverlay(true);
+  if (state.wizard) closeWizard();
+  hideNotice(true); closeContextMenu(); hideToast();
+  resetStability(); state.armedAt = Infinity;
+  state.mode = 'menu'; els.app.dataset.state = 'menu';
+  setTheme('#ffffff'); setSensorIdle();
+  updateChrome(); syncWizardVisibility({ animate: false });
+  if (!prefersReduced()) animateMenuIn(30);
+  if (!opts.silent) announce('Startmenü. Wähle Messen oder Live-Modus.');
+  return true;
+}
+function enterMeasure(opts = {}) {
+  if (!camera.ready || camera.torch.busy || state.busy || state.transitioning || state.confirmOpen) return false;
+  if (state.mode !== 'menu' && state.mode !== 'ready') return false;
+  if (state.overlay) closeOverlay(true);
+  hideNotice(true); closeContextMenu(); hideToast();
+  const wasMenu = state.mode === 'menu';
+  state.mode = 'ready'; els.app.dataset.state = 'ready';
+  setTheme('#ffffff');
+  if (wasMenu) { preview.reset(); setSensorIdle(); }
+  resetStability();
+  state.armedAt = performance.now() + (opts.armedDelay != null ? opts.armedDelay : 460);
+  updateChrome(); syncWizardVisibility({ animate: false });
+  if (!prefersReduced()) animateHeroIn(40);
+  if (!opts.silent) announce(wasMenu ? 'Messen. Halte das Objekt vor die Kamera. Der Bildschirm leuchtet es an.' : 'Bereit für die nächste Farbe.');
+  return true;
 }
 function applyLiveColor() {
   if (!live.active || !live.rgb || state.busy || state.transitioning || camera.torch.busy) return;
@@ -3405,7 +3611,7 @@ function applyLiveColor() {
   const thumb = settings.saveHistory && settings.saveThumbs ? preview.snapshot() : '';
   const entry = addHistoryEntry(res, thumb);
   exitLive({ toResult: true });
-  showResult(entry);
+  showResult(entry, 'live');
   announce('Farbe übernommen.');
 }
 function bindLiveGestures() {
@@ -3656,8 +3862,8 @@ function addHistoryEntry(res, thumb = '') {
   }
   return entry;
 }
-function showResult(entry) {
-  state.current = entry;
+function showResult(entry, from = 'measure') {
+  state.current = entry; state.resultFrom = from === 'live' ? 'live' : 'measure';
   state.busy = false; state.transitioning = false;
   hideNotice(true); closeContextMenu(); hideToast();
   applyResultColors([entry.r, entry.g, entry.b]);
@@ -3714,7 +3920,13 @@ async function leaveResult(opts = {}) {
   if (!reduce && !fast) {
     animateHeroIn(40);
   }
+  if (opts.to === 'menu') { enterMenu(); return; }
+  if (opts.to === 'live') { await enterLive(); return; }
   announce('Bereit für die nächste Farbe.');
+}
+function resultBack() {
+  if (state.mode !== 'result' || state.transitioning) return;
+  leaveResult({ to: state.resultFrom === 'live' ? 'live' : undefined });
 }
 
 /* ==========================================================================
@@ -3722,7 +3934,7 @@ async function leaveResult(opts = {}) {
    ========================================================================== */
 async function requestMeasure() {
   if (!camera.ready || camera.torch.busy || state.busy || state.transitioning) return;
-  if (state.mode === 'live') return;
+  if (state.mode === 'live' || state.mode === 'menu') return;
   if (state.confirmOpen) return;
   if (state.overlay) closeOverlay(true);
   if (state.wizard === 'calibrate') { state.armedAt = Infinity; runCapture('calibrate'); return; }
@@ -3827,6 +4039,7 @@ async function startCalibration() {
   if (!camera.ready || camera.torch.busy || state.busy || state.transitioning || state.confirmOpen) return;
   if (state.overlay) closeOverlay(true);
   if (state.mode === 'result') await leaveResult({ fast: true });
+  if (state.mode === 'menu' && !enterMeasure({ silent: true })) return;
   if (state.mode !== 'ready') return;
   hideNotice(true);
   openWizard('calibrate');
@@ -3851,7 +4064,7 @@ async function handleGear() {
   hideNotice(true); closeContextMenu();
   if (state.overlay) closeOverlay(true);
   if (state.mode === 'result') await leaveResult({ fast: true });
-  if (state.mode === 'ready') openWizard('intro');
+  if (state.mode === 'ready' || state.mode === 'menu') openWizard('intro');
 }
 
 /* ==========================================================================
@@ -3924,7 +4137,7 @@ const SETTINGS_SECTIONS = [
     rows: [
       { key: 'theme', type: 'choice', label: 'Erscheinungsbild', desc: 'Gilt für Verlauf, Hilfe und Einstellungen. Die Messfläche bleibt immer weiß.', options: [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']], keywords: 'dunkel hell dunkelmodus theme design system' },
       { key: 'reduceMotion', type: 'switch', label: 'Animationen reduzieren', desc: 'Schaltet Bewegung und Übergänge weitgehend ab.', keywords: 'bewegung animation barrierefrei' },
-      { key: 'showTips', type: 'switch', label: 'Tipps auf der Startseite', desc: 'Zeigt die beiden kurzen Hinweise unter den Knöpfen.', keywords: 'hinweise hilfe start' },
+      { key: 'showTips', type: 'switch', label: 'Tipps im Mess-Modus', desc: 'Zeigt die beiden kurzen Hinweise unter den Knöpfen im Mess-Modus.', keywords: 'hinweise hilfe start messen' },
       { key: 'liveReadout', type: 'switch', label: 'Live-Werte anzeigen', desc: 'Zeigt R, G und B laufend in der Messkarte.', keywords: 'rgb messwerte sensor blende' }
     ]
   },
@@ -3943,7 +4156,7 @@ const SETTINGS_SECTIONS = [
     id: 'controls', label: 'Bedienung', icon: 'keyboard', title: 'Bedienung',
     lead: 'Wie du misst und wie die App antwortet.',
     rows: [
-      { key: 'tapToMeasure', type: 'switch', label: 'Tippen auf die Fläche misst', desc: 'Ein Tippen auf die weiße Startfläche startet die Messung. Der Knopf „Farbe messen“ geht immer.', keywords: 'klick start fläche tippen' },
+      { key: 'tapToMeasure', type: 'switch', label: 'Tippen auf die Fläche misst', desc: 'Ein Tippen auf die weiße Messfläche startet die Messung. Der Knopf „Farbe messen“ geht immer.', keywords: 'klick start fläche tippen' },
       { key: 'shortcuts', type: 'switch', label: 'Tastenkürzel', desc: 'Leertaste misst, C wechselt das Format, W gleicht Weiß ab, D öffnet den Verlauf.', keywords: 'tastatur tasten hotkeys' },
       { key: 'haptics', type: 'switch', label: 'Vibration', desc: 'Kurze Rückmeldung nach einer Messung, wenn das Gerät es unterstützt.', keywords: 'haptik vibrieren feedback' }
     ]
@@ -4527,6 +4740,7 @@ function closeOverlay(immediate = false) {
   if (!immediate) {
     if (p && document.contains(p) && p.offsetParent !== null) p.focus({ preventScroll: true });
     else if (was === 'settings' && els.settingsBtn) els.settingsBtn.focus({ preventScroll: true });
+    else if (state.mode === 'menu') { const mb = was === 'help' ? els.menuHelpBtn : els.menuHistoryBtn; if (mb) mb.focus({ preventScroll: true }); }
     else { const b = dockBtn(was === 'help' ? 'help' : 'history') || dockBtn('measure'); if (b) b.focus({ preventScroll: true }); }
   }
   const token = ++overlayExitToken;
@@ -4771,18 +4985,18 @@ async function initCamera() {
     Store.set(STORE.camera, cameraFacing);
   }
   reconcileRearFlashPref();
-  state.mode = 'ready'; els.app.dataset.state = 'ready';
+  state.mode = 'menu'; els.app.dataset.state = 'menu';
   setTheme('#ffffff'); setSensorIdle(); resetStability();
-  state.armedAt = performance.now() + 520;
+  state.armedAt = Infinity;
   updateChrome();
   if (!Store.get(STORE.onboarded, false)) openWizard('intro');
   else {
     syncWizardVisibility({ animate: false }); updateChrome();
     if (!prefersReduced()) {
-      animateHeroIn();
+      animateMenuIn();
     }
   }
-  announce('Kamera bereit. Halte etwas vor die Kamera.');
+  announce('Kamera bereit. Wähle Messen oder Live-Modus.');
 }
 
 /* ==========================================================================
@@ -4794,20 +5008,23 @@ function handleBack() {
   if (state.overlay) { closeOverlay(); return; }
   if (state.wizard) { closeWizard(); return; }
   if (state.transitioning || state.busy) return;
-  if (state.mode === 'live') { exitLive(); return; }
-  if (state.mode === 'result') { leaveResult(); return; }
+  if (state.mode === 'live') { exitLive({ to: 'menu' }); return; }
+  if (state.mode === 'result') { resultBack(); return; }
+  if (state.mode === 'ready') { enterMenu(); return; }
   if (state.noticeVisible) hideNotice();
 }
 async function handleBrand() {
   if (state.busy || state.transitioning || state.confirmOpen) return;
   closeContextMenu(); hideNotice(true);
-  if (state.overlay) closeOverlay();
+  if (state.overlay) closeOverlay(true);
   if (state.wizard) closeWizard();
-  if (state.mode === 'live') { exitLive(); return; }
-  if (state.mode === 'result') await leaveResult();
+  if (state.mode === 'live') { exitLive({ to: 'menu' }); return; }
+  if (state.mode === 'result') { await leaveResult({ fast: true, to: 'menu' }); return; }
+  if (state.mode === 'ready') { enterMenu(); return; }
 }
 function handleDockAction(action) {
   if (action === 'measure') requestMeasure();
+  else if (action === 'live') enterLive();
   else if (action === 'format') { if (!state.busy) cycleFormat(); }
   else if (action === 'history') toggleHistory();
   else if (action === 'help') toggleHelp();
@@ -4825,9 +5042,16 @@ function bindEvents() {
   if (els.camFront) els.camFront.addEventListener('click', () => switchCamera('user'));
   if (els.camBack) els.camBack.addEventListener('click', () => switchCamera('environment'));
   if (els.flashBtn) els.flashBtn.addEventListener('click', () => toggleRearFlash());
+  // Startmenü: Modus wählen (Messen oder Live)
+  if (els.modeMeasureBtn) els.modeMeasureBtn.addEventListener('click', () => { enterMeasure(); });
+  if (els.modeLiveBtn) els.modeLiveBtn.addEventListener('click', () => { enterLive(); });
+  if (els.menuHistoryBtn) els.menuHistoryBtn.addEventListener('click', () => { toggleHistory(); });
+  if (els.menuHelpBtn) els.menuHelpBtn.addEventListener('click', () => { toggleHelp(); });
   // Live-Modus: Kamera-Vollbild, Zoom und Messpunkt
-  if (els.heroLiveBtn) els.heroLiveBtn.addEventListener('click', enterLive);
-  if (els.liveCloseBtn) els.liveCloseBtn.addEventListener('click', () => exitLive());
+  if (els.liveCloseBtn) els.liveCloseBtn.addEventListener('click', () => exitLive({ to: 'menu' }));
+  if (els.liveModeMeasure) els.liveModeMeasure.addEventListener('click', () => {
+    if (live.active && !state.busy && !state.transitioning && !camera.torch.busy) exitLive();
+  });
   if (els.liveFlipBtn) els.liveFlipBtn.addEventListener('click', async () => {
     if (!live.active || state.busy || state.transitioning || camera.torch.busy) return;
     await switchCamera(cameraFacing === 'user' ? 'environment' : 'user');
@@ -4841,7 +5065,7 @@ function bindEvents() {
   bindLiveGestures();
   // Tippen auf die weiße Fläche startet die Messung sofort (wie Leertaste).
   els.readyView.addEventListener('click', (e) => {
-    if (e.target.closest('#heroHistoryBtn, #heroLiveBtn')) return;
+    if (e.target.closest('#heroHistoryBtn')) return;
     if (!e.target.closest('#heroMeasureBtn') && !settings.tapToMeasure) return;
     if (state.mode === 'ready' && !state.busy && !state.transitioning && !state.confirmOpen) requestMeasure();
   });
@@ -4851,7 +5075,7 @@ function bindEvents() {
     const ok = await copyCurrent({ auto: false });
     if (ok) flashResultCopyButton();
   });
-  if (els.resultBackBtn) els.resultBackBtn.addEventListener('click', () => { leaveResult(); });
+  if (els.resultBackBtn) els.resultBackBtn.addEventListener('click', () => { resultBack(); });
   els.wizardActions.addEventListener('click', (e) => {
     const b = e.target.closest('[data-wizard]');
     if (b) wizardAction(b.dataset.wizard);
@@ -4936,7 +5160,7 @@ function bindEvents() {
     const modeBtn = e.target.closest('[data-history-action]');
     if (modeBtn) {
       const act = modeBtn.dataset.historyAction;
-      if (act === 'empty-measure') { closeOverlay(true); requestMeasure(); }
+      if (act === 'empty-measure') { closeOverlay(true); if (state.mode === 'menu') enterMeasure({ silent: true, armedDelay: 800 }); requestMeasure(); }
       else if (act === 'more') { state.renderLimit += 80; renderHistory({ preserveScroll: true, scrollSelected: false }); }
       return;
     }
