@@ -3346,10 +3346,13 @@ function animateCameraFlip() {
    8c · Live-Modus: Kamera-Vollbild, Zoom und Messpunkt in der Mitte
    ========================================================================== */
 const LIVE_ZOOM = { step: 0.5, digital: 5, front: 4, hardwareMax: 8, minCrop: 6 };
+// Mini-Bild im Live-Modus: 64 px groß, Ausschnitt so groß wie der Sucherbereich um den Punkt.
+const LIVE_THUMB = Object.freeze({ size: 64, screenPx: 92, quality: 0.62, maxChars: 22000 });
 const live = {
   active: false, rgb: null, last: null, zoom: 1, max: LIVE_ZOOM.digital,
   hw: false, hwMin: 1, hwMax: 1, hwBase: 1, hwPending: null, hwBusy: false,
   paintAt: 0, wheelAt: 0, pointers: new Map(), pinch: null,
+  thumbCanvas: null, thumbCtx: null,
   // Zoom-Bereich der Kamera lesen: echten Hardware-Zoom nutzen, wenn es ihn gibt,
   // sonst digital über die Anzeige (bis 5×, Frontkamera bis 4×).
   readZoomCaps() {
@@ -3462,6 +3465,42 @@ const live = {
     if (els.liveCode) { els.liveCode.textContent = ColorMath.formatColor(rgb, fmt); els.liveCode.dataset.format = fmt; }
     if (els.liveName) { els.liveName.textContent = approxColorName(rgb[0], rgb[1], rgb[2]); els.liveName.hidden = !settings.showColorName; }
     if (els.liveApplyBtn) els.liveApplyBtn.disabled = false;
+  },
+  // Mini-Bild für Ergebnis und Verlauf: ein frischer Ausschnitt aus dem
+  // Kamerabild rund um den Messpunkt (Bildmitte). Der Ausschnitt entspricht
+  // dem Sucherbereich um den Punkt und folgt dem Zoom.
+  snapshot() {
+    const v = els.video;
+    if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return '';
+    if (!this.thumbCanvas) {
+      this.thumbCanvas = document.createElement('canvas');
+      this.thumbCanvas.width = LIVE_THUMB.size; this.thumbCanvas.height = LIVE_THUMB.size;
+      this.thumbCtx = this.thumbCanvas.getContext('2d');
+    }
+    const c = this.thumbCanvas, ctx = this.thumbCtx;
+    if (!ctx) return '';
+    try {
+      const vw = v.videoWidth, vh = v.videoHeight;
+      const W = els.app.clientWidth || window.innerWidth || 1, H = els.app.clientHeight || window.innerHeight || 1;
+      const zoom = parseFloat(els.app.style.getPropertyValue('--live-zoom')) || 1;
+      // object-fit: cover füllt den Bildschirm; der Digital-Zoom vergrößert um die Mitte.
+      const scale = Math.max(W / vw, H / vh) * zoom;
+      const side = clamp(Math.round(LIVE_THUMB.screenPx / scale), 8, Math.min(vw, vh));
+      const sx = clamp(Math.round((vw - side) / 2), 0, vw - side);
+      const sy = clamp(Math.round((vh - side) / 2), 0, vh - side);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.drawImage(v, sx, sy, side, side, 0, 0, c.width, c.height);
+      // Kamera lieferte kein Bild (Pixel bleiben durchsichtig)? Dann nichts speichern.
+      try {
+        const px = ctx.getImageData(0, 0, c.width, c.height).data;
+        let opaque = false;
+        for (let i = 3; i < px.length; i += 4) if (px[i] !== 0) { opaque = true; break; }
+        if (!opaque) return '';
+      } catch (_) {}
+      const url = c.toDataURL('image/jpeg', LIVE_THUMB.quality);
+      return url.length <= LIVE_THUMB.maxChars ? url : c.toDataURL('image/jpeg', 0.42);
+    } catch (_) { return ''; }
   },
   abort() {
     if (!this.active) return;
@@ -3608,7 +3647,8 @@ function applyLiveColor() {
   if (s.rawLuma != null && s.rawLuma < 20) quality = 'dark';
   else if (s.clipFrac > 0.32) quality = 'bright';
   const res = { rgb, source: 'object', quality, flash: torchActive() };
-  const thumb = settings.saveHistory && settings.saveThumbs ? preview.snapshot() : '';
+  // Mini-Bild: frischer Ausschnitt aus dem Kamerabild rund um den Messpunkt.
+  const thumb = settings.saveHistory && settings.saveThumbs ? (live.snapshot() || preview.snapshot()) : '';
   const entry = addHistoryEntry(res, thumb);
   exitLive({ toResult: true });
   showResult(entry, 'live');
